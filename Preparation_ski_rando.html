@@ -844,7 +844,7 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 .bera{margin:8px 0} .bera h3{margin:10px 0 2px;font-size:15px} .bera p{margin:4px 0;white-space:pre-line} .bera .niveau{display:flex;gap:10px;align-items:center;margin:8px 0} .bera .niveau b{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:8px;border:1px solid #0005} .bera .perime{color:var(--stop);font-weight:700} .bera summary{padding:10px 0;font-weight:600}
 #b3D{position:absolute;z-index:1000;right:10px;top:68px;width:48px;height:48px;padding:0;font-weight:700;color:var(--trace);box-shadow:0 1px 6px #0005} .dessine #b3D{display:none}
 #barreSoleil{display:none;position:absolute;z-index:900;left:10px;right:10px;bottom:42px;max-width:520px;margin:auto;background:var(--bg);border-radius:12px;box-shadow:0 1px 8px #0006;padding:8px 12px;font-size:13px} .soleil #barreSoleil{display:block} .dessine #barreSoleil{display:none}
-#barreSoleil>div{display:flex;align-items:center;gap:10px} #quandSoleil{font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums} #ouSoleil{flex:1;color:var(--mute);line-height:1.25} #jourSoleil{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px;font-size:14px} #heureSoleil{margin:2px 0} #bornesSoleil{flex:1;color:var(--mute)} #barreSoleil label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px} #centreSoleil{margin:2px 0 0;font-weight:600} #vue3D #barreSoleil{bottom:178px;z-index:6}
+#barreSoleil>div{display:flex;align-items:center;gap:10px} #quandSoleil{font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums} #ouSoleil{flex:1;color:var(--mute);line-height:1.25} #jourSoleil{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px;font-size:14px} #bFermerSoleil{flex:none;width:44px;padding:0;margin:-4px -8px -4px -4px;border:0;background:none;font-size:26px;color:var(--mute)} #heureSoleil{margin:2px 0} #bornesSoleil{flex:1;color:var(--mute)} #barreSoleil label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px} #centreSoleil{margin:2px 0 0;font-weight:600} #vue3D #barreSoleil{bottom:178px;z-index:6}
 #mireSoleil{display:none;position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;z-index:800;pointer-events:none;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #14202e,inset 0 0 0 1.5px #14202e} .soleil:not(.dessine) #mireSoleil{display:block}
 #signature{display:flex;align-items:center;gap:14px;margin:18px 0 10px} #bLogo{flex:none;width:76px;height:76px;padding:0;border:0;background:none} #bLogo{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} #bLogo img{pointer-events:none;width:76px;height:76px;border-radius:21px;display:block} #bLogo:active img{transform:scale(.94)} #signature b,#signature i,#signature span{display:block} #signature b{font-size:20px} #signature i{color:var(--mute);font-size:15px} #signature span{color:var(--mute);font-size:13px;margin-top:2px}
 #bIndice{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 0;color:var(--mute);font-style:italic;font-size:14px;white-space:normal} #blague .trouve{color:#12804a;font-weight:600} #blague li.cherche{color:#506072;font-style:italic}
@@ -1001,7 +1001,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0} dd{mar
     <div id="signature"><button id="bLogo" aria-label="Logo Carte d’Aëla"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFsIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAiIHkxPSI0MDAiIHgyPSIwIiB5Mj0iMTUwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzZmFlNWEiLz48c3RvcCBvZmZzZXQ9Ii4zIiBzdG9wLWNvbG9yPSIjZjdjMzI1Ii8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiNmNTgyMmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkNzI2M2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMmY2NiIvPjxwYXRoIGQ9Ik00MDMuNyAyMzYuMEw0MDUuNyAyNDQuOUw0MDYuMiAyNTQuMEw0MDUuMiAyNjMuMEw0MDIuNSAyNzEuOEwzOTguMyAyODAuMUwzOTIuNiAyODcuOEwzODUuNyAyOTQuOEwzNzcuOSAzMDAuOUwzNjkuNSAzMDYuM0wzNjAuOCAzMTAuOUwzNTIuMCAzMTQuOUwzNDMuMyAzMTguNUwzMzQuOCAzMjEuOUwzMjYuNSAzMjUuMEwzMTguNSAzMjguMkwzMTAuNSAzMzEuM0wzMDIuNiAzMzQuM0wyOTQuNiAzMzcuMkwyODYuNCAzMzkuN0wyNzcuOSAzNDEuOEwyNjkuMiAzNDMuM0wyNjAuNCAzNDQuMUwyNTEuNiAzNDMuOUwyNDIuOCAzNDIuOUwyMzQuMyAzNDEuMUwyMjYuMCAzMzguNEwyMTguMiAzMzUuMkwyMTAuNyAzMzEuNEwyMDMuNyAzMjcuM0wxOTcuMCAzMjMuMUwxOTAuNSAzMTguN0wxODQuMiAzMTQuM0wxNzguMCAzMDkuOEwxNzEuOCAzMDUuM0wxNjUuNiAzMDAuNkwxNTkuNiAyOTUuN0wxNTMuNyAyOTAuNEwxNDguMiAyODQuOEwxNDMuMSAyNzguOEwxMzguNiAyNzIuNEwxMzQuNyAyNjUuNkwxMzEuNCAyNTguNkwxMjguOSAyNTEuMkwxMjYuOSAyNDMuN0wxMjUuNSAyMzYuMEwxMjQuNSAyMjguMkwxMjMuOSAyMjAuMkwxMjMuNiAyMTIuMEwxMjMuNyAyMDMuN0wxMjQuMiAxOTUuMUwxMjUuMyAxODYuNEwxMjcuMSAxNzcuNkwxMjkuOSAxNjguOUwxMzMuNyAxNjAuM0wxMzguNyAxNTIuMkwxNDUuMCAxNDQuN0wxNTIuNiAxMzguMkwxNjEuNCAxMzIuOUwxNzEuMSAxMjguOEwxODEuNiAxMjYuMkwxOTIuNCAxMjUuMEwyMDMuNCAxMjUuMUwyMTQuMiAxMjYuNEwyMjQuNiAxMjguNkwyMzQuNCAxMzEuNEwyNDMuNSAxMzQuNkwyNTIuMCAxMzcuOUwyNTkuOSAxNDEuMUwyNjcuNCAxNDQuMEwyNzQuNSAxNDYuNkwyODEuNSAxNDguOUwyODguNSAxNTAuOUwyOTUuNSAxNTIuOEwzMDIuNiAxNTQuNkwzMDkuOCAxNTYuNkwzMTcuMSAxNTguOUwzMjQuMyAxNjEuNUwzMzEuNiAxNjQuNUwzMzguNyAxNjguMEwzNDUuNyAxNzEuOUwzNTIuNiAxNzYuMkwzNTkuNCAxODAuOUwzNjYuMSAxODYuMUwzNzIuNyAxOTEuOEwzNzkuMSAxOTcuOEwzODUuMiAyMDQuNEwzOTAuOSAyMTEuNkwzOTYuMSAyMTkuMkw0MDAuNCAyMjcuNFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJjNTU5OSIgc3Ryb2tlLXdpZHRoPSI3Ii8+PHBhdGggZD0iTTQ2Mi43IDI0MS4wTDQ2NS42IDI1My42TDQ2Ni4zIDI2Ni40TDQ2NC42IDI3OS4xTDQ2MC40IDI5MS40TDQ1NC4wIDMwMy4wTDQ0NS40IDMxMy42TDQzNS4yIDMyMy4xTDQyMy43IDMzMS4zTDQxMS40IDMzOC40TDM5OC43IDM0NC40TDM4Ni4wIDM0OS42TDM3My41IDM1NC4xTDM2MS41IDM1OC4yTDM0OS44IDM2Mi4wTDMzOC42IDM2NS44TDMyNy42IDM2OS42TDMxNi43IDM3My4zTDMwNS44IDM3Ni44TDI5NC43IDM4MC4wTDI4My4zIDM4Mi42TDI3MS43IDM4NC40TDI1OS45IDM4NS40TDI0OC4xIDM4NS40TDIzNi4zIDM4NC4zTDIyNC44IDM4Mi4zTDIxMy41IDM3OS4zTDIwMi42IDM3NS43TDE5Mi4xIDM3MS41TDE4MS45IDM2Ni45TDE3Mi4wIDM2Mi4xTDE2Mi4yIDM1Ny4wTDE1Mi41IDM1MS43TDE0Mi45IDM0Ni4xTDEzMy4zIDM0MC4zTDEyNC4wIDMzMy45TDExNS4wIDMyNy4wTDEwNi41IDMxOS41TDk4LjcgMzExLjNMOTEuOCAzMDIuNUw4NS45IDI5My4xTDgxLjEgMjgzLjJMNzcuNSAyNzMuMEw3NC44IDI2Mi41TDczLjEgMjUxLjhMNzIuMCAyNDEuMEw3MS41IDIzMC4xTDcxLjUgMjE5LjFMNzEuNyAyMDguMEw3Mi40IDE5Ni42TDczLjUgMTg1LjBMNzUuMyAxNzMuMkw3OC4wIDE2MS4zTDgxLjkgMTQ5LjRMODcuMyAxMzcuOEw5NC4yIDEyNi44TDEwMi45IDExNi43TDExMy4zIDEwNy45TDEyNS4zIDEwMC43TDEzOC41IDk1LjJMMTUyLjcgOTEuNkwxNjcuNCA4OS44TDE4Mi4zIDg5LjhMMTk2LjkgOTEuM0wyMTEuMCA5My45TDIyNC4zIDk3LjRMMjM2LjggMTAxLjNMMjQ4LjQgMTA1LjRMMjU5LjQgMTA5LjRMMjY5LjggMTEzLjFMMjc5LjggMTE2LjVMMjg5LjYgMTE5LjVMMjk5LjMgMTIyLjRMMzA5LjAgMTI1LjFMMzE4LjcgMTI3LjlMMzI4LjYgMTMxLjBMMzM4LjQgMTM0LjRMMzQ4LjMgMTM4LjJMMzU4LjEgMTQyLjZMMzY3LjggMTQ3LjRMMzc3LjUgMTUyLjhMMzg3LjEgMTU4LjZMMzk2LjcgMTY1LjBMNDA2LjQgMTcyLjBMNDE2LjAgMTc5LjVMNDI1LjYgMTg3LjhMNDM0LjggMTk2LjhMNDQzLjQgMjA2LjdMNDUxLjIgMjE3LjRMNDU3LjggMjI4LjlaIiBmaWxsPSJub25lIiBzdHJva2U9IiMyYzU1OTkiIHN0cm9rZS13aWR0aD0iNyIvPjxwYXRoIGQ9Ik01MjIuNiAyNDYuMEw1MjYuNSAyNjIuNEw1MjcuMyAyNzkuMEw1MjQuOCAyOTUuNEw1MTkuMCAzMTEuMkw1MTAuMiAzMjYuMEw0OTguNiAzMzkuNUw0ODQuOSAzNTEuNUw0NjkuNSAzNjEuOEw0NTMuMiAzNzAuNUw0MzYuNCAzNzcuOEw0MTkuNyAzODQuMEw0MDMuNCAzODkuM0wzODcuNyAzOTQuMEwzNzIuNyAzOTguNEwzNTguMiA0MDIuNkwzNDQuMSA0MDYuOEwzMzAuMiA0MTAuOUwzMTYuNCA0MTQuOEwzMDIuNCA0MTguMkwyODguMiA0MjEuMUwyNzMuOSA0MjMuMUwyNTkuMyA0MjQuMkwyNDQuNyA0MjQuM0wyMzAuMSA0MjMuMkwyMTUuNyA0MjEuM0wyMDEuNSA0MTguNEwxODcuNiA0MTQuOUwxNzMuOCA0MTAuOEwxNjAuMiA0MDYuM0wxNDYuNyA0MDEuNEwxMzMuMSAzOTYuMUwxMTkuNSAzOTAuNEwxMDYuMCAzODQuMUw5Mi42IDM3Ny4xTDc5LjUgMzY5LjNMNjcuMiAzNjAuNEw1NS43IDM1MC41TDQ1LjUgMzM5LjVMMzYuOCAzMjcuNkwyOS44IDMxNC45TDI0LjUgMzAxLjZMMjAuNyAyODcuOUwxOC41IDI3NC4wTDE3LjUgMjYwLjBMMTcuNCAyNDYuMEwxNy45IDIzMi4xTDE4LjkgMjE4LjFMMjAuMiAyMDQuMEwyMS45IDE4OS44TDI0LjAgMTc1LjNMMjYuOSAxNjAuNkwzMC44IDE0NS44TDM2LjEgMTMxLjFMNDMuMSAxMTYuN0w1Mi4xIDEwMy4xTDYzLjIgOTAuN0w3Ni4zIDc5LjhMOTEuMyA3MC44TDEwNy44IDYzLjlMMTI1LjQgNTkuMkwxNDMuNyA1Ni44TDE2Mi4xIDU2LjRMMTgwLjIgNTcuN0wxOTcuNyA2MC4zTDIxNC4zIDYzLjlMMjMwLjAgNjguMUwyNDQuOSA3Mi41TDI1OC45IDc2LjhMMjcyLjQgODAuOUwyODUuNCA4NC44TDI5OC4xIDg4LjVMMzEwLjcgOTIuMUwzMjMuMiA5NS44TDMzNS43IDk5LjdMMzQ4LjIgMTA0LjFMMzYwLjYgMTA4LjlMMzcyLjkgMTE0LjJMMzg1LjEgMTIwLjFMMzk3LjIgMTI2LjVMNDA5LjQgMTMzLjVMNDIxLjcgMTQxLjBMNDM0LjIgMTQ5LjBMNDQ2LjggMTU3LjhMNDU5LjYgMTY3LjNMNDcyLjQgMTc3LjdMNDg0LjkgMTg5LjFMNDk2LjYgMjAxLjdMNTA3LjIgMjE1LjRMNTE2LjEgMjMwLjNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMyYzU1OTkiIHN0cm9rZS13aWR0aD0iNyIvPjxwYXRoIGQ9Ik01ODIuNSAyNTEuMEw1ODcuMiAyNzEuMUw1ODguMCAyOTEuNUw1ODQuNiAzMTEuNkw1NzcuMiAzMzAuOUw1NjUuOSAzNDguOUw1NTEuMyAzNjUuM0w1MzQuMSAzNzkuN0w1MTQuOSAzOTIuMEw0OTQuNiA0MDIuNEw0NzMuOSA0MTEuMEw0NTMuMiA0MTguMkw0MzMuMSA0MjQuM0w0MTMuOCA0MjkuNkwzOTUuMyA0MzQuNUwzNzcuNSA0MzkuMUwzNjAuMiA0NDMuNUwzNDMuMyA0NDcuOEwzMjYuNiA0NTEuN0wzMDkuOCA0NTUuMkwyOTIuOCA0NTguMEwyNzUuOCA0NjAuMEwyNTguNiA0NjEuMEwyNDEuNCA0NjEuMEwyMjQuMiA0NjAuMUwyMDcuMSA0NTguNEwxOTAuMCA0NTUuOUwxNzMuMCA0NTIuOEwxNTUuOSA0NDkuM0wxMzguNyA0NDUuNEwxMjEuMiA0NDEuMEwxMDMuNSA0MzYuMUw4NS41IDQzMC40TDY3LjUgNDIzLjdMNDkuNyA0MTUuOEwzMi41IDQwNi41TDE2LjQgMzk1LjZMMS43IDM4My4xTC0xMS4wIDM2OS4yTC0yMS41IDM1NC4wTC0yOS42IDMzNy43TC0zNS4zIDMyMC43TC0zOC43IDMwMy4zTC00MC4xIDI4NS43TC00MC4wIDI2OC4zTC0zOC43IDI1MS4wTC0zNi42IDIzMy45TC0zNC4wIDIxNy4wTC0zMS4yIDIwMC4xTC0yOC4wIDE4My4xTC0yNC40IDE2NS45TC0yMC4wIDE0OC42TC0xNC41IDEzMS4yTC03LjQgMTE0LjBMMS41IDk3LjJMMTIuNyA4MS40TDI2LjIgNjYuOUw0Mi4wIDU0LjJMNTkuOCA0My42TDc5LjMgMzUuNEwxMDAuMCAyOS43TDEyMS40IDI2LjNMMTQyLjkgMjUuMkwxNjQuMSAyNS44TDE4NC43IDI3LjlMMjA0LjUgMzEuMEwyMjMuMyAzNC44TDI0MS4zIDM4LjhMMjU4LjUgNDIuOUwyNzUuMiA0Ny4wTDI5MS40IDUxLjBMMzA3LjMgNTUuMUwzMjMuMSA1OS41TDMzOC42IDY0LjJMMzU0LjAgNjkuNEwzNjkuMSA3NS4zTDM4NC4wIDgxLjhMMzk4LjcgODguOUw0MTMuMiA5Ni42TDQyNy42IDEwNC45TDQ0Mi4xIDExMy43TDQ1Ni45IDEyMi45TDQ3Mi4xIDEzMi44TDQ4Ny42IDE0My40TDUwMy41IDE1NC45TDUxOS41IDE2Ny41TDUzNS4xIDE4MS40TDU0OS45IDE5Ni43TDU2My4yIDIxMy41TDU3NC4zIDIzMS43WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM1NTk5IiBzdHJva2Utd2lkdGg9IjciLz48cGF0aCBkPSJNNjQxLjEgMjU2LjBMNjQ2LjUgMjc5LjdMNjQ3LjEgMzAzLjhMNjQyLjggMzI3LjVMNjMzLjcgMzUwLjJMNjIwLjEgMzcxLjRMNjAyLjYgMzkwLjVMNTgyLjEgNDA3LjNMNTU5LjQgNDIxLjhMNTM1LjQgNDMzLjlMNTEwLjkgNDQzLjlMNDg2LjYgNDUyLjNMNDYyLjggNDU5LjJMNDM5LjkgNDY1LjNMNDE4LjAgNDcwLjdMMzk2LjggNDc1LjZMMzc2LjQgNDgwLjJMMzU2LjQgNDg0LjVMMzM2LjYgNDg4LjNMMzE2LjkgNDkxLjVMMjk3LjMgNDk0LjBMMjc3LjYgNDk1LjZMMjU3LjkgNDk2LjRMMjM4LjEgNDk2LjNMMjE4LjUgNDk1LjVMMTk4LjcgNDk0LjBMMTc4LjkgNDkyLjFMMTU4LjggNDg5LjlMMTM4LjMgNDg3LjNMMTE3LjIgNDg0LjRMOTUuNSA0ODAuOUw3My4yIDQ3Ni43TDUwLjUgNDcxLjRMMjcuNiA0NjQuNUw1LjAgNDU1LjlMLTE2LjcgNDQ1LjJMLTM2LjkgNDMyLjNMLTU0LjkgNDE3LjJMLTcwLjMgNDAwLjJMLTgyLjcgMzgxLjRMLTkxLjggMzYxLjRMLTk3LjcgMzQwLjRMLTEwMC42IDMxOS4xTC0xMDEuMCAyOTcuOEwtOTkuNCAyNzYuN0wtOTYuMiAyNTYuMEwtOTIuMiAyMzUuN0wtODcuNiAyMTUuOEwtODIuNyAxOTYuMUwtNzcuNSAxNzYuNUwtNzEuOCAxNTYuOEwtNjUuNCAxMzcuMUwtNTcuOCAxMTcuNUwtNDguNiA5OC4xTC0zNy4zIDc5LjRMLTIzLjggNjEuOEwtNy43IDQ1LjZMMTAuNiAzMS40TDMxLjEgMTkuNUw1My4zIDEwLjFMNzYuNyAzLjNMMTAwLjcgLTEuMkwxMjQuOSAtMy41TDE0OC44IC00LjBMMTcyLjIgLTMuMUwxOTQuOCAtMS4yTDIxNi42IDEuNEwyMzcuNyA0LjNMMjU4LjIgNy41TDI3OC4yIDExLjBMMjk3LjkgMTQuOEwzMTcuMyAxOS4xTDMzNi41IDI0LjBMMzU1LjMgMjkuOEwzNzMuNyAzNi40TDM5MS43IDQ0LjBMNDA5LjEgNTIuNUw0MjYuMiA2MS43TDQ0Mi45IDcxLjZMNDU5LjUgODIuMUw0NzYuMiA5Mi45TDQ5My4yIDEwNC4yTDUxMC44IDExNi4xTDUyOS4wIDEyOC43TDU0Ny43IDE0Mi4zTDU2Ni42IDE1Ny4yTDU4NS4yIDE3My42TDYwMi44IDE5MS44TDYxOC41IDIxMS42TDYzMS42IDIzMy4yWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM1NTk5IiBzdHJva2Utd2lkdGg9IjciLz48cGF0aCBkPSJNNjk3LjYgMjYxLjBMNzAzLjIgMjg4LjJMNzAzLjUgMzE1LjhMNjk4LjEgMzQyLjlMNjg3LjMgMzY4LjhMNjcxLjYgMzkyLjlMNjUxLjUgNDE0LjhMNjI4LjEgNDM0LjFMNjAyLjMgNDUwLjdMNTc1LjEgNDY0LjdMNTQ3LjMgNDc2LjRMNTE5LjYgNDg2LjFMNDkyLjUgNDk0LjJMNDY2LjMgNTAxLjJMNDQxLjAgNTA3LjNMNDE2LjYgNTEyLjdMMzkyLjkgNTE3LjVMMzY5LjcgNTIxLjdMMzQ2LjggNTI1LjNMMzI0LjIgNTI4LjBMMzAxLjcgNTMwLjBMMjc5LjMgNTMxLjFMMjU3LjEgNTMxLjNMMjM0LjkgNTMxLjBMMjEyLjggNTMwLjFMMTkwLjUgNTI5LjBMMTY3LjkgNTI3LjhMMTQ0LjcgNTI2LjVMMTIwLjcgNTI1LjFMOTUuNyA1MjMuNEw2OS43IDUyMS4yTDQyLjYgNTE3LjlMMTQuNyA1MTMuMUwtMTMuMyA1MDYuM0wtNDEuMCA0OTcuMUwtNjcuNCA0ODUuMEwtOTEuOSA0NzAuMUwtMTEzLjYgNDUyLjRMLTEzMS43IDQzMi4xTC0xNDYuMCA0MDkuN0wtMTU2LjEgMzg1LjdMLTE2Mi4yIDM2MC43TC0xNjQuNSAzMzUuM0wtMTYzLjcgMzEwLjFMLTE2MC40IDI4NS4yTC0xNTUuMiAyNjEuMEwtMTQ4LjkgMjM3LjVMLTE0MS45IDIxNC42TC0xMzQuNSAxOTIuMUwtMTI2LjggMTY5LjlMLTExOC42IDE0Ny45TC0xMDkuNyAxMjYuMUwtOTkuNSAxMDQuNUwtODcuNiA4My40TC03My42IDYzLjJMLTU3LjMgNDQuMkwtMzguNyAyNi44TC0xNy43IDExLjVMNS4zIC0xLjRMMjkuOSAtMTEuOUw1NS42IC0yMC4wTDgxLjggLTI1LjdMMTA4LjIgLTI5LjVMMTM0LjQgLTMxLjdMMTYwLjEgLTMyLjZMMTg1LjIgLTMyLjdMMjA5LjggLTMyLjFMMjM0LjAgLTMxLjBMMjU3LjkgLTI5LjRMMjgxLjYgLTI3LjFMMzA1LjAgLTI0LjFMMzI4LjIgLTE5LjlMMzUxLjEgLTE0LjZMMzczLjUgLTcuOEwzOTUuMiAwLjNMNDE2LjIgOS45TDQzNi40IDIwLjZMNDU1LjggMzIuM0w0NzQuNyA0NC43TDQ5My4zIDU3LjZMNTEyLjAgNzAuOUw1MzEuMSA4NC42TDU1MC44IDk4LjdMNTcxLjQgMTEzLjZMNTkyLjUgMTI5LjZMNjEzLjkgMTQ2LjlMNjM1LjAgMTY2LjBMNjU0LjggMTg3LjBMNjcyLjUgMjA5LjlMNjg3LjEgMjM0LjdaIiBmaWxsPSJub25lIiBzdHJva2U9IiMyYzU1OTkiIHN0cm9rZS13aWR0aD0iNyIvPjxwYXRoIGQ9Ik0yNTYgODggTDQ0NCA0MjQgSDM0MCBMMjU2IDI2OCBMMTcyIDQyNCBINjggWiIgZmlsbD0iI2Y3ZmFmZiIgc3Ryb2tlPSIjZjdmYWZmIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNsaXBQYXRoIGlkPSJvbTQiPjxwYXRoIGQ9Ik0yNTYgNjAgTDI2OCAxMzIgTDI0MCAxODAgTDI3MCAyMjYgTDI1NiAyNjggVjQ2MCBINDgwIFY2MCBaIi8+PC9jbGlwUGF0aD48cGF0aCBjbGlwLXBhdGg9InVybCgjb200KSIgZD0iTTI1NiA4OCBMNDQ0IDQyNCBIMzQwIEwyNTYgMjY4IEwxNzIgNDI0IEg2OCBaIiBmaWxsPSIjYjRjOWVhIiBzdHJva2U9IiNiNGM5ZWEiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTEyIDM5NiBDMTkwIDM5MiAzNzIgMzg0IDM2OCAzMzQgQzM2NCAyOTAgMTk2IDMwNCAyMDQgMjU0IEMyMTAgMjE4IDI2MiAyMTQgMjU2IDE1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2FsKSIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMTU2IiByPSIyNiIgZmlsbD0iI2Q3MjYzZCIvPjwvc3ZnPg=="></button><div><b>Carte d’Aëla</b><i id="parTomtom">by tomtom</i><span id="numVersion"></span></div></div>
     <button id="bIndice"></button>
     <div id="blocMaj" hidden><p id="etatMaj" class="note" hidden></p><button id="bMaj" style="width:100%">Mettre à jour l'appli</button><input type="file" id="fichierMaj" hidden>
-    <p class="note">Télécharge le fichier Preparation_ski_rando.html, puis choisis-le ici. Rien à installer, et tes traces restent.</p></div>
+    <p class="note">L'appli se met à jour toute seule quand tu la quittes. Ce bouton sert seulement à installer un fichier reçu à la main. Tes traces restent.</p></div>
     <p class="note">Les pentes viennent d'un modèle de terrain sans neige. Elles ne remplacent ni le bulletin avalanche ni l'observation sur place. Une zone sans couleur n'est pas forcément sûre.</p>
   </section>
 
@@ -1050,7 +1050,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0} dd{mar
 </aside>
 
 <main id="zoneCarte">
-  <div id="carte"></div><i id="mireSoleil"></i><div id="barreSoleil"><div><b id="quandSoleil"></b><span id="ouSoleil"></span><input type="date" id="jourSoleil" aria-label="Jour"></div><input type="range" id="heureSoleil" step="5" aria-label="Heure du soleil"><div><span id="bornesSoleil"></span><label><input type="checkbox" id="arbresSoleil">Arbres et bâtiments</label></div><p id="centreSoleil" role="status"></p></div>
+  <div id="carte"></div><i id="mireSoleil"></i><div id="barreSoleil"><div><b id="quandSoleil"></b><span id="ouSoleil"></span><input type="date" id="jourSoleil" aria-label="Jour"><button id="bFermerSoleil" aria-label="Éteindre le soleil">×</button></div><input type="range" id="heureSoleil" step="5" aria-label="Heure du soleil"><div><span id="bornesSoleil"></span><label><input type="checkbox" id="arbresSoleil">Arbres et bâtiments</label></div><p id="centreSoleil" role="status"></p></div>
   <div id="recherche"><input type="search" id="q" placeholder="Sommet, col, village…" aria-label="Rechercher un lieu"><div id="resultats"></div></div>
   <div id="mini"><b id="miniChiffres"></b><div id="etatIti"></div></div>
   <div id="outils">
@@ -1089,7 +1089,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "4.2", CODE_VERSION = 33;                // les deux sont écrits par fabrique.sh
+const VERSION = "4.4", CODE_VERSION = 35;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
@@ -1097,7 +1097,7 @@ const COUCHES = {
   cign:   { nom: "Sentiers IGN", sentiers: "chemins", opacite: 90 },
   cosm:   { nom: "Sentiers OSM", sentiers: "osm", opacite: 90 },
   ski:    { nom: "Traces de ski", url: tuiles("TRACES.RANDO.HIVERNALE", "image/png", "PM_6_16"), zoomMin: 6, zoomMax: 16, opacite: 90, visible: true, teintable: true },
-  pentes: { nom: "Pentes > 30°",  url: tuiles("GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN", "image/png"), zoomMax: 17, opacite: 45, visible: true },
+  pentes: { nom: "Pentes > 30°",  url: tuiles("GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN", "image/png"), zoomMax: 17, opacite: 45, visible: true, verifierVide: true },
   mnthd:  { nom: "Relief LiDAR HD",     url: tuiles("IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "image/png"), zoomMax: 18, opacite: 60, ombrage: true },
   mnshd:  { nom: "Surface LiDAR HD",    url: tuiles("IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "image/png"), zoomMax: 18, opacite: 60, ombrage: true },     // MNS : avec les arbres et les bâtiments
   mnt:    { nom: "Relief IGN",          url: tuiles("IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "image/png", "PM_6_17"), zoomMin: 6, zoomMax: 17, opacite: 60, ombrage: true },
@@ -1275,17 +1275,34 @@ function teinter(g, l, h, couleur) {
   for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const f = 1 - Math.min(p[i], p[i + 1], p[i + 2]) / 255; for (let k = 0; k < 3; k++) p[i + k] = 255 * (1 - f) + c[k] * f; }
   g.putImageData(d, 0, 0);
 }
+/* Image absente à ce zoom (ou vide, pour les pentes), ou zone hors ligne pas téléchargée aussi finement : on agrandit la même carte
+   prise un, deux ou trois crans plus haut. Sans réseau, on ne cherche que ce qui est déjà dans le téléphone. */
+const uneToile = p => { const k = document.createElement("canvas"); k.width = k.height = 256; const g = k.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(p.img, p.sx, p.sy, p.s, p.s, 0, 0, 256, 256); return { k, g }; };
+function toileVide(g) { const p = new Uint32Array(g.getImageData(0, 0, 256, 256).data.buffer); let autres = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p[0] && p[i] >>> 24 > 8) autres++; return autres < 60 && (p[0] >>> 24 < 9 || (p[0] & 0xffffff) === 0xffffff); }      // rien, ou presque : transparent ou blanc
+async function imageDuDessus(url, zMin, z, x, y, pleine) {
+  for (let e = 1; e <= 3 && z - e >= zMin; e++) {
+    const u = L.Util.template(url, { z: z - e, x: x >> e, y: y >> e }); if (!navigator.onLine && !imagesEnMemoire.has(u) && !clesHorsLigne.has(u)) continue;
+    try { const n = 2 ** e, img = await createImageBitmap(await (await fetch(await chercherImage(u, undefined, false))).blob()), p = { img, sx: (x % n) * img.width / n, sy: (y % n) * img.height / n, s: img.width / n }; if (!pleine || !toileVide(uneToile(p).g)) return p; } catch { }
+  }
+  return null;
+}
 const CoucheRapide = L.TileLayer.extend({
   options: { updateWhenIdle: false, updateWhenZooming: false, updateInterval: 120, keepBuffer: 3 },
   createTile(coords, fini) {
-    const img = document.createElement("img"), url = this.getTileUrl(coords), stop = new AbortController(); img.alt = ""; img._stop = stop;
+    const img = document.createElement("img"), url = this.getTileUrl(coords), stop = new AbortController(), o = this.options; img.alt = ""; img._stop = stop;
+    const auDessus = pleine => o.sansAvance ? Promise.resolve(null) : imageDuDessus(this._url, o.minNativeZoom, coords.z, coords.x, coords.y, pleine).then(p => p && uneToile(p).k.toDataURL());
+    const chercher = async () => {
+      let src; try { src = await chercherImage(url, stop.signal); } catch (e) { const haut = !stop.signal.aborted && await auDessus().catch(() => null); if (haut) return haut; throw e; }
+      if (!o.verifierVide || coords.z < 16 || stop.signal.aborted) return src;
+      try { const b = await createImageBitmap(await (await fetch(src)).blob()); if (toileVide(uneToile({ img: b, sx: 0, sy: 0, s: b.width }).g)) return await auDessus(true) || src; } catch { } return src;
+    };
     if (this.options.ombrage || this.options.teinte) {      // relief ombré ou lignes recolorées : dessinés sur une toile, pour retoucher les teintes
       const k = document.createElement("canvas"); k.width = k.height = 256; k._stop = stop; k._img = img; k.naturalWidth = 0; img.onerror = e => fini(e, k);
       img.onload = () => { k.width = img.naturalWidth; k.height = img.naturalHeight; k.naturalWidth = k.width; peindreToile(k, this.options); fini(null, k); };
-      chercherImage(url, stop.signal).then(src => { if (!stop.signal.aborted) img.src = src; }).catch(e => { if (!stop.signal.aborted) fini(e, k); }); return k;
+      chercher().then(src => { if (!stop.signal.aborted) img.src = src; }).catch(e => { if (!stop.signal.aborted) fini(e, k); }); return k;
     }
     img.onload = () => fini(null, img); img.onerror = e => fini(e, img);
-    chercherImage(url, stop.signal).then(src => { if (!stop.signal.aborted) img.src = src; })
+    chercher().then(src => { if (!stop.signal.aborted) img.src = src; })
       .catch(e => { if (!stop.signal.aborted) /^\d+$/.test(e.message) ? fini(e, img) : img.src = url; });   // lecture directe refusée : chargement classique
     return img;
   },
@@ -1317,7 +1334,7 @@ function avancerPreparation() {                    // 4 images d'avance à la fo
 carte.on("movestart zoomstart", () => { clearTimeout(minuteriePrep); aPreparer = []; });
 
 function creerCouche(def, options, etat) {
-  const c = new CoucheRapide(def.url, { maxZoom: 18, maxNativeZoom: def.zoomMax, minNativeZoom: def.zoomMin || 0, attribution: def.osm ? (def.nom === "OpenTopoMap" ? "© OpenTopoMap (CC-BY-SA), SRTM" : "© Contributeurs OpenStreetMap") : "© IGN", sansAvance: def.osm, ...options });
+  const c = new CoucheRapide(def.url, { maxZoom: 18, maxNativeZoom: def.zoomMax, minNativeZoom: def.zoomMin || 0, attribution: def.osm ? (def.nom === "OpenTopoMap" ? "© OpenTopoMap (CC-BY-SA), SRTM" : "© Contributeurs OpenStreetMap") : "© IGN", sansAvance: def.osm, verifierVide: def.verifierVide, ...options });
   let bonnes = 0, ratees = 0;
   c.on("loading", () => { bonnes = ratees = 0; });
   c.on("tileload", () => bonnes++);
@@ -2633,10 +2650,13 @@ const ZOOM_RELIEF = 17, ZOOM_LIDAR_MINI = 12, ZOOM_MONDE = 13;   // en vue large
 const DELAI_RELIEF = 15000, RELIEFS_A_LA_FOIS = 8, MAX_RELIEFS_VUS = 400;   // l'IGN calcule chaque relief à la demande : 15 s d'attente au plus (30 s pour un grand carré), 8 demandes à la fois
 let carte3D = null, relief = 1, surface = [0, 1, 2].includes(reglages.surface3D) ? reglages.surface3D : 1, ombrage3D = reglages.ombrage3D !== false, comptes3D = { lidar: 0, trous: 0 };      // surface : 0 relief IGN, 1 sol nu LiDAR HD (MNT), 2 dessus des arbres et bâtiments (MNS)
 // Lit une image de carte ; si l'on est plus près que son zoom maximal, renvoie la partie à agrandir
-async function morceauImage(url, zMin, zMax, z, x, y) {
-  if (z < zMin) return null; const e = Math.max(0, z - zMax), n = 2 ** e;
-  const src = await chercherImage(L.Util.template(url, { z: z - e, x: x >> e, y: y >> e })), img = await createImageBitmap(await (await fetch(src)).blob());
-  return { img, sx: (x % n) * img.width / n, sy: (y % n) * img.height / n, s: img.width / n };
+async function morceauImage(url, zMin, zMax, z, x, y, secours, verifierVide) {
+  if (z < zMin) return null; const e = Math.max(0, z - zMax), n = 2 ** e; let p;
+  const plusHaut = async pleine => { const q = await imageDuDessus(url, zMin, z - e, x >> e, y >> e, pleine); if (!q) return null; const t = uneToile(q).k; return { img: t, sx: (x % n) * 256 / n, sy: (y % n) * 256 / n, s: 256 / n }; };
+  try { const src = await chercherImage(L.Util.template(url, { z: z - e, x: x >> e, y: y >> e })), img = await createImageBitmap(await (await fetch(src)).blob()); p = { img, sx: (x % n) * img.width / n, sy: (y % n) * img.height / n, s: img.width / n }; }
+  catch (err) { const q = secours && await plusHaut(); if (q) return q; throw err; }
+  if (verifierVide && z - e >= 16 && toileVide(uneToile({ img: p.img, sx: 0, sy: 0, s: p.img.width }).g)) return await plusHaut(true) || p;
+  return p;
 }
 let melange3D = [];                                              // photo des couches affichées à l'ouverture de la vue 3D
 function preparerMelange() {
@@ -2648,7 +2668,7 @@ function preparerMelange() {
 async function carreMelange(z, x, y) {
   const k = document.createElement("canvas"); k.width = k.height = 256; const g = k.getContext("2d"); g.fillStyle = "#e9eef2"; g.fillRect(0, 0, 256, 256);
   const parts = await Promise.all(melange3D.map(async m => {
-    if (m.def.url) return [await morceauImage(m.def.url, m.def.zoomMin || 0, m.def.zoomMax, z, x, y).catch(() => null)];
+    if (m.def.url) return [await morceauImage(m.def.url, m.def.zoomMin || 0, m.def.zoomMax, z, x, y, !m.def.osm, m.def.verifierVide).catch(() => null)];
     if (m.def.neige) return Promise.all(m.couche.getLayers().map(c => composerNeige(c.options, z, x, y).then(img => ({ img, sx: 0, sy: 0, s: 256 })).catch(() => null)));
     if (m.def.satellite) return Promise.all(m.couche.getLayers().map(c => morceauImage(c._url, 9, 14, z, x, y).catch(() => null)));
     if (m.def.sentiers) return [{ img: m.couche.createTile({ x, y, z }), sx: 0, sy: 0, s: 512 }];
@@ -2830,7 +2850,7 @@ function ouvrir3D() {
 }
 function fermer3D() {
   if (carte3D) { const c = carte3D.getCenter(), z = Math.round(carte3D.getZoom() + 1); carte3D.remove(); carte3D = null; carte.setView([c.lat, c.lng], z, { animate: false }); }   // libère la mémoire et garde l'endroit
-  $("vue3D").hidden = true; $("zoneCarte").append(barreSoleil); if (active("soleil")) rafraichirSoleil();
+  $("vue3D").hidden = true; $("zoneCarte").append(barreSoleil); if (soleilDepuis3D) { soleilDepuis3D = false; activer("soleil", false); } if (active("soleil")) rafraichirSoleil();
 }
 $("b3D").onclick = ouvrir3D; $("bFermer3D").onclick = fermer3D;
 $("surface3D").value = surface; $("bOmbrage").setAttribute("aria-pressed", ombrage3D);
@@ -2956,7 +2976,9 @@ function habillerSoleil3D() {                           // ajoute ou retire le s
   if (oui && !la) { carte3D.addSource("soleil", { type: "raster", tiles: adresseSoleil(), tileSize: 512, minzoom: ZOOM_LOIN, maxzoom: ZOOM_SOLEIL }); carte3D.addLayer({ id: "soleil", type: "raster", source: "soleil", paint: { "raster-fade-duration": 0, "raster-opacity": cartes.soleil.curseur.value / 100 } }, "blancs"); }
   if (!oui && la) { carte3D.removeLayer("soleil"); carte3D.removeSource("soleil"); }
 }
-$("bSoleil3D").onclick = () => { activer("soleil", !active("soleil")); habillerSoleil3D(); rhabiller3D(); };
+let soleilDepuis3D = false;                             // allumé dans la vue 3D : on l'éteint en la quittant
+$("bSoleil3D").onclick = () => { activer("soleil", !active("soleil")); soleilDepuis3D = active("soleil"); habillerSoleil3D(); rhabiller3D(); };
+$("bFermerSoleil").onclick = () => { if (carte3D) $("bSoleil3D").click(); else activer("soleil", false); };
 carte.on("moveend", () => { if (active("soleil") && !carte3D) { ecrireSoleil(); calculerCentre(); } });
 
 $("bNord").onclick = () => carte3D && carte3D.easeTo({ bearing: 0, pitch: 55 });
@@ -3695,7 +3717,7 @@ function blagueSecrete() {
 // L'appel du groupe : 5 touchers sur « by tomtom »
 plusieursFois($("parTomtom"), 5, () => {
   trouver("groupe");
-  const { p } = blague("Qui vient dimanche ?", "", "", 0), u = el("ul"); for (const [n, t] of [["Mel", "a un anniversaire"], ["Victor", "finit le poêle"], ["Edgar", "refait le calcul sur Excel"], ["Charlotte", "répare les skis de tout le monde"], ["Yuna", "surveille le four"], ["Laurie", "cherche un coin plat"], ["Aëla", "gère l'aléa"]]) { const l = el("li"); l.append(el("b", n), " : " + t); u.append(l); }
+  const { p } = blague("Qui vient dimanche ?", "", "", 0), u = el("ul"); for (const [n, t] of [["Mel", "a un anniversaire"], ["Victor", "finit le poêle"], ["Edgar", "explique les règles du Gantopigne"], ["Charlotte", "répare les skis de tout le monde"], ["Yuna", "surveille le four"], ["Laurie", "cherche un coin plat"], ["Aëla", "gère l'aléa"]]) { const l = el("li"); l.append(el("b", n), " : " + t); u.append(l); }
   p.replaceWith(u); u.after(el("p", "Présents : 0. Départ confirmé à 6 h."));
 });
 function retour() {
@@ -3723,7 +3745,7 @@ const majPossible = () => majPrete && !enDessin && !gps.actif && !telechargement
 async function chercherMaj() {
   if (!SITE_MAJ || !window.Android?.installer || !navigator.onLine || majPrete || Date.now() - majVue < 3600000) return; majVue = Date.now();
   try {
-    const v = await (await fetch(SITE_MAJ + "version.json?" + majVue, { cache: "no-store" })).json(); if (!(v.code > CODE_VERSION)) return;
+    const v = await (await fetch(SITE_MAJ + "version.json?" + majVue, { cache: "no-store" })).json(); if (!(v.code > CODE_VERSION)) { $("etatMaj").hidden = false; $("etatMaj").textContent = "À jour. Vérifié à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "."; return; }
     const rep = await fetch(SITE_MAJ + "Preparation_ski_rando.html?" + v.code, { cache: "no-store" }); if (!rep.ok) return; const page = await rep.text();
     if (page.length > 2e7 || !page.slice(-2000).includes("<!--maj:" + v.code + ":")) return; majPrete = page;      // la coquille vérifie ensuite la signature : un fichier étranger est refusé
     $("etatMaj").hidden = false; $("etatMaj").textContent = "Version " + v.version + " prête : elle s'installera quand tu quitteras l'appli."; $("bMaj").textContent = "Installer la version " + v.version; $("bMaj").onclick = installerMaj;
@@ -3732,6 +3754,7 @@ async function chercherMaj() {
 function installerMaj() { const souci = window.Android.installer(majPrete); majPrete = null; if (souci) { dire(souci); $("etatMaj").hidden = true; } else dire("Mise à jour installée. L'appli redémarre."); }
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (majPossible()) installerMaj(); } else chercherMaj(); });
 setTimeout(chercherMaj, 8000);
+{ const avant = memoire.lire("version", ""); if (avant !== VERSION) { memoire.ecrire("version", VERSION); if (window.Android && (avant || traces.length)) setTimeout(() => dire("Carte d’Aëla est passée en version " + VERSION + "."), 1500); } }
 
 /* Démarrage : on rouvre la dernière trace */
 activerTrace(traces.find(t => t.id === memoire.lire("active", 0)) || traces.find(t => t.visible) || creerTrace());
@@ -3740,4 +3763,4 @@ window.Android?.pret?.();                                          // dit à la 
 </body>
 </html>
 
-<!--maj:33:BlM9ZtQ+Hz07hsvuw/cu69v06a1fgU72eRQiPh26IZyIPF5fO0sCnHGA6UoP1IcwDlyc1cGZB+s49R/Gvr4SOw0n4a+ZBqiYKVtP+GT7CStmr7UIgyJHKka6wAhIktXSobgBMgMnhM2j6TUXzdm9X+Sjfca2DnHZiKmJ4EYsTxxalkgOgUbdWr7ZNMmqzoYVpHW6z4PR44Lk29V5x23U7HXlBqwPguMdYvgmmQbmHk+Rv2C0NGWwVVyPVJpLWivgaODR0GEswjLENaYQcjTwLV8WFe+B3pUW8Qz3NKbsbZM4eL7u89ANdbSWQf+fRpF+mRRZFcG4NCkQN5WyFUBIGw==-->
+<!--maj:35:iFkxHaVCcs9h8nVz9WfeVOBl/9Mv0oE00La+QuZroXk6TVcsRf0p3OzLIGgcimXK856lnyKN0Xjsmnif58sHbQEb5NUbiovzA9Qk+URlhbfpKo3Z89YkRm/fVCCw0nNYfj1LdLImDIfX224LAgY9qoSiY6C1ylbFPomr0p9W5O+nOj2NQVcFwJTIHSYQi4+NDGgu9revAhf/DPxUI/z/lLcl8DdbgTZifD4Io4I93OGpaCXOtnWNV+695iWMWsusK+MLe5l05jWgDtw3yU2Nfewnj5Y/pgJmY6P42cHSelam4jTZHH6ylJMTjILQTnoiTXDtAXzO8UCciTOvyRFvcA==-->
