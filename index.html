@@ -927,6 +927,7 @@ details:not(.bera details){border-top:1px solid var(--line)} .page details>summa
 #bBera{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;text-align:left} #bBera i{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font:800 24px sans-serif} #bBera div{flex:1} #bBera b,#bBera small{display:block} #bBera small{color:var(--mute);font-size:13.5px} #bBera span{color:var(--trace);font-weight:600;white-space:nowrap}
 #genreSorties,#sports{gap:0!important;background:var(--soft);border-radius:12px;padding:3px} #genreSorties button,#sports button{border:0;background:none;border-radius:10px} #genreSorties button[aria-pressed=true],#sports button[aria-pressed=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 4px #0003}
 #bAjouter,#bCopies{width:100%} #bAjouter{color:var(--trace);font-weight:600} #menuAjouter[hidden]{display:none} #actionsTrace button{flex:1 1 0;padding:0 6px} #bReglages{position:absolute;z-index:1000;top:10px;right:10px;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:24px;box-shadow:0 1px 6px #0004} #bTracerMobile{display:none} .dessine #bReglages,.cadrage #bReglages{display:none} #onglets button{font-size:14px;flex:1 1 auto}
+#carte .leaflet-control-attribution{font-size:10.5px;line-height:1.3;max-width:calc(100vw - 96px)}
 /* ----- Téléphone : carte en plein écran, barre de boutons en bas, feuilles qui s'ouvrent par-dessus ----- */
 @media (max-width:760px),(max-height:500px){
  body{display:block;overflow:hidden}
@@ -943,7 +944,7 @@ details:not(.bera details){border-top:1px solid var(--line)} .page details>summa
  #panneau.bra{max-height:84%} .page{overscroll-behavior:contain;padding-top:10px} .choix{min-height:50px;font-size:16px} input[type=range]{min-height:44px} input[type=checkbox],input[type=radio]{width:24px;height:24px}
  #panneau.regle,#panneau.regle *{visibility:hidden} #panneau.regle .tenu,#panneau.regle .tenu *{visibility:visible} #panneau.regle .tenu{box-shadow:0 2px 14px #0006}
  #recherche{left:10px;right:66px;max-width:none} #recherche input{border-radius:24px;padding-left:18px} #b3D,#bGps{border-radius:24px}
- #bTracerMobile{display:flex;align-items:center;gap:8px;position:absolute;z-index:890;right:12px;bottom:34px;height:52px;padding:0 20px;border-radius:26px;font-size:16px;box-shadow:0 3px 10px #0005} .dessine #bTracerMobile,.cadrage #bTracerMobile,.soleil #bTracerMobile{display:none}
+ #bTracerMobile{display:flex;align-items:center;gap:8px;position:absolute;z-index:890;right:12px;bottom:44px;height:52px;padding:0 20px;border-radius:26px;font-size:16px;box-shadow:0 3px 10px #0005} .dessine #bTracerMobile,.cadrage #bTracerMobile,.soleil #bTracerMobile{display:none}
  #bRetourTitre{flex:none;width:44px;padding:0!important;margin-left:-12px;font-size:30px;font-weight:400!important} #bRetourTitre[hidden]{display:none} #titre{flex:1} #recherche input{min-height:48px} #resultats button{min-height:50px}
  #carte .leaflet-control-zoom{display:none}
  #outils{display:none}
@@ -1163,7 +1164,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "1.0", CODE_VERSION = 41;                // les deux sont écrits par fabrique.sh
+const VERSION = "1.1", CODE_VERSION = 42;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
@@ -1411,7 +1412,7 @@ function avancerPreparation() {                    // 4 images d'avance à la fo
 carte.on("movestart zoomstart", () => { clearTimeout(minuteriePrep); aPreparer = []; });
 
 function creerCouche(def, options, etat) {
-  const c = new CoucheRapide(def.url, { maxZoom: 18, maxNativeZoom: def.zoomMax, minNativeZoom: def.zoomMin || 0, attribution: def.osm ? (def.nom === "OpenTopoMap" ? "© OpenTopoMap (CC-BY-SA), SRTM" : "© Contributeurs OpenStreetMap") : "© IGN", sansAvance: def.osm, verifierVide: def.verifierVide, ...options });
+  const c = new CoucheRapide(def.url, { maxZoom: 18, maxNativeZoom: def.zoomMax, minNativeZoom: def.zoomMin || 0, attribution: def.osm ? (def.nom === "OpenTopoMap" ? "© OpenTopoMap (CC-BY-SA), SRTM" : "© Contributeurs OpenStreetMap") : "", sansAvance: def.osm, verifierVide: def.verifierVide, ...options });
   let bonnes = 0, ratees = 0;
   c.on("loading", () => { bonnes = ratees = 0; });
   c.on("tileload", () => bonnes++);
@@ -1447,14 +1448,15 @@ function scenesDe(o, z, x, y) {                                     // les passa
   return o.scenes().filter(f => f.bbox[0] < e && f.bbox[2] > w && f.bbox[1] < n && f.bbox[3] > s).sort((a, b) => a.score - b.score).slice(0, 6);
 }
 const ZOOM_MASQUE = 13, ZOOM_ALENTOURS = 10, MAX_MASQUES = 1500, masques = new Map(); let ordreMasques = null, minuterieMasques;
-async function pentes(z, x, y) {                                     // pente du terrain en degrés ; LiDAR HD ou IGN s'il répond vite, sinon relief mondial
-  if (z < 11) return null; const d = demSoleil(z, x, y); let fin = true, a = await Promise.race([d.fin.catch(() => null), pause(4000)]); if (!a) { fin = false; a = await d.vite.catch(() => null); } if (!a) return null;
-  const m = mailleSoleil(z, y), t = new Float32Array(65536); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const o = Math.max(0, i - 1), e = Math.min(255, i + 1), h = Math.max(0, j - 1), b = Math.min(255, j + 1); t[j * 256 + i] = Math.atan(Math.hypot((a[j * 256 + e] - a[j * 256 + o]) / ((e - o) * m), (a[b * 256 + i] - a[h * 256 + i]) / ((b - h) * m))) * 180 / Math.PI; }
-  return { t, fin };
+async function pentes(z, x, y) {                                     // pente du terrain en degrés, sur le relief mondial : il est lisse. Vu de loin, le service d'altitudes de l'IGN répète des lignes et des colonnes, ce qui créait de fausses falaises
+  if (z < 11) return null; const h = await altitudesMonde(z, x, y).catch(() => null); if (!h) return null; const m = mailleSoleil(z, y), a = new Float32Array(65536), t = new Float32Array(65536);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { let q = 0, n = 0; for (let v = Math.max(0, j - 1); v <= Math.min(255, j + 1); v++) for (let u = Math.max(0, i - 1); u <= Math.min(255, i + 1); u++) { q += h[v * 256 + u]; n++; } a[j * 256 + i] = q / n; }
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const o = Math.max(0, i - 1), e = Math.min(255, i + 1), g = Math.max(0, j - 1), b = Math.min(255, j + 1); t[j * 256 + i] = Math.atan(Math.hypot((a[j * 256 + e] - a[j * 256 + o]) / ((e - o) * m), (a[b * 256 + i] - a[g * 256 + i]) / ((b - g) * m))) * 180 / Math.PI; }
+  return { t, fin: true };
 }
 // Image du masque : rouge = neige, vert = doute, bleu = pente x 2 (255 : hors de l'image satellite)
 function masqueNeige(o, z, x, y) {
-  const sc = scenesDe(o, z, x, y), cle = "masque-" + [z, x, y].join("/") + "-" + sc.map(f => (f.carre || "") + f.jour).join("+"); if (masques.has(cle)) { const p = masques.get(cle); masques.delete(cle); masques.set(cle, p); return p; }
+  const sc = scenesDe(o, z, x, y), cle = "masque2-" + [z, x, y].join("/") + "-" + sc.map(f => (f.carre || "") + f.jour).join("+"); if (masques.has(cle)) { const p = masques.get(cle); masques.delete(cle); masques.set(cle, p); return p; }
   const p = (async () => {
     const garde = await reserve.lire("fichiers", cle).catch(() => null); if (garde) { try { const im = await createImageBitmap(garde); return uneToile({ img: im, sx: 0, sy: 0, s: 256 }).k; } catch { /* on refait */ } }
     if (!sc.length) throw new Error("absent"); const pente = pentes(z, x, y).catch(() => null), l = await Promise.all(sc.map(f => lirePixelsNeige(f, z, x, y).catch(() => null))); if (!l.some(Boolean)) throw new Error("absent");
@@ -1463,6 +1465,7 @@ function masqueNeige(o, z, x, y) {
     g.putImageData(im, 0, 0); if (l.every(Boolean) && (z < 11 || P?.fin)) k.toBlob(b => { if (b) garderMasque(cle, b); }, "image/png"); return k;
   })(); p.catch(() => masques.delete(cle)); masques.set(cle, p); if (masques.size > 80) masques.delete(masques.keys().next().value); return p;
 }
+reserve.lire("fichiers", "masques-ordre").then(async l => { const vieux = (l || []).filter(c => c.startsWith("masque-")); if (!vieux.length) return; for (const c of vieux) await reserve.faire("fichiers", "readwrite", q => { q.delete(c); }); await reserve.ecrire("fichiers", "masques-ordre", l.filter(c => !c.startsWith("masque-"))); }).catch(() => {});      // masques de la version 1.0, aux pentes fausses
 async function garderMasque(cle, b) {                                // les plus anciens laissent la place
   try { ordreMasques ??= reserve.lire("fichiers", "masques-ordre").then(l => l || []); const l = await ordreMasques; await reserve.ecrire("fichiers", cle, b); l.push(cle); while (l.length > MAX_MASQUES) await reserve.faire("fichiers", "readwrite", q => { q.delete(l.shift()); }); clearTimeout(minuterieMasques); minuterieMasques = setTimeout(() => reserve.ecrire("fichiers", "masques-ordre", l).catch(() => {}), 1500); } catch { /* mémoire pleine : on s'en passe */ }
 }
@@ -1501,7 +1504,7 @@ async function composerNeige(o, z, x, y) {
   const { k, g } = uneToile(photo), im = g.getImageData(0, 0, 256, 256), p = im.data, { a: A, dense } = arbresVus(p, Math.max(2, Math.round(14 / mailleSoleil(z, y))));
   for (let i = 0, c = 0; i < p.length; i += 4, c++) {
     if (!mois.vu[c]) { p[i + 3] = 0; continue; }                     // hors de l'image satellite
-    const f0 = autour(c & 255, c >> 8); const raide = mois.p[c], tient = 1 - rampe(raide, 42, 56); let n = mois.n[c] * (1 - .92 * rampe(raide, 54, 68)) * (1 - mois.d[c]) + rampe(f0, .3, .6) * tient * (1 - .8 * rampe(dense[c], .2, .45)) * mois.d[c];      // ombre profonde ou nuage à chaque passage : on se fie aux alentours
+    const f0 = autour(c & 255, c >> 8); const raide = mois.p[c], tient = 1 - rampe(raide, 38, 50); let n = mois.n[c] * (1 - .85 * rampe(raide, 52, 66)) * (1 - mois.d[c]) + rampe(f0, .3, .6) * tient * (1 - .8 * rampe(dense[c], .2, .45)) * mois.d[c];      // ombre profonde ou nuage à chaque passage : on se fie aux alentours
     if (comblerTout) n = Math.max(n, .9 * rampe(f0, .45, .65) * tient * (1 - rampe(dense[c], .2, .45)));                                               // trou entouré de neige : comblé, sauf dans le raide, où la neige ne tient pas, et en forêt, où le satellite ne voit que les arbres
     const lum0 = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2];
     n = Math.min(1, Math.max(0, n + (n > .02 && n < .98 ? (lum0 - 110) / 420 : 0)));                             // limite de la neige : elle suit les détails de la photo, au lieu de carrés de 20 m
@@ -1583,7 +1586,7 @@ function choisirPassages(l) {                                        // l : pass
 }
 const CouchePhotoHiver = L.LayerGroup.extend({
   initialize(options, etat) { L.LayerGroup.prototype.initialize.call(this); this.o = options; this.etat = etat; this.numero = 0; this.carres = memoire.lire(CARRES_NEIGE, {}); this.faites = []; },
-  onAdd(c) { L.LayerGroup.prototype.onAdd.call(this, c); if (!this.image) this.image = new CoucheNeige({ scenes: () => Object.values(this.carres).flat(), minZoom: 9, maxZoom: 18, attribution: "© IGN, Copernicus Sentinel-2, Microsoft Planetary Computer" }).on("loading", () => this.dire("neige…")).on("neigefinie", () => this.dire("")); this.image.setOpacity(this.o.opacity); if (this.o.zIndex != null) this.image.setZIndex(this.o.zIndex); c.on("moveend", this.verifier, this); this.verifier(); },
+  onAdd(c) { L.LayerGroup.prototype.onAdd.call(this, c); if (!this.image) this.image = new CoucheNeige({ scenes: () => Object.values(this.carres).flat(), minZoom: 9, maxZoom: 18, attribution: "Copernicus Sentinel-2, Microsoft Planetary Computer" }).on("loading", () => this.dire("neige…")).on("neigefinie", () => this.dire("")); this.image.setOpacity(this.o.opacity); if (this.o.zIndex != null) this.image.setZIndex(this.o.zIndex); c.on("moveend", this.verifier, this); this.verifier(); },
   onRemove(c) { c.off("moveend", this.verifier, this); this.numero++; this.clearLayers(); L.LayerGroup.prototype.onRemove.call(this, c); },
   setOpacity(v) { this.o.opacity = v; this.image?.setOpacity(v); },
   setZIndex(v) { this.o.zIndex = v; this.image?.setZIndex(v); },
@@ -1813,7 +1816,7 @@ for (const [id, def] of Object.entries(COUCHES)) {
   }
   let dates, choixDetail, ombre;
   if (def.satellite && !def.neige) { dates = el("select"); dates.id = "dateHiver"; dates.disabled = true; dates.setAttribute("aria-label", "Date de l'image satellite"); dates.append(el("option", "Date de l'image")); const d = el("div", null, "dates"); d.append(dates); bloc.append(d); }
-  const couche = def.neige ? new CouchePhotoHiver({ opacity: curseur.value / 100 }, etat) : def.satellite ? new CoucheHiver({ opacity: curseur.value / 100 }, etat, dates) : def.soleil ? new CoucheSoleil({ opacity: curseur.value / 100, attribution: "© IGN" }, etat) : def.sentiers ? new CoucheSentiers({ opacity: curseur.value / 100, attribution: "© IGN" }, etat, def.sentiers) : def.reseau ? new CoucheReseau({ opacity: curseur.value / 100, maxZoom: 18 }) : creerCouche(def, { opacity: curseur.value / 100, className: def.ombrage ? "ombrage" : "", ombrage: def.ombrage, ombre: (reglages["ombre-" + id] ?? OMBRE_DEPART) / 100, teinte: def.teintable && reglages["teinte-" + id] || "" }, etat);
+  const couche = def.neige ? new CouchePhotoHiver({ opacity: curseur.value / 100 }, etat) : def.satellite ? new CoucheHiver({ opacity: curseur.value / 100 }, etat, dates) : def.soleil ? new CoucheSoleil({ opacity: curseur.value / 100, attribution: "" }, etat) : def.sentiers ? new CoucheSentiers({ opacity: curseur.value / 100, attribution: "" }, etat, def.sentiers) : def.reseau ? new CoucheReseau({ opacity: curseur.value / 100, maxZoom: 18 }) : creerCouche(def, { opacity: curseur.value / 100, className: def.ombrage ? "ombrage" : "", ombrage: def.ombrage, ombre: (reglages["ombre-" + id] ?? OMBRE_DEPART) / 100, teinte: def.teintable && reglages["teinte-" + id] || "" }, etat);
 
   if (def.ombrage) {                                               // second curseur : adoucir seulement les versants à l'ombre
     const d = el("label", null, "fondu ombres"), c = ombre = el("input"), v = el("output"); c.type = "range"; c.min = 0; c.max = 100; c.step = 5; c.id = "ombre-" + id; c.value = reglages["ombre-" + id] ?? OMBRE_DEPART; v.textContent = c.value + " %";
@@ -1916,7 +1919,7 @@ function ajouterRefuge(f) {
       return d;
     }, { autoPanPaddingTopLeft: [10, 64], autoPanPaddingBottomRight: [10, 84] }).addTo(groupeRefuges);
 }
-carte.attributionControl.addAttribution("© refuges.info, OpenStreetMap");
+carte.attributionControl.addAttribution("© IGN, refuges.info, OpenStreetMap");
 let minuterieRefuges;
 carte.on("moveend", () => { clearTimeout(minuterieRefuges); minuterieRefuges = setTimeout(chargerRefuges, 600); });
 chargerRefuges();
