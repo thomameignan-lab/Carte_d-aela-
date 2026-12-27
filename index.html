@@ -828,8 +828,8 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 .relais{width:28px;height:28px;border-radius:50%;background:#00727d;border:2px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center;box-sizing:border-box} #blocRelais label{display:block;margin:4px 0}
 .bloc .source{margin-left:48px} #titre{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} @media (max-width:760px),(max-height:500px){ #nomProfil{display:none} }
 .source{display:block;color:var(--mute);font-size:12.5px} #sources2{display:block;font-size:13.5px} #sources2 dt{font-weight:600} #sources2 dd{margin:0 0 6px;color:var(--mute);text-align:left;font-weight:400}
-#vuePrev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0} #vuePrev[hidden]{display:none} #vuePrev button{min-height:44px} #vuePrev [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
-#lectureMeteo{margin:4px 0;min-height:3.9em;font-size:13px;line-height:1.3} #dessinMeteo svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair} #dessinMeteo text{font:11px system-ui,Roboto,sans-serif;fill:var(--mute)} #dessinMeteo text.t{fill:var(--ink);font-weight:600;font-size:12px} #dessinMeteo text.sol{fill:#fff;font-size:10.5px} #dessinMeteo text.v{fill:var(--ink);font-size:11px;paint-order:stroke;stroke:#fff;stroke-width:3px}
+
+
 #bZone{width:100%} #zones{list-style:none;margin:6px 0;padding:0} #zones li{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0} #zones li>button:first-child{flex:1;border:0;text-align:left;padding:4px;background:none} #zones small{display:block;color:var(--mute);font-size:13px}
 #barreZone{position:absolute;z-index:1100;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px} #barreZone[hidden]{display:none} #barreZone div{display:flex;gap:8px} #barreZone div button{flex:1} #barreZone progress{width:100%;height:12px;accent-color:var(--trace)}
 @media (max-width:760px),(max-height:500px){ #barreZone{position:fixed;z-index:1250} .cadrage #recherche,.cadrage #barre{display:none} .descente #barreZone{z-index:1100;bottom:64px} .descente #carte .leaflet-bottom{margin-bottom:60px} }
@@ -872,7 +872,7 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 #etat3D{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;margin:0;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;text-align:center;pointer-events:none} #etat3D:empty{display:none}
 .ligneRadar .etat{white-space:nowrap} #joursPrev button{font-size:12px!important}
 .ligneRadar{display:flex;align-items:center;gap:10px} .ligneRadar button{flex:none;width:48px;padding:0} .ligneRadar output{flex:none;min-width:52px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-#bRadarTitre{display:none} #heuresPrev.attente,#joursPrev.attente,#meteogramme.attente{opacity:.35}
+#bRadarTitre{display:none} #heuresPrev.attente,#joursPrev.attente{opacity:.35}
 @media (max-width:760px),(max-height:500px){
  #panneau.meteo{max-height:min(58%,440px)} #panneau.meteo #bRadarTitre{display:block;margin-left:auto;min-height:40px;border:1px solid var(--line)} #panneau.meteo #bRadarTitre[aria-pressed=true]{background:var(--trace);color:#fff} #panneau.meteo #titreFeuille{padding-block:2px}
  #ligneCaseRadar{display:none} #pMeteo{padding-top:4px} #pMeteo>.note:first-of-type{margin:2px 0} #pMeteo #joursPrev{margin:4px 0} #pMeteo #joursPrev button{padding:3px 2px;min-height:44px} #pMeteo #joursPrev b{display:inline;font-size:13px} #pMeteo #heuresPrev th,#pMeteo #heuresPrev td{height:27px}
@@ -1052,8 +1052,6 @@ input,select,textarea{font-size:16px!important}
     <p class="source">Radar : RainViewer. Prévision : Open-Meteo, d'après Météo-France.</p>
     <p id="lieuPrev" class="note">Touche la carte pour choisir un point.</p>
     <div id="joursPrev"></div>
-    <div id="vuePrev" role="group" aria-label="Affichage" hidden><button data-vue="m5">5 jours</button><button data-vue="m3">3 jours</button><button data-vue="tableau">Tableau</button></div>
-    <div id="meteogramme" hidden><p id="lectureMeteo" role="status"></p><div id="dessinMeteo"></div></div>
     <div id="heuresPrev"></div>
     <p class="note" id="notePrev" hidden>Le vent est une moyenne sur 1 à 2 km : il est souvent plus fort sur les crêtes et aux cols.</p>
     <h2>Carte de la neige et de la pluie</h2>
@@ -1128,7 +1126,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "4.5", CODE_VERSION = 36;                // les deux sont écrits par fabrique.sh
+const VERSION = "4.6", CODE_VERSION = 37;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
@@ -1144,15 +1142,15 @@ const COUCHES = {
   plan:   { nom: "Plan IGN",               url: tuiles("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png"), zoomMax: 18, opacite: 100, fond: true, plein: true },
   topo:   { nom: "OpenTopoMap",   url: "https://tile.opentopomap.org/{z}/{x}/{y}.png", zoomMax: 17, opacite: 100, fond: true, plein: true, osm: true },
   osm:    { nom: "OpenStreetMap", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", zoomMax: 18, opacite: 100, fond: true, plein: true, osm: true },
-  hiver:  { nom: "Satellite hiver", satellite: true, fond: true, opacite: 100 },
-  photohiver: { nom: "Photo hiver", satellite: true, neige: true, fond: true, opacite: 100 },      // photo d'été de l'IGN, enneigée d'après le satellite
+  hiver:  { nom: "Copernicus", satellite: true, fond: true, opacite: 100 },
+  photohiver: { nom: "Photo hiver", satellite: true, neige: true, fond: true, opacite: 100 },      // photo d'été de l'IGN, enneigée une fois pour toutes : la neige de MOIS_NEIGE
   photo:  { nom: "Photo été", url: tuiles("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), zoomMax: 19, opacite: 100, fond: true, plein: true },
 };
 // Réseau mobile 4G (Arcep) : couleur de chaque niveau. L'absence de réseau est colorée elle aussi, car c'est elle qui compte en montagne.
 const NIVEAUX_RESEAU = [["Aucun", [178, 24, 43]], ["Limité", [253, 200, 90]], ["Bon", [127, 191, 123]], ["Très bon", [27, 120, 55]]];
 // D'où vient chaque carte : affiché sous son nom
 const SOURCES_CARTES = {
-  soleil: "calculé sur le relief IGN et LiDAR HD, sans les nuages", photohiver: "image reconstituée : photo IGN d'été, neige vue par Sentinel-2 (20 m)", reseau: "Arcep, simulation des opérateurs", cign: "IGN, BD TOPO", cosm: "Contributeurs OpenStreetMap", ski: "IGN", pentes: "IGN, calculé sur le relief sans neige", mnthd: "IGN, MNT LiDAR HD (sol nu)", mnshd: "IGN, MNS LiDAR HD (avec arbres et bâtiments)", mnt: "IGN", scan25: "IGN, carte 1:25 000", plan: "IGN",
+  soleil: "calculé sur le relief IGN et LiDAR HD, sans les nuages", photohiver: "image reconstituée, neige de mars 2026 : photo IGN d'été, neige vue par Sentinel-2 (20 m), relief LiDAR HD", reseau: "Arcep, simulation des opérateurs", cign: "IGN, BD TOPO", cosm: "Contributeurs OpenStreetMap", ski: "IGN", pentes: "IGN, calculé sur le relief sans neige", mnthd: "IGN, MNT LiDAR HD (sol nu)", mnshd: "IGN, MNS LiDAR HD (avec arbres et bâtiments)", mnt: "IGN", scan25: "IGN, carte 1:25 000", plan: "IGN",
   topo: "OpenTopoMap, données OpenStreetMap et SRTM", osm: "Contributeurs OpenStreetMap", hiver: "Copernicus Sentinel-2, 10 m, via Microsoft", photo: "IGN, photos aériennes",
 };
 const SOURCES_INFOS = [
@@ -1169,6 +1167,7 @@ const MELANGES = {
 };
 // Photos satellite Sentinel-2 (10 m par pixel), servies gratuitement par Microsoft Planetary Computer
 const PC = "https://planetarycomputer.microsoft.com/api/";
+const MOIS_NEIGE = "2026-03";           // photo hiver : mois où l'on prend la neige. À changer ici, et dans le texte de la couche
 const NUAGES_MAX = 25;                // on ne propose pas les dates plus nuageuses que cela (en %)
 const MOIS_HIVER = [12, 1, 2, 3, 4];  // mois proposés
 // Météo : radar RainViewer (images des 2 dernières heures) et prévisions Open-Meteo (AROME puis ARPEGE de Météo-France, complétés par d'autres modèles)
@@ -1304,11 +1303,6 @@ function adoucirOmbres(g, l, h, force) {
 }
 function peindreToile(k, o) { const g = k.getContext("2d", { willReadFrequently: true }); g.clearRect(0, 0, k.width, k.height); g.drawImage(k._img, 0, 0); if (o.ombrage) adoucirOmbres(g, k.width, k.height, o.ombre); teinter(g, k.width, k.height, o.teinte); }
 /* Autre couleur pour des lignes en image : le blanc reste blanc, tout le reste passe à la couleur choisie, avec la même force. */
-function ombrerNeige(g) {                                         // sur la neige : le plat et les versants éclairés restent blancs, l'ombre est bleutée
-  const d = g.getImageData(0, 0, 256, 256), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { const a = p[i + 3] / 255, v = Math.min(1, (p[i] * a + 255 * (1 - a)) / 185); p[i] = 255 * v ** 1.15; p[i + 1] = 255 * v; p[i + 2] = 255 * v ** .72; p[i + 3] = 255; }
-  g.putImageData(d, 0, 0);
-}
 function teinter(g, l, h, couleur) {
   if (!couleur) return; const d = g.getImageData(0, 0, l, h), p = d.data, c = [1, 3, 5].map(i => parseInt(couleur.slice(i, i + 2), 16));
   for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const f = 1 - Math.min(p[i], p[i + 1], p[i + 2]) / 255; for (let k = 0; k < 3; k++) p[i + k] = 255 * (1 - f) + c[k] * f; }
@@ -1385,7 +1379,7 @@ function creerCouche(def, options, etat) {
   return c;
 }
 
-/* Photo d'hiver reconstituée : la photo aérienne d'été de l'IGN, blanchie là où Sentinel-2 a vu de la neige à la date choisie.
+/* Photo d'hiver reconstituée : la photo aérienne d'été de l'IGN, blanchie là où Sentinel-2 a vu de la neige en mars 2026 (toujours la même).
    Neige = claire dans le vert (B03), sombre dans l'infrarouge moyen (B11). Les forêts restent foncées, comme en vrai quand la neige est tombée des arbres. */
 const rampe = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lirePixelsNeige = async (o, z, x, y) => {            // image satellite en 256 points : bandes brutes, sinon l'image en vraies couleurs
@@ -1402,32 +1396,50 @@ function neigeVue(q, i, parBandes) {
   }
   const mini = Math.min(q[i], q[i + 1], q[i + 2]), maxi = Math.max(q[i], q[i + 1], q[i + 2]); return [rampe(mini, 120, 180) * rampe(maxi - mini, 60, 25), 1 - rampe(maxi, 25, 55)];      // secours : blanc et sans couleur
 }
+/* Neige du mois, réunie de plusieurs passages du satellite : un point est enneigé s'il l'a été sur l'un d'eux, donc un nuage un jour donné ne laisse pas de trou.
+   Renvoie n : part de neige, d : doute (ombre ou nuage à tous les passages), vu : point couvert. */
+function scenesDe(o, z, x, y) {                                     // les passages qui couvrent ce morceau, les plus dégagés d'abord
+  const lon = v => v / 2 ** z * 360 - 180, lat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / 2 ** z))) * 180 / Math.PI, [w, e, s, n] = [lon(x), lon(x + 1), lat(y + 1), lat(y)];
+  return o.scenes().filter(f => f.bbox[0] < e && f.bbox[2] > w && f.bbox[1] < n && f.bbox[3] > s).sort((a, b) => a.score - b.score).slice(0, 5);
+}
+async function neigeDuMois(o, z, x, y) {
+  const n = new Float32Array(65536), d = new Float32Array(65536).fill(1), vu = new Uint8Array(65536), l = await Promise.all(scenesDe(o, z, x, y).map(f => lirePixelsNeige(f, z, x, y).catch(() => null)));
+  for (const t of l) if (t) for (let i = 0; i < 65536; i++) { if (t.q[4 * i + 3] < 128) continue; const [v, q] = neigeVue(t.q, 4 * i, t.parBandes); vu[i] = 1; n[i] = Math.max(n[i], v * (1 - q)); d[i] = Math.min(d[i], q); }
+  if (!l.some(Boolean)) throw new Error("absent"); return { n, d, vu };
+}
 /* Enneigement des alentours (moyenne sur 400 m environ), pour combler les ombres et les parois dégagées entourées de neige */
 const alentours = new Map();
 function neigeAutour(o, z, x, y) {
-  const cle = [o.bandes || o.visuel, z, x, y].join("|"); if (alentours.has(cle)) return alentours.get(cle);
+  const cle = [z, x, y].join("|"); if (alentours.has(cle)) return alentours.get(cle);
   const p = (async () => {
     const R = Math.max(2, Math.round(400 / mailleSoleil(z, y))), n = 256 + 2 * R, V = new Float32Array(n * n), P = new Float32Array(n * n);
-    const l = await Promise.all(Array.from({ length: 9 }, (_, i) => lirePixelsNeige(o, z, x - 1 + i % 3, y - 1 + Math.floor(i / 3)).catch(() => null))); if (!l[4]) throw new Error("absent");
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = i - R + 256, b = j - R + 256, t = l[(b >> 8) * 3 + (a >> 8)]; if (!t) continue; const c = 4 * ((b & 255) * 256 + (a & 255)); if (t.q[c + 3] < 128) continue; const [v, d] = neigeVue(t.q, c, t.parBandes); V[j * n + i] = v * (1 - d); P[j * n + i] = 1 - d; }
+    const l = await Promise.all(Array.from({ length: 9 }, (_, i) => neigeDuMois(o, z, x - 1 + i % 3, y - 1 + Math.floor(i / 3)).catch(() => null))); if (!l[4]) throw new Error("absent");
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = i - R + 256, b = j - R + 256, t = l[(b >> 8) * 3 + (a >> 8)], c = (b & 255) * 256 + (a & 255); if (!t || !t.vu[c]) continue; V[j * n + i] = t.n[c] * (1 - t.d[c]); P[j * n + i] = 1 - t.d[c]; }
     const flou = A => { for (const [pas, saut] of [[1, n], [n, 1]]) for (let b = 0; b < n; b++) { const L = new Float32Array(n + 1), d = b * saut; for (let a = 0; a < n; a++) L[a + 1] = L[a] + A[d + a * pas]; for (let a = 0; a < n; a++) A[d + a * pas] = (L[Math.min(n, a + R + 1)] - L[Math.max(0, a - R)]) / (2 * R + 1); } };
     flou(V); flou(P); const F = new Float32Array(65536); for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const c = (j + R) * n + i + R; F[j * 256 + i] = P[c] > .02 ? V[c] / P[c] : 0; } return F;
   })(); p.catch(() => alentours.delete(cle)); alentours.set(cle, p); if (alentours.size > 40) alentours.delete(alentours.keys().next().value); return p;
 }
+// Relief ombré du même morceau (LiDAR HD, sinon IGN) : il redonne du modelé à la neige, sinon toute blanche
+async function modele(z, x, y) {
+  for (const id of ["mnthd", "mnt"]) try { const p = await morceauImage(COUCHES[id].url, COUCHES[id].zoomMin || 0, COUCHES[id].zoomMax, z, x, y, true); if (!p) continue; const q = uneToile(p).g.getImageData(0, 0, 256, 256).data, m = new Uint8Array(65536); let plein = 0; for (let i = 0; i < 65536; i++) { const a = q[4 * i + 3] / 255; m[i] = q[4 * i] * a + 255 * (1 - a); plein += a > .5; } if (plein > 60000) return m; } catch { }
+  return null;
+}
 async function composerNeige(o, z, x, y) {
   const Z = Math.min(z, 12), e = z - Z, m = 2 ** e, comblerTout = reglages.comblerNeige !== false;
-  const [photo, { q, parBandes }, F] = await Promise.all([morceauImage(COUCHES.photo.url, 0, COUCHES.photo.zoomMax, z, x, y), lirePixelsNeige(o, z, x, y), neigeAutour(o, Z, x >> e, y >> e).catch(() => null)]);
+  const [photo, mois, F, M] = await Promise.all([morceauImage(COUCHES.photo.url, 0, COUCHES.photo.zoomMax, z, x, y, true), neigeDuMois(o, z, x, y), neigeAutour(o, Z, x >> e, y >> e).catch(() => null), modele(z, x, y)]);
   const autour = (i, j) => { if (!F) return 0; const u = Math.min(254.99, Math.max(0, ((x % m) * 256 + i + .5) / m - .5)), v = Math.min(254.99, Math.max(0, ((y % m) * 256 + j + .5) / m - .5)), a = Math.floor(u), b = Math.floor(v), du = u - a, dv = v - b, c = b * 256 + a; return (F[c] * (1 - du) + F[c + 1] * du) * (1 - dv) + (F[c + 256] * (1 - du) + F[c + 257] * du) * dv; };
-  const toile = p => { const k = document.createElement("canvas"); k.width = k.height = 256; const g = k.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(p.img, p.sx, p.sy, p.s, p.s, 0, 0, 256, 256); return [k, g]; };
-  const [k, g] = toile(photo), im = g.getImageData(0, 0, 256, 256), p = im.data;
-  for (let i = 0; i < p.length; i += 4) {
-    if (q[i + 3] < 128) { p[i + 3] = 0; continue; }                  // hors de l'image satellite
-    const [vue, doute] = neigeVue(q, i, parBandes), f0 = autour((i >> 2) & 255, i >> 10); let n = vue + (rampe(f0, .3, .6) - vue) * doute;      // ombre profonde : on se fie aux alentours
-    if (comblerTout) n = Math.max(n, .92 * rampe(f0, .45, .65));                                                                             // paroi dégagée entourée de neige : comblée elle aussi
-    const terne = .6 * rampe(f0, .1, .5) * (1 - n); if (terne) { const w = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; p[i] += (w * 1.02 - p[i]) * terne; p[i + 1] += (w - p[i + 1]) * terne; p[i + 2] += (w * .97 - p[i + 2]) * terne; }      // sol nu : couleurs d'hiver, plus d'herbe verte
-    const lum = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2], foret = 1 - rampe(lum, 45, 85), b = n * (1 - .85 * foret), blanc = 196 + lum * .24, gris = lum * .92;
-    p[i] = p[i] * (1 - b) + (blanc - 5) * b; p[i + 1] = p[i + 1] * (1 - b) + blanc * b; p[i + 2] = p[i + 2] * (1 - b) + (blanc + 5) * b;
-    if (foret && n) { const f = n * foret * .5; p[i] += (gris - p[i]) * f; p[i + 1] += (gris - p[i + 1]) * f; p[i + 2] += (gris + 6 - p[i + 2]) * f; }
+  const { k, g } = uneToile(photo), im = g.getImageData(0, 0, 256, 256), p = im.data;
+  for (let i = 0, c = 0; i < p.length; i += 4, c++) {
+    if (!mois.vu[c]) { p[i + 3] = 0; continue; }                     // hors de l'image satellite
+    const f0 = autour(c & 255, c >> 8); let n = mois.n[c] + (rampe(f0, .3, .6) - mois.n[c]) * mois.d[c];      // ombre profonde ou nuage à chaque passage : on se fie aux alentours
+    if (comblerTout) n = Math.max(n, .9 * rampe(f0, .45, .65));                                               // paroi dégagée entourée de neige : comblée elle aussi
+    const lum0 = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2];
+    n = Math.min(1, Math.max(0, n + (n > .02 && n < .98 ? (lum0 - 110) / 420 : 0)));                             // limite de la neige : elle suit les détails de la photo, au lieu de carrés de 20 m
+    const terne = .6 * rampe(f0, .1, .5) * (1 - n); if (terne) { p[i] += (lum0 * 1.02 - p[i]) * terne; p[i + 1] += (lum0 - p[i + 1]) * terne; p[i + 2] += (lum0 * .97 - p[i + 2]) * terne; }      // sol nu : couleurs d'hiver, plus d'herbe verte
+    const foret = 1 - rampe(lum0, 45, 85), b = n * (1 - .85 * foret), s = M ? 1 - .6 * (1 - Math.min(1, M[c] / TEINTE_PLATE)) : 1, eclat = M ? rampe(M[c], TEINTE_PLATE, 255) : .5, grain = (lum0 - 128) * .16;      // s : 1 au soleil et à plat, moins à l'ombre
+    const R = 236 * s ** .95 + 14 * eclat + grain, V = 241 * s ** .78 + 12 * eclat + grain, B = 250 * s ** .56 + 5 * eclat + grain;      // neige : blanche au soleil, bleutée à l'ombre
+    p[i] = p[i] * (1 - b) + R * b; p[i + 1] = p[i + 1] * (1 - b) + V * b; p[i + 2] = p[i + 2] * (1 - b) + B * b;
+    if (foret && n) { const f = n * foret * .5, gris = lum0 * .92 + 6; p[i] += (gris - p[i]) * f; p[i + 1] += (gris - p[i + 1]) * f; p[i + 2] += (gris + 8 - p[i + 2]) * f; }
   }
   g.putImageData(im, 0, 0); return k;
 }
@@ -1440,8 +1452,8 @@ const CoucheNeige = L.GridLayer.extend({
 
 /* Couche satellite d'hiver : cherche les dates dégagées pour la zone affichée, puis affiche celle qui est choisie */
 const CoucheHiver = L.LayerGroup.extend({
-  initialize(options, etat, choix, neige) {
-    this.neige = neige; L.LayerGroup.prototype.initialize.call(this); this.o = options; this.etat = etat; this.choix = choix; this.scenes = []; this.zone = null; this.numero = 0;
+  initialize(options, etat, choix) {
+    L.LayerGroup.prototype.initialize.call(this); this.o = options; this.etat = etat; this.choix = choix; this.scenes = []; this.zone = null; this.numero = 0;
     choix.onchange = () => { this.date = choix.value; this.choisie = true; this.afficher(); };
   },
   onAdd(c) { L.LayerGroup.prototype.onAdd.call(this, c); c.on("moveend", this.verifier, this); this.verifier(); },
@@ -1480,14 +1492,40 @@ const CoucheHiver = L.LayerGroup.extend({
     this.dire("chargement…");
     const scenes = this.scenes.filter(f => f.date === this.date);
     const demander = (f, rendu) => fetch(PC + "data/v1/item/tilejson.json?collection=sentinel-2-l2a&item=" + f.id + rendu + "&nodata=0&format=png").then(rep => rep.ok ? rep.json() : null).catch(() => null), VRAIES = "&assets=visual&asset_bidx=visual%7C1%2C2%2C3";
-    const modeles = await Promise.all(scenes.map(f => demander(f, VRAIES))), bandes = this.neige ? await Promise.all(scenes.map(f => demander(f, "&assets=B11&assets=B03&assets=B08&rescale=1000%2C11000"))) : [];
+    const modeles = await Promise.all(scenes.map(f => demander(f, VRAIES)));
     if (n !== this.numero) return; this.clearLayers();
     let bonnes = 0, ratees = 0;
     modeles.forEach((m, i) => { if (!m) return; const [o, s, e, no] = scenes[i].bbox;
-      const t = this.neige ? new CoucheNeige({ bandes: bandes[i]?.tiles[0], visuel: m.tiles[0], minZoom: 9, maxZoom: 18, bounds: [[s, o], [no, e]], opacity: this.o.opacity, zIndex: this.o.zIndex, attribution: "© IGN, Copernicus Sentinel-2, Microsoft Planetary Computer" }) : new CoucheRapide(m.tiles[0], { sansAvance: true, minZoom: 9, maxZoom: 18, maxNativeZoom: 14, bounds: [[s, o], [no, e]], opacity: this.o.opacity, zIndex: this.o.zIndex, attribution: "Copernicus Sentinel-2, Microsoft Planetary Computer" });
+      const t = new CoucheRapide(m.tiles[0], { sansAvance: true, minZoom: 9, maxZoom: 18, maxNativeZoom: 14, bounds: [[s, o], [no, e]], opacity: this.o.opacity, zIndex: this.o.zIndex, attribution: "Copernicus Sentinel-2, Microsoft Planetary Computer" });
       t.on("tileload", () => bonnes++).on("tileerror", () => ratees++).on("load", () => this.dire(ratees && !bonnes ? "ne répond pas" : "", ratees && !bonnes));
       this.addLayer(t); });
     if (!modeles.some(Boolean)) this.dire("ne répond pas", true);
+  },
+});
+
+/* Photo hiver : une seule neige, celle de MOIS_NEIGE. Pour chaque carré du satellite (110 km), les 2 passages les plus dégagés du mois ; leurs adresses sont gardées dans le téléphone. */
+const CARRES_NEIGE = "neige-" + MOIS_NEIGE;
+const CouchePhotoHiver = L.LayerGroup.extend({
+  initialize(options, etat) { L.LayerGroup.prototype.initialize.call(this); this.o = options; this.etat = etat; this.numero = 0; this.carres = memoire.lire(CARRES_NEIGE, {}); this.faites = []; },
+  onAdd(c) { L.LayerGroup.prototype.onAdd.call(this, c); if (!this.image) this.image = new CoucheNeige({ scenes: () => Object.values(this.carres).flat(), minZoom: 9, maxZoom: 18, attribution: "© IGN, Copernicus Sentinel-2, Microsoft Planetary Computer" }).on("load", () => this.dire("")); this.image.setOpacity(this.o.opacity); if (this.o.zIndex != null) this.image.setZIndex(this.o.zIndex); c.on("moveend", this.verifier, this); this.verifier(); },
+  onRemove(c) { c.off("moveend", this.verifier, this); this.numero++; this.clearLayers(); L.LayerGroup.prototype.onRemove.call(this, c); },
+  setOpacity(v) { this.o.opacity = v; this.image?.setOpacity(v); },
+  setZIndex(v) { this.o.zIndex = v; this.image?.setZIndex(v); },
+  dire(t, ko) { this.etat.textContent = t; this.etat.classList.toggle("ko", !!ko); },
+  poser() { if (this._map && !this.hasLayer(this.image) && Object.keys(this.carres).length) this.addLayer(this.image); },
+  async verifier() {
+    if (carte.getZoom() < 9) return this.dire("zoome pour charger"); const vue = carte.getBounds();
+    if (this.faites.some(z => z.contains(vue))) { this.poser(); return this.dire(""); }
+    this.poser(); const n = ++this.numero, z = vue.pad(.5), bbox = [z.getWest(), z.getSouth(), z.getEast(), z.getNorth()].map(v => v.toFixed(3)).join(","), fin = new Date(+MOIS_NEIGE.slice(0, 4), +MOIS_NEIGE.slice(5), 0).getDate();
+    if (!Object.keys(this.carres).length) this.dire("recherche…");
+    try {
+      const rep = await fetch(PC + "stac/v1/search?collections=sentinel-2-l2a&limit=100&sortby=eo:cloud_cover&fields=id,bbox,properties.datetime,properties.eo:cloud_cover,properties.s2:nodata_pixel_percentage&bbox=" + bbox + "&datetime=" + MOIS_NEIGE + "-01/" + MOIS_NEIGE + "-" + fin); if (!rep.ok) throw new Error(rep.status);
+      const par = new Map(); for (const f of (await rep.json()).features) { const c = (f.id.match(/_T(\d\d[A-Z]{3})_/) || [])[1] || f.bbox.join(), q = f.properties; if (!par.has(c)) par.set(c, []); par.get(c).push({ id: f.id, bbox: f.bbox, score: q["eo:cloud_cover"] + .6 * (q["s2:nodata_pixel_percentage"] || 0) }); }
+      const url = (id, r) => fetch(PC + "data/v1/item/tilejson.json?collection=sentinel-2-l2a&item=" + id + r + "&nodata=0&format=png").then(q => q.ok ? q.json() : null).then(j => j?.tiles[0] || null).catch(() => null); let neuf = false;
+      await Promise.all([...par].filter(([c]) => !this.carres[c]).map(async ([c, l]) => { const bons = await Promise.all(l.sort((a, b) => a.score - b.score).slice(0, 2).map(async f => ({ bbox: f.bbox, score: f.score, bandes: await url(f.id, "&assets=B11&assets=B03&assets=B08&rescale=1000%2C11000"), visuel: null }))), ok = bons.filter(f => f.bandes); if (ok.length) { this.carres[c] = ok; neuf = true; } }));
+      if (neuf) { memoire.ecrire(CARRES_NEIGE, this.carres); alentours.clear(); } if (!par.size) { if (n === this.numero) this.dire("aucune image", true); return; }
+      this.faites.push(z); const deja = this.hasLayer(this.image); this.poser(); if (neuf && deja) this.image.redraw(); if (n === this.numero) this.dire(Object.keys(this.carres).length ? "" : "ne répond pas", !Object.keys(this.carres).length);
+    } catch { if (n === this.numero) Object.keys(this.carres).length ? this.dire("") : this.dire("ne répond pas", true); }
   },
 });
 
@@ -1696,8 +1734,8 @@ for (const [id, def] of Object.entries(COUCHES)) {
     bloc.append(leg);
   }
   let dates, choixDetail, ombre;
-  if (def.satellite) { dates = el("select"); dates.id = def.neige ? "datePhotoHiver" : "dateHiver"; dates.disabled = true; dates.setAttribute("aria-label", "Date de l'image satellite"); dates.append(el("option", "Date de l'image")); const d = el("div", null, "dates"); d.append(dates); bloc.append(d); }
-  const couche = def.satellite ? new CoucheHiver({ opacity: curseur.value / 100 }, etat, dates, def.neige) : def.soleil ? new CoucheSoleil({ opacity: curseur.value / 100, attribution: "© IGN" }, etat) : def.sentiers ? new CoucheSentiers({ opacity: curseur.value / 100, attribution: "© IGN" }, etat, def.sentiers) : def.reseau ? new CoucheReseau({ opacity: curseur.value / 100, maxZoom: 18 }) : creerCouche(def, { opacity: curseur.value / 100, className: def.ombrage ? "ombrage" : "", ombrage: def.ombrage, ombre: (reglages["ombre-" + id] ?? OMBRE_DEPART) / 100, teinte: def.teintable && reglages["teinte-" + id] || "" }, etat);
+  if (def.satellite && !def.neige) { dates = el("select"); dates.id = "dateHiver"; dates.disabled = true; dates.setAttribute("aria-label", "Date de l'image satellite"); dates.append(el("option", "Date de l'image")); const d = el("div", null, "dates"); d.append(dates); bloc.append(d); }
+  const couche = def.neige ? new CouchePhotoHiver({ opacity: curseur.value / 100 }, etat) : def.satellite ? new CoucheHiver({ opacity: curseur.value / 100 }, etat, dates) : def.soleil ? new CoucheSoleil({ opacity: curseur.value / 100, attribution: "© IGN" }, etat) : def.sentiers ? new CoucheSentiers({ opacity: curseur.value / 100, attribution: "© IGN" }, etat, def.sentiers) : def.reseau ? new CoucheReseau({ opacity: curseur.value / 100, maxZoom: 18 }) : creerCouche(def, { opacity: curseur.value / 100, className: def.ombrage ? "ombrage" : "", ombrage: def.ombrage, ombre: (reglages["ombre-" + id] ?? OMBRE_DEPART) / 100, teinte: def.teintable && reglages["teinte-" + id] || "" }, etat);
 
   if (def.ombrage) {                                               // second curseur : adoucir seulement les versants à l'ombre
     const d = el("label", null, "fondu ombres"), c = ombre = el("input"), v = el("output"); c.type = "range"; c.min = 0; c.max = 100; c.step = 5; c.id = "ombre-" + id; c.value = reglages["ombre-" + id] ?? OMBRE_DEPART; v.textContent = c.value + " %";
@@ -1706,7 +1744,7 @@ for (const [id, def] of Object.entries(COUCHES)) {
   }
   if (def.neige) {
     const l = el("label", null, "choix"), c = el("input"); c.type = "checkbox"; c.id = "comblerNeige"; c.checked = reglages.comblerNeige !== false; c.onchange = () => { garderReglage("comblerNeige", c.checked); couche.eachLayer(t => t.redraw()); };
-    l.append(c, el("span", "Combler les zones sans neige entourées de neige")); bloc.append(l);
+    l.append(c, el("span", "Combler les zones sans neige entourées de neige")); bloc.append(l, el("p", "Toujours la neige de mars 2026, pas celle d'aujourd'hui. Pour l'enneigement récent, regarde Copernicus.", "note"));
   }
   if (def.teintable) bloc.append(choixCouleur(couche.options.teinte, c => { garderReglage("teinte-" + id, c); couche.reglerTeinte(c); }, true));
   if (def.sentiers) bloc.append(el("small", "Pointillé : sentier. Trait plein : chemin. Trait fin : route.", "source"));
@@ -2524,7 +2562,7 @@ const NOMS_CIEL = { soleil: "dégagé", lune: "nuit dégagée", voile: "partiell
 const ciel = (c, neige) => c >= 95 ? "orage" : neige > 0 || (c >= 71 && c <= 77) || c === 85 || c === 86 ? "neige" : c >= 51 ? "pluie" : c >= 45 ? "brume" : c === 3 ? "nuage" : c === 2 ? "voile" : "soleil";
 const vientDe = d => ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round(d / 45) % 8];
 
-const attente = oui => { for (const id of ["joursPrev", "heuresPrev", "meteogramme"]) $(id).classList.toggle("attente", oui); };
+const attente = oui => { for (const id of ["joursPrev", "heuresPrev"]) $(id).classList.toggle("attente", oui); };
 function degagerPoint() {                                   // sur téléphone, déplace la carte si le point passe sous le panneau ou sous la recherche
   if (MOBILE.matches) requestAnimationFrame(() => { if (!lieuMeteo || !meteoOuverte()) return;
     const y = carte.latLngToContainerPoint(lieuMeteo).y, bas = $("panneau").getBoundingClientRect().top; if (y > bas - 24 || y < 70) carte.panBy([0, y - (70 + bas) / 2]); });
@@ -2538,103 +2576,28 @@ async function prevoir(pos) {
   if (n !== numeroMeteo) return;
   try {
     const rep = await fetch(PREVISION + "?latitude=" + pos.lat.toFixed(4) + "&longitude=" + pos.lng.toFixed(4) + (z != null ? "&elevation=" + Math.round(z) : "") +
-      "&hourly=temperature_2m,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,freezing_level_height,is_day,cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=meteofrance_seamless,best_match&timezone=Europe%2FParis&forecast_days=6");
+      "&hourly=temperature_2m,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,freezing_level_height,is_day&models=meteofrance_seamless,best_match&timezone=Europe%2FParis&forecast_days=6");
     if (!rep.ok) throw new Error(rep.status); const j = await rep.json(); if (n !== numeroMeteo) return;
     const h = j.hourly, lire = (nom, i) => h[nom + "_meteofrance_seamless"]?.[i] ?? h[nom + "_best_match"]?.[i] ?? h[nom]?.[i] ?? null;   // Météo-France d'abord, sinon l'autre modèle
     const debut = Date.now() - 3600000;
-    const heures = h.time.map((t, i) => ({ t, date: new Date(t), temp: lire("temperature_2m", i), eau: lire("precipitation", i), neige: lire("snowfall", i), code: lire("weather_code", i), vent: lire("wind_speed_10m", i), raf: lire("wind_gusts_10m", i), dir: lire("wind_direction_10m", i), iso: lire("freezing_level_height", i), jour: lire("is_day", i), bas: lire("cloud_cover_low", i), moyen: lire("cloud_cover_mid", i), haut: lire("cloud_cover_high", i) }))
+    const heures = h.time.map((t, i) => ({ t, date: new Date(t), temp: lire("temperature_2m", i), eau: lire("precipitation", i), neige: lire("snowfall", i), code: lire("weather_code", i), vent: lire("wind_speed_10m", i), raf: lire("wind_gusts_10m", i), dir: lire("wind_direction_10m", i), iso: lire("freezing_level_height", i), jour: lire("is_day", i) }))
       .filter(x => x.temp != null && x.date.getTime() > debut).slice(0, 120);
     if (!heures.length) throw new Error("vide");
     const alt = z ?? j.elevation; $("lieuPrev").textContent = "Point orange" + (alt != null ? " à " + metres(alt) : "") + ". Touche la carte pour changer."; $("notePrev").hidden = false;
     memoire.ecrire("prevision", { pos: [pos.lat, pos.lng], alt, quand: Date.now(), heures }); altPrevision = alt;
     dessinerPrevision(heures); attente(false); degagerPoint();
-    chargerNiveaux(pos).then(m => { if (n !== numeroMeteo) return; for (const x of heures) x.niv = m.get(x.t); memoire.ecrire("prevision", { pos: [pos.lat, pos.lng], alt, quand: Date.now(), heures }); montrerVuePrev(); }).catch(() => {});      // nuages par altitude : à part, pour ne pas retarder le reste
+
   } catch {
     if (n !== numeroMeteo) return; const vieille = memoire.lire("prevision", null), restent = vieille ? vieille.heures.map(x => ({ ...x, date: new Date(x.date) })).filter(x => x.date.getTime() > Date.now() - 3600000) : [];
     if (restent.length && carte.distance(vieille.pos, pos) < 5000) {              // sans réseau : on remontre la dernière prévision reçue pour ce secteur
       $("lieuPrev").textContent = "Sans réseau : prévision reçue " + new Date(vieille.quand).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ", à " + metres(vieille.alt) + "."; altPrevision = vieille.alt;
       dessinerPrevision(restent); attente(false); degagerPoint(); return;
     }
-    $("joursPrev").replaceChildren(); $("heuresPrev").replaceChildren(); heuresMeteo = []; montrerVuePrev(); $("notePrev").hidden = true; attente(false); $("lieuPrev").textContent = "La prévision ne répond pas. "; const b = el("button", "Réessayer"); b.onclick = () => prevoir(pos); $("lieuPrev").append(b);
+    $("joursPrev").replaceChildren(); $("heuresPrev").replaceChildren(); $("notePrev").hidden = true; attente(false); $("lieuPrev").textContent = "La prévision ne répond pas. "; const b = el("button", "Réessayer"); b.onclick = () => prevoir(pos); $("lieuPrev").append(b);
   }
 }
-/* --- Météogramme, organisé comme celui de meteoblue : température et ciel, nuages selon leur altitude et précipitations, vent.
-   Fond jaune : jour. Fond blanc : nuit. On glisse le doigt pour lire une heure. --- */
-let heuresMeteo = [], altPrevision = null, viserMeteo = () => {};
-const M_PLUIE = "#0a3fd0", M_NEIGE = "#1f9ec9", M_VENT = "#2b8fd0", M_RAFALE = "#1d6b3a", M_ISO = "#8a1fb0", M_SOL = "#8b6b4a", PLAFOND = 12000;      // mètres : haut du dessin des nuages
-const NIVEAUX = [950, 900, 850, 800, 700, 600, 500, 400, 300, 250, 200];      // pressions (hPa), d'environ 500 m à 12 km
-const TEINTES_TEMP = [[-25, "#7a2fb5"], [-15, "#3a45c8"], [-5, "#2b8fd0"], [0, "#12a5a0"], [8, "#4a9a2c"], [16, "#d29a00"], [24, "#e06010"], [34, "#c0182b"]];
-// Part du ciel couverte à chaque niveau de pression, et altitude réelle de ce niveau : Map heure → [[altitude, %], …]
-async function chargerNiveaux(pos) {
-  const rep = await fetch(PREVISION + "?latitude=" + pos.lat.toFixed(4) + "&longitude=" + pos.lng.toFixed(4) + "&hourly=" + NIVEAUX.flatMap(p => ["cloud_cover_" + p + "hPa", "geopotential_height_" + p + "hPa"]).join(",") + "&models=meteofrance_seamless,best_match&timezone=Europe%2FParis&forecast_days=6");
-  if (!rep.ok) throw new Error(rep.status); const h = (await rep.json()).hourly, m = new Map();
-  h.time.forEach((t, i) => { let l = null; for (const f of ["_meteofrance_seamless", "_best_match", ""]) { const q = NIVEAUX.map(p => [h["geopotential_height_" + p + "hPa" + f]?.[i], h["cloud_cover_" + p + "hPa" + f]?.[i]]).filter(x => x[0] != null && x[1] != null); if (q.length >= 6) { l = q.map(([z, c]) => [Math.round(z), Math.round(c)]).sort((a, b) => a[0] - b[0]); break; } } if (l) m.set(t, l); });
-  return m;
-}
-function montrerVuePrev() {
-  const oui = heuresMeteo.length > 1, v = ["m3", "tableau"].includes(reglages.vuePrev) ? reglages.vuePrev : "m5"; $("vuePrev").hidden = !oui; for (const b of $("vuePrev").children) b.setAttribute("aria-pressed", b.dataset.vue === v);
-  $("meteogramme").hidden = !oui || v === "tableau"; $("heuresPrev").hidden = oui && v !== "tableau"; if (!$("meteogramme").hidden) dessinerMeteogramme(v === "m3" ? 72 : 120);
-}
-for (const b of $("vuePrev").children) b.onclick = () => { garderReglage("vuePrev", b.dataset.vue); montrerVuePrev(); };
-// Couverture nuageuse (%) à une altitude donnée. Sans les niveaux, on se contente des 3 étages : bas (< 3 km), moyen (3 à 8 km), haut.
-function nuagesA(x, z) {
-  const l = x.niv; if (!l) return x[z < 3000 ? "bas" : z < 8000 ? "moyen" : "haut"] || 0;
-  if (z <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (z <= l[i][0]) { const [a, c] = l[i - 1], [b, d] = l[i]; return c + (d - c) * (z - a) / (b - a); } return z - l.at(-1)[0] < 600 ? l.at(-1)[1] : 0;
-}
-function imageNuages(H, larg, haut) {                               // un point d'image sur deux suffit : le dessin est adouci à l'affichage
-  const k = document.createElement("canvas"); k.width = Math.round(larg); k.height = Math.round(haut); const c = k.getContext("2d"), d = c.createImageData(k.width, k.height);
-  for (let y = 0; y < k.height; y++) { const z = (1 - (y + .5) / k.height) * PLAFOND, v = H.map(x => nuagesA(x, z));
-    for (let q = 0; q < k.width; q++) { const f = Math.max(0, Math.min(H.length - 1, (q + .5) / k.width * H.length - .5)), i = Math.floor(f), p = v[i] + (v[Math.min(H.length - 1, i + 1)] - v[i]) * (f - i); if (p < 8) continue; const g = (p - 8) / 92, o = 4 * (y * k.width + q); d.data[o] = 214 - 116 * g; d.data[o + 1] = 219 - 114 * g; d.data[o + 2] = 226 - 111 * g; d.data[o + 3] = Math.min(255, 70 + 260 * g); } }
-  c.putImageData(d, 0, 0); return k.toDataURL();
-}
-function dessinerMeteogramme(duree) {
-  const H = heuresMeteo.slice(0, duree || (reglages.vuePrev === "m3" ? 72 : 120)), W = Math.max(260, Math.min(720, $("dessinMeteo").clientWidth || 328)), G = 34, D = 4, pas = (W - G - D) / H.length, X = i => G + (i + .5) * pas, o = [], n1 = v => v.toFixed(1), serre = pas < 3.4;
-  const heure = x => +x.t.slice(11, 13), texte = (x, y, t, c = "", a = "start") => o.push(`<text x="${n1(x)}" y="${n1(y)}" text-anchor="${a}"${c ? ` class="${c}"` : ""}>${t}</text>`), trait = (y, c = "#14202e1f") => o.push(`<line x1="${G}" x2="${W - D}" y1="${n1(y)}" y2="${n1(y)}" stroke="${c}"/>`);
-  const chemin = f => { let t = "", leve = true; H.forEach((x, i) => { const y = f(x); if (y == null) { leve = true; return; } t += (leve ? "M" : "L") + n1(X(i)) + " " + n1(y); leve = false; }); return t; }, ligne = (f, c, l = 2, p = "") => o.push(`<path d="${chemin(f)}" fill="none" stroke="${c}" stroke-width="${l}" stroke-linejoin="round" stroke-linecap="round"${p}/>`);
-  const jours = []; H.forEach((x, i) => { const j = x.t.slice(0, 10); if (jours.at(-1)?.j !== j) jours.push({ j, a: i, b: i }); jours.at(-1).b = i; });
-  // Un cadre : titre au-dessus, jour en jaune et nuit en blanc
-  let y = 28; const cadre = (titre, unite, h) => { y += 16; texte(0, y - 4, titre, "t"); if (unite) texte(W - D, y - 4, unite, "", "end"); const a = y, b = y + h; y = b; o.push(`<rect x="${G}" y="${a}" width="${n1(W - G - D)}" height="${h}" fill="#fff"/>`); let d = null; H.forEach((x, i) => { if (x.jour && d == null) d = i; if (d != null && (!x.jour || i === H.length - 1)) { const f = x.jour ? i + 1 : i; o.push(`<rect x="${n1(G + d * pas)}" y="${a}" width="${n1((f - d) * pas)}" height="${h}" fill="#fff3b8"/>`); d = null; } }); return [a, b]; };
-  const cadres = [], bord = (a, b) => { cadres.push([a, b]); o.push(`<rect x="${G}" y="${a}" width="${n1(W - G - D)}" height="${b - a}" fill="none" stroke="#9fb0c0"/>`); };
-  { // 1. Température et ciel
-    const [a, b] = cadre("Température", "°C", 118), T = H.map(x => x.temp), m = Math.floor((Math.min(...T) - 1) / 5) * 5, M = Math.max(m + 10, Math.ceil((Math.max(...T) + 1) / 5) * 5), ha = a + 44, hb = b - 14, Y = v => hb - (v - m) / (M - m) * (hb - ha), s = M - m > 25 ? 10 : 5; for (let v = Math.ceil(m / s) * s; v <= M; v += s) { trait(Y(v), v === 0 ? "#14202e99" : undefined); texte(G - 4, Y(v) + 4, v + "°", "", "end"); }
-    const bas = TEINTES_TEMP[0][0], haut = TEINTES_TEMP.at(-1)[0]; o.push(`<defs><linearGradient id="teinteTemp" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${n1(Y(bas))}" y2="${n1(Y(haut))}">${TEINTES_TEMP.map(([v, c]) => `<stop offset="${((v - bas) / (haut - bas)).toFixed(3)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`);
-    ligne(x => Y(x.temp), "url(#teinteTemp)", 3);
-    for (const q of jours) { if (q.b - q.a < 9) continue; const l = H.slice(q.a, q.b + 1), iM = q.a + l.findIndex(x => x.temp === Math.max(...l.map(z => z.temp))), im = q.a + l.findIndex(x => x.temp === Math.min(...l.map(z => z.temp))); for (const [i, dy] of [[iM, -6], [im, 14]]) texte(Math.max(G + 11, Math.min(W - 15, X(i))), Y(H[i].temp) + dy, Math.round(H[i].temp) + "°", "v", "middle"); }
-    const ecart = serre ? 12 : 6, taille = Math.min(24, pas * ecart); H.forEach((x, i) => { if (heure(x) % ecart !== (serre ? 0 : 0) || G + (i + ecart) * pas > W) return; const l = H[Math.min(H.length - 1, i + ecart / 2)], c0 = ciel(l.code, l.neige), c = c0 === "soleil" && l.jour === 0 ? "lune" : c0; o.push(`<svg x="${n1(G + (i + ecart / 2) * pas - taille / 2)}" y="${a + 3}" width="${n1(taille)}" height="${n1(taille)}" viewBox="0 0 24 24" fill="none">${CIEL[c]}</svg>`); });
-    bord(a, b);
-  }
-  { // 2. Nuages selon leur altitude, sol et isotherme 0 °C, sur la même échelle en kilomètres
-    y += 6; const [a, b] = cadre("Nuages", "altitude en km", 130), Y = z => b - Math.min(z, PLAFOND) / PLAFOND * (b - a), l = W - G - D; o.push(`<image x="${G}" y="${a}" width="${n1(l)}" height="${b - a}" preserveAspectRatio="none" href="${imageNuages(H, l, b - a)}"/>`);
-    for (let z = 0; z <= 12; z += 2) { if (z && z < 12) trait(Y(z * 1000)); if (z === 4 || z === 8 || !z) texte(G - 4, Y(z * 1000) + 4, z, "", "end"); }
-    if (altPrevision > 60) { o.push(`<rect x="${G}" y="${n1(Y(altPrevision))}" width="${n1(l)}" height="${n1(b - Y(altPrevision))}" fill="${M_SOL}"/>`); if (b - Y(altPrevision) > 11) o.push(`<text x="${G + 4}" y="${n1(b - 3)}" class="sol">ton point : ${metres(altPrevision)}</text>`); }
-    if (H.some(x => x.iso != null)) { const f = x => x.iso == null ? null : Y(x.iso); ligne(f, "#ffffffb0", 4); ligne(f, M_ISO, 2, ' stroke-dasharray="5 3"'); const k = H.findLastIndex(x => x.iso != null); texte(Math.min(W - D - 3, X(k)), Y(H[k].iso) - 5, "0 °C", "v", "end"); }
-    bord(a, b);
-  }
-  { // Précipitations, juste sous les nuages : barres d'eau par heure, étoile quand c'est de la neige, total du jour au-dessus
-    const eauNeige = x => Math.min(x.eau || 0, (x.neige || 0) / .7), M = Math.max(2, ...H.map(x => x.eau || 0)), [a, b] = cadre("Pluie et neige", "mm par heure", 62), ha = a + 26, Yy = v => b - v / M * (b - ha); trait(ha); texte(G - 4, ha + 4, n1(M).replace(".0", "").replace(".", ","), "", "end"); texte(G - 4, b, "0", "", "end");
-    let derniere = -99; H.forEach((x, i) => { const n = eauNeige(x), p = Math.max(0, (x.eau || 0) - n), w = Math.max(1.4, pas - .8), g = X(i) - w / 2; if (p > .04) o.push(`<rect x="${n1(g)}" y="${n1(Yy(p))}" width="${n1(w)}" height="${n1(b - Yy(p))}" fill="${M_PLUIE}"/>`); if (n > .04) { o.push(`<rect x="${n1(g)}" y="${n1(Yy(p + n))}" width="${n1(w)}" height="${n1(Math.max(1, Yy(p) - Yy(p + n)))}" fill="${M_NEIGE}"/>`); if (X(i) - derniere > 9) { texte(X(i), Yy(p + n) + 1, "*", "v", "middle"); derniere = X(i); } } });
-    for (const q of jours) { const l = H.slice(q.a, q.b + 1), n = l.reduce((t, x) => t + (x.neige || 0), 0), e = l.reduce((t, x) => t + Math.max(0, (x.eau || 0) - eauNeige(x)), 0), t = [n >= .5 ? Math.round(n) + " cm" : "", e >= .5 ? Math.round(e) + " mm" : ""].filter(Boolean), m = G + (q.a + q.b + 1) / 2 * pas; if (t.length && (q.b - q.a + 1) * pas > 34) t.forEach((z, k) => o.push(`<text x="${n1(m)}" y="${n1(a + 11 + k * 12)}" text-anchor="middle" class="v" style="font-weight:600">${z}</text>`)); }
-    bord(a, b);
-  }
-  { // 3. Vent moyen, rafales et direction
-    y += 6; const M = Math.max(40, Math.ceil(Math.max(...H.map(x => Math.max(x.raf || 0, x.vent || 0))) / 20) * 20), [a, b] = cadre("Vent", "km/h", 92), hb = b - 18, Y = v => hb - v / M * (hb - a - 4), s = M > 100 ? 40 : 20; for (let v = 0; v <= M; v += s) { trait(Y(v)); texte(G - 4, Y(v) + 4, v, "", "end"); }
-    ligne(x => x.raf == null ? null : Y(x.raf), M_RAFALE); ligne(x => x.vent == null ? null : Y(x.vent), M_VENT);
-    o.push(`<path d="M44 ${a - 8}h14" stroke="${M_VENT}" stroke-width="3"/><path d="M106 ${a - 8}h14" stroke="${M_RAFALE}" stroke-width="3"/>`); texte(62, a - 4, "moyen"); texte(124, a - 4, "rafales");
-    const e = serre ? 6 : 3; H.forEach((x, i) => { if (heure(x) % e || x.dir == null || X(i) > W - 8) return; o.push(`<g transform="translate(${n1(Math.max(G + 7, X(i)))} ${n1(b - 9)}) rotate(${Math.round(x.dir)})"><path d="M0 -6V6M-3 2L0 6L3 2" fill="none" stroke="#14202e" stroke-width="1.4"/></g>`); }); bord(a, b);
-  }
-  // Jours et heures
-  const fin = y; for (const q of jours) { const g = G + q.a * pas, l = (q.b - q.a + 1) * pas, d = new Date(q.j + "T12:00"); if (l > 30) texte(g + l / 2, 11, d.toLocaleDateString("fr-FR", l > 54 ? { weekday: "short", day: "numeric" } : { weekday: "short" }), "t", "middle"); if (q.a) for (const [a, b] of cadres) o.push(`<line x1="${n1(g)}" x2="${n1(g)}" y1="${a}" y2="${b}" stroke="#14202e" stroke-opacity=".5"/>`); }
-  H.forEach((x, i) => { const h = heure(x), g = G + i * pas; if (h % (serre ? 12 : 6) === 0 && g < W - 12 && g > G + 4) texte(g, 24, serre ? (h ? "12h" : "") : h + "h", "", "middle"); });
-  o.push(`<line id="viseurMeteo" y1="${cadres[0][0]}" y2="${fin}" stroke="#c0182b" stroke-width="1.5"/>`);
-  $("dessinMeteo").innerHTML = `<svg viewBox="0 0 ${W} ${Math.ceil(fin) + 2}" role="img" aria-label="Météogramme : température et ciel, nuages selon leur altitude, pluie et neige, vent. Les valeurs sont aussi dans le tableau.">${o.join("")}</svg>`;
-  const svg = $("dessinMeteo").firstChild, nb = (v, u) => v == null ? "–" : (v > 0 && v < 1 ? v.toFixed(1).replace(".", ",") : Math.round(v)) + " " + u;
-  viserMeteo = i => { const x = H[i], v = $("viseurMeteo"); if (!x) return; v.setAttribute("x1", X(i)); v.setAttribute("x2", X(i)); $("lectureMeteo").replaceChildren(el("b", x.date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }) + ", " + heure(x) + " h : " + Math.round(x.temp) + " °C"), ", vent " + (x.vent == null ? "–" : vientDe(x.dir || 0) + " " + Math.round(x.vent)) + ", rafales " + nb(x.raf, "km/h") + ", " + (x.neige > 0 ? "neige " + nb(x.neige, "cm") : x.eau > 0 ? "pluie " + nb(x.eau, "mm") : "sec") + ", iso 0 °C " + (x.iso == null ? "–" : metres(Math.round(x.iso / 50) * 50)) + ". Nuages : bas " + nb(x.bas, "%") + ", moyens " + nb(x.moyen, "%") + ", hauts " + nb(x.haut, "%") + "."); };
-  const lire = e => { const b = svg.getBoundingClientRect(); viserMeteo(Math.max(0, Math.min(H.length - 1, Math.floor(((e.clientX - b.left) * W / b.width - G) / pas)))); };
-  svg.addEventListener("pointerdown", lire); svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "mouse") lire(e); }); viserMeteo(0);
-}
-new ResizeObserver(() => { if (!$("meteogramme").hidden && !$("pMeteo").hidden && heuresMeteo.length) { const l = $("dessinMeteo").clientWidth; if (l && l !== largeurMeteo) { largeurMeteo = l; dessinerMeteogramme(); } } }).observe($("pMeteo")); let largeurMeteo = 0;
+let altPrevision = null;
 function dessinerPrevision(heures) {
-  heuresMeteo = heures;
   const jours = [...new Set(heures.map(x => x.t.slice(0, 10)))].slice(0, 3), somme = (l, k) => l.reduce((s, x) => s + (x[k] || 0), 0), chiffre = v => v < 1 ? v.toFixed(1).replace(".", ",") : String(Math.round(v));
   heures = heures.filter(x => jours.includes(x.t.slice(0, 10)));
   const premieres = {}; heures.forEach((x, i) => premieres[x.t.slice(0, 10)] ??= i);
@@ -2654,12 +2617,12 @@ function dessinerPrevision(heures) {
     heures.forEach((x, i) => { const td = f(x); if (x.jour === 0) td.classList.add("nuit"); if (i && premieres[x.t.slice(0, 10)] === i) td.classList.add("jour"); tr.append(td); });
     (k ? corps : tete).append(tr);
   });
-  table.append(tete, corps); $("heuresPrev").replaceChildren(table); montrerVuePrev();
+  table.append(tete, corps); $("heuresPrev").replaceChildren(table);
   // résumé par jour ; un appui fait défiler jusqu'à ce jour
   $("joursPrev").replaceChildren(...jours.map(j => {
     const l = heures.filter(x => x.t.startsWith(j)), t = l.map(x => x.temp), neige = somme(l, "neige"), eau = somme(l, "eau"), raf = Math.max(...l.map(x => x.raf || 0)), b = el("button");
 b.append(el("b", new Date(j + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })), " " + Math.round(Math.min(...t)) + "/" + Math.round(Math.max(...t)) + "°", el("br"), (neige > 0 ? "neige " + chiffre(neige) + " cm" : eau > 0 ? "pluie " + chiffre(eau) + " mm" : "sec") + ", " + Math.round(raf) + " km/h");
-    b.onclick = () => { if (reglages.vuePrev !== "tableau") { const k = heures.findIndex(x => x.t === j + "T12:00"); return viserMeteo(k >= 0 ? k : premieres[j]); } const td = tete.rows[0].cells[premieres[j] + 1], th = tete.rows[0].cells[0]; $("heuresPrev").scrollTo({ left: td.offsetLeft - th.offsetWidth, behavior: "smooth" }); };
+    b.onclick = () => { const td = tete.rows[0].cells[premieres[j] + 1], th = tete.rows[0].cells[0]; $("heuresPrev").scrollTo({ left: td.offsetLeft - th.offsetWidth, behavior: "smooth" }); };
     return b;
   }));
 }
@@ -2700,8 +2663,8 @@ async function morceauImage(url, zMin, zMax, z, x, y, secours, verifierVide) {
 let melange3D = [];                                              // photo des couches affichées à l'ouverture de la vue 3D
 function preparerMelange() {
   melange3D = ordre.filter(id => active(id) && carte.hasLayer(cartes[id].couche)).reverse().map(id => ({ def: COUCHES[id], couche: cartes[id].couche, fondu: cartes[id].curseur.value / 100, ombre: cartes[id].ombre ? cartes[id].ombre.value / 100 : 0, teinte: cartes[id].couche.options?.teinte }));
-  if (ombrage3D && !active("soleil") && !melange3D.some(m => m.def.ombrage)) {            // sans ombrage, le relief se devine à peine : on en ajoute un, juste au-dessus du fond de carte
-    const id = surface === 2 ? "mnshd" : surface ? "mnthd" : "mnt", i = melange3D.findIndex(m => !m.def.fond); melange3D.splice(i < 0 ? melange3D.length : i, 0, { def: COUCHES[id], couche: cartes[id].couche, fondu: active("photohiver") ? .85 : .6, ombre: active("photohiver") ? 0 : cartes[id].ombre.value / 100, neige: active("photohiver") });
+  if (ombrage3D && !active("soleil") && !active("photohiver") && !melange3D.some(m => m.def.ombrage)) {            // sans ombrage, le relief se devine à peine : on en ajoute un, juste au-dessus du fond de carte
+    const id = surface === 2 ? "mnshd" : surface ? "mnthd" : "mnt", i = melange3D.findIndex(m => !m.def.fond); melange3D.splice(i < 0 ? melange3D.length : i, 0, { def: COUCHES[id], couche: cartes[id].couche, fondu: .6, ombre: cartes[id].ombre.value / 100 });
   }
 }
 async function carreMelange(z, x, y) {
@@ -2714,7 +2677,7 @@ async function carreMelange(z, x, y) {
     if (m.def.reseau && m.couche.image) return [{ img: m.couche.createTile({ x, y, z }), sx: 0, sy: 0, s: 256 }];
     return [];
   }));
-  parts.forEach((l, i) => { g.globalAlpha = melange3D[i].fondu; g.globalCompositeOperation = melange3D[i].def.ombrage ? "multiply" : "source-over"; for (const p of l) if (p) { let q = p; if (melange3D[i].ombre || melange3D[i].teinte || melange3D[i].neige) { const t = document.createElement("canvas"); t.width = t.height = 256; const h = t.getContext("2d", { willReadFrequently: true }); h.drawImage(p.img, p.sx, p.sy, p.s, p.s, 0, 0, 256, 256); if (melange3D[i].neige) ombrerNeige(h); adoucirOmbres(h, 256, 256, melange3D[i].ombre); teinter(h, 256, 256, melange3D[i].teinte); q = { img: t, sx: 0, sy: 0, s: 256 }; } g.drawImage(q.img, q.sx, q.sy, q.s, q.s, 0, 0, 256, 256); } });
+  parts.forEach((l, i) => { g.globalAlpha = melange3D[i].fondu; g.globalCompositeOperation = melange3D[i].def.ombrage ? "multiply" : "source-over"; for (const p of l) if (p) { let q = p; if (melange3D[i].ombre || melange3D[i].teinte) { const t = document.createElement("canvas"); t.width = t.height = 256; const h = t.getContext("2d", { willReadFrequently: true }); h.drawImage(p.img, p.sx, p.sy, p.s, p.s, 0, 0, 256, 256); adoucirOmbres(h, 256, 256, melange3D[i].ombre); teinter(h, 256, 256, melange3D[i].teinte); q = { img: t, sx: 0, sy: 0, s: 256 }; } g.drawImage(q.img, q.sx, q.sy, q.s, q.s, 0, 0, 256, 256); } });
   return createImageBitmap(k);
 }
 const lire3D = url => chercherImage(url).then(src => fetch(src)).then(rep => rep.arrayBuffer());
@@ -3299,24 +3262,41 @@ function massifA(pos) {                                             // massif qu
   }
   return mieux;
 }
-const listesBera = new Map();                                       // gardées 10 min : une seule liste sert à tous les massifs
-function listeBera(jour, format) { const k = jourIso(jour) + format, c = listesBera.get(k); if (c && Date.now() - c.quand < 600000) return c.p; const p = demanderListeBera(jour, format); listesBera.set(k, { quand: Date.now(), p }); p.catch(() => listesBera.delete(k)); return p; }
-async function demanderListeBera(jour, format) { const base = BERA + jourIso(jour).replace(/-/g, "/") + "/" + format + "/", rep = await fetch(base); if (rep.status === 404) return []; if (!rep.ok) throw new Error(rep.status); const t = await rep.text(); return [...new Set([...t.matchAll(new RegExp('href="([^"]*?)([^"/]+\\.' + format + ')"', "gi"))].map(m => m[2]))].map(f => ({ url: base + f, nom: decodeURIComponent(f).replace(/\.\w+$/, "") })); }
-async function chercherBera(m) {                                    // le plus récent des bulletins du massif, aujourd'hui puis hier
-  for (let k = 0; k < 2; k++) {
-    const jour = new Date(Date.now() - k * 86400000), du = l => l.filter(f => abrege(f.nom.replace(/_?\d{8,14}$/, "")) .startsWith(abrege(m.nom))).sort((a, b) => a.nom < b.nom ? 1 : -1), xml = du(await listeBera(jour, "xml"));
-    for (const f of xml) { const rep = await fetch(f.url); if (!rep.ok) continue; const doc = new DOMParser().parseFromString((await rep.text()).replace(/^\uFEFF/, ""), "text/xml"), racine = doc.documentElement; if (+racine.getAttribute("ID") !== m.id) continue;      // le numéro fait foi
-      const pdf = await listeBera(jour, "pdf").then(l => du(l)[0]?.url).catch(() => null), T = (...q) => { let e = racine; for (const n of q) e = e && [...e.children].find(x => x.tagName === n); return e?.textContent.trim() || ""; }, a = racine.querySelector("CARTOUCHERISQUE > RISQUE"), pente = racine.querySelector("CARTOUCHERISQUE > PENTE"), A = n => a?.getAttribute(n) || "";
-      return { id: m.id, nom: m.nom, pdf, date: racine.getAttribute("DATEDIFFUSION") || racine.getAttribute("DATEBULLETIN"), fin: racine.getAttribute("DATEVALIDITE") || racine.getAttribute("DATEECHEANCE"), max: A("RISQUEMAXI"), commentaire: A("COMMENTAIRE"), pentes: pente ? [["N", "N"], ["NE", "NE"], ["E", "E"], ["SE", "SE"], ["S", "S"], ["SW", "SO"], ["W", "O"], ["NW", "NO"]].filter(([q]) => pente.getAttribute(q) === "true").map(x => x[1]).join(", ") : "",
-        resume: T("CARTOUCHERISQUE", "RESUME") || [T("CARTOUCHERISQUE", "NATUREL"), T("CARTOUCHERISQUE", "ACCIDENTEL")].filter(Boolean).join("\n"), demain: [T("CARTOUCHERISQUE", "RisqueJ2"), T("CARTOUCHERISQUE", "CommentaireRisqueJ2")].filter(Boolean).join(". "), avis: T("CARTOUCHERISQUE", "AVIS"), stabilite: T("STABILITE", "TEXTE"), qualite: T("QUALITE", "TEXTE") };
-    }
-  }
-  return null;
+const listesBera = new Map();                                       // gardées 4 min : une seule liste sert à tous les massifs
+function listeBera(jour, format) { const k = jourIso(jour) + format, c = listesBera.get(k); if (c && Date.now() - c.quand < 240000) return c.p; const p = demanderListeBera(jour, format); listesBera.set(k, { quand: Date.now(), p }); p.catch(() => listesBera.delete(k)); return p; }
+const sansCache = { cache: "no-store" };                             // jamais de vieille liste gardée par le téléphone
+async function demanderListeBera(jour, format) { const base = BERA + jourIso(jour).replace(/-/g, "/") + "/" + format + "/", rep = await fetch(base, sansCache); if (rep.status === 404) return []; if (!rep.ok) throw new Error(rep.status); const t = await rep.text(); return [...new Set([...t.matchAll(new RegExp('href="([^"]*?)([^"/]+\\.' + format + ')"', "gi"))].map(m => m[2]))].map(f => ({ url: base + f, nom: decodeURIComponent(f).replace(/\.\w+$/, "") })); }
+const heureFichier = f => (f.nom.match(/(\d{14})$/) || ["", ""])[1], beraDe = (l, m) => l.filter(f => abrege(f.nom.replace(/_?\d{8,14}$/, "")).startsWith(abrege(m.nom))).sort((a, b) => heureFichier(b).localeCompare(heureFichier(a)));
+function lireXmlBera(texte, m) {                                     // renvoie null si ce n'est pas le bulletin de ce massif
+  const doc = new DOMParser().parseFromString(texte.replace(/^\uFEFF/, ""), "text/xml"), racine = doc.querySelector("[DATEBULLETIN][ID]"); if (!racine || +racine.getAttribute("ID") !== m.id) return null;      // le numéro fait foi
+  const T = (...q) => { let e = racine; for (const n of q) e = e && [...e.children].find(x => x.tagName === n); return e?.textContent.trim() || ""; }, a = racine.querySelector("CARTOUCHERISQUE > RISQUE"), pente = racine.querySelector("CARTOUCHERISQUE > PENTE"), A = n => a?.getAttribute(n) || "";
+  return { id: m.id, nom: m.nom, pdf: null, date: racine.getAttribute("DATEDIFFUSION") || racine.getAttribute("DATEBULLETIN"), fin: racine.getAttribute("DATEECHEANCE") || racine.getAttribute("DATEVALIDITE"), max: A("RISQUEMAXI"), commentaire: A("COMMENTAIRE"), pentes: pente ? [["N", "N"], ["NE", "NE"], ["E", "E"], ["SE", "SE"], ["S", "S"], ["SW", "SO"], ["W", "O"], ["NW", "NO"]].filter(([q]) => pente.getAttribute(q) === "true").map(x => x[1]).join(", ") : "",
+    resume: T("CARTOUCHERISQUE", "RESUME") || [T("CARTOUCHERISQUE", "NATUREL"), T("CARTOUCHERISQUE", "ACCIDENTEL")].filter(Boolean).join("\n"), demain: [T("CARTOUCHERISQUE", "RisqueJ2"), T("CARTOUCHERISQUE", "CommentaireRisqueJ2")].filter(Boolean).join(". "), avis: T("CARTOUCHERISQUE", "AVIS"), stabilite: T("STABILITE", "TEXTE"), qualite: T("QUALITE", "TEXTE") };
 }
+const enCoursBera = b => !!b && new Date(b.fin) > new Date(), plusRecent = (a, b) => !a ? b : !b ? a : new Date(b.date) > new Date(a.date) ? b : a;
+/* Deux sources. 1 : le site de l'appli, si son automate y dépose les bulletins pris en direct chez Météo-France. 2 : l'archive publique data.gouv.fr, qui a parfois du retard. */
+let siteBera = null, siteBeraQuand = 0;
+async function beraDuSite(m) {
+  if (!SITE_MAJ) return null;
+  if (Date.now() - siteBeraQuand > 600000) { siteBeraQuand = Date.now(); siteBera = fetch(SITE_MAJ + "bra/liste.json?" + siteBeraQuand, sansCache).then(r => r.ok ? r.json() : null).then(j => j?.massifs || []).catch(() => { siteBeraQuand = 0; return []; }); }
+  if (!(await siteBera).includes(m.id)) return null;
+  const rep = await fetch(SITE_MAJ + "bra/" + m.id + ".xml?" + Math.floor(Date.now() / 300000), sansCache); return rep.ok ? lireXmlBera(await rep.text(), m) : null;
+}
+async function chercherBera(m) {                                    // le plus récent des bulletins du massif : aujourd'hui, hier, avant-hier
+  let b = await beraDuSite(m).catch(() => null), pannes = 0; const jours = [0, 1, 2].map(k => new Date(Date.now() - k * 86400000));
+  if (!enCoursBera(b)) for (const jour of jours) {
+    let trouve = null; try { for (const f of beraDe(await listeBera(jour, "xml"), m)) { const rep = await fetch(f.url, sansCache); trouve = rep.ok ? lireXmlBera(await rep.text(), m) : null; if (trouve) break; pannes++; } } catch { pannes++; }      // un fichier annoncé peut être illisible : on passe au précédent
+    b = plusRecent(b, trouve); if (trouve) break;
+  }
+  if (!b && pannes) throw new Error("illisible");
+  if (b) for (const jour of jours) { const f = await listeBera(jour, "pdf").then(l => beraDe(l, m)[0]).catch(() => null); if (!f) continue; const h = heureFichier(f), q = h && new Date(h.slice(0, 4) + "-" + h.slice(4, 6) + "-" + h.slice(6, 8) + "T" + h.slice(8, 10) + ":" + h.slice(10, 12)); if (!q || Math.abs(q - new Date(b.date)) < 3 * 3600000) b.pdf = f.url; break; }      // le PDF seulement s'il est de la même édition
+  return b;
+}
+const lienMeteoFrance = () => { const a = el("a", "Voir sur meteofrance.com"); a.href = "https://meteofrance.com/meteo-montagne"; a.target = "_blank"; a.rel = "noopener"; a.className = "bouton"; return a; };
 function dessinerBera(b, garde, d = $("bera")) {
   const quand = t => new Date(t).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }), n = el("div", null, "niveau"), i = el("b", /^[1-5]$/.test(b.max) ? b.max : "?"); d.hidden = false;
   i.style.background = COULEURS_RISQUE[b.max] || "#ddd"; i.style.color = +b.max >= 4 ? "#fff" : "#14202e"; n.append(i, el("span", b.commentaire || "Risque non chiffré")); d.replaceChildren(n);
-  if (new Date(b.fin) < new Date()) d.append(el("p", "Bulletin périmé depuis " + quand(b.fin) + ".", "perime")); else d.append(el("p", "Valable jusqu'à " + quand(b.fin) + "."));
+  if (new Date(b.fin) < new Date()) d.append(el("p", "Bulletin périmé depuis " + quand(b.fin) + ". Le suivant n'est pas encore arrivé dans l'appli, mais Météo-France l'a peut-être publié.", "perime"), lienMeteoFrance()); else d.append(el("p", "Valable jusqu'à " + quand(b.fin) + "."));
   if (garde) d.append(el("p", "Sans réseau : dernier bulletin reçu.", "perime")); if (b.avis) d.append(el("p", b.avis, "perime"));
   if (b.pentes) d.append(el("p", "Pentes les plus dangereuses : " + b.pentes)); if (b.resume) d.append(el("p", b.resume)); if (b.demain) d.append(el("h3", "Ensuite"), el("p", b.demain));
   for (const [t, x] of [["Stabilité du manteau neigeux", b.stabilite], ["Qualité de la neige", b.qualite]]) if (x) { const q = el("details"); q.append(el("summary", t), el("p", x)); d.append(q); }
@@ -3358,11 +3338,12 @@ let numeroBera = 0;
 function nommerBera() { const m = lieuMeteo && massifA(lieuMeteo); $("bBera").textContent = m ? "Bulletin : " + m.nom + (m.dedans ? "" : " (massif le plus proche)") : "Pas de massif suivi ici"; $("bBera").disabled = !m; if ($("bera").dataset.id !== String(m?.id)) { $("bera").hidden = true; numeroBera++; } }
 $("bBera").onclick = () => { const m = massifA(lieuMeteo), n = ++numeroBera; if (!m) return; $("bera").hidden = false; $("bera").dataset.id = m.id; afficherBera(m, $("bera"), () => n === numeroBera); };
 const bulletins = new Map(), DUREE_BULLETIN = 1800000;              // bulletins reçus, relus au bout de 30 min
-async function lireBulletin(m) { const c = bulletins.get(m.id); if (c && Date.now() - c.quand < DUREE_BULLETIN) return c.b; const b = await chercherBera(m); bulletins.set(m.id, { quand: Date.now(), b }); if (b) memoire.ecrire("bera-" + m.id, b); return b; }
+const dureeBera = b => enCoursBera(b) ? DUREE_BULLETIN : 300000;     // périmé ou absent : on redemande au bout de 5 min
+async function lireBulletin(m) { const c = bulletins.get(m.id); if (c && Date.now() - c.quand < dureeBera(c.b)) return c.b; const b = plusRecent(await chercherBera(m), memoire.lire("bera-" + m.id, null)); bulletins.set(m.id, { quand: Date.now(), b }); if (b) memoire.ecrire("bera-" + m.id, b); return b; }
 async function afficherBera(m, d, encore) {
   d.replaceChildren(el("p", "Chargement du bulletin…"));
-  try { const b = await lireBulletin(m); if (!encore()) return; b ? dessinerBera(b, false, d) : d.replaceChildren(el("p", "Pas de bulletin publié aujourd'hui ni hier pour " + m.nom + ". Ils sortent vers 16 h, de novembre à début juin.")); }
-  catch { if (!encore()) return; const b = memoire.lire("bera-" + m.id, null); b ? dessinerBera(b, true, d) : d.replaceChildren(el("p", "Le bulletin ne répond pas. Consulte-le sur meteofrance.com avant de partir.")); }
+  try { const b = await lireBulletin(m); if (!encore()) return; b ? dessinerBera(b, false, d) : d.replaceChildren(el("p", "Aucun bulletin récent de " + m.nom + " n'est arrivé dans l'appli. Cela ne veut pas dire qu'il n'y en a pas : ils sortent vers 16 h, de novembre à début juin."), lienMeteoFrance()); }
+  catch { if (!encore()) return; const b = memoire.lire("bera-" + m.id, null); b ? dessinerBera(b, true, d) : d.replaceChildren(el("p", "Le bulletin ne répond pas. Consulte-le avant de partir."), lienMeteoFrance()); }
 }
 
 /* ======================================================================
@@ -3571,7 +3552,7 @@ function milieuMassif(contours) {                                   // centre de
 function iconeBra(texte, fond, encre, perime) { return L.divIcon({ className: "", iconSize: [40, 44], html: '<div class="logoBra' + (perime ? " perime" : "") + '" style="background:' + fond + ";color:" + encre + '"><small>BRA</small>' + texte + "</div>" }); }
 function majLogo(x, b, garde) {                                     // b : bulletin, null s'il n'y en a pas, undefined s'il n'a pas répondu
   const n = b && /^[1-5]$/.test(b.max) ? b.max : b === null ? "–" : "?", perime = !!b && new Date(b.fin) < new Date(); x.marque.setIcon(iconeBra(n, COULEURS_RISQUE[n] || "#dfe5ea", n >= 4 ? "#fff" : "#14202e", perime));
-  const titre = "Bulletin avalanche " + x.m.nom + (n >= 1 ? ", risque " + n + " sur 5" : b === null ? ", pas de bulletin" : "") + (perime ? ", périmé" : garde ? ", dernier reçu" : ""); x.marque.options.title = titre; x.marque.getElement()?.setAttribute("title", titre);
+  const titre = "Bulletin avalanche " + x.m.nom + (n >= 1 ? ", risque " + n + " sur 5" : b === null ? ", aucun bulletin reçu" : "") + (perime ? ", périmé" : garde ? ", dernier reçu" : ""); x.marque.options.title = titre; x.marque.getElement()?.setAttribute("title", titre);
 }
 for (const [id, nom, contours] of MASSIFS) { const m = { id, nom, dedans: true }, x = { m, marque: L.marker(milieuMassif(contours), { icon: iconeBra("…", "#dfe5ea", "#14202e"), title: "Bulletin avalanche " + nom, zIndexOffset: 500, autoPanOnFocus: false }), essai: 0 }; x.marque.on("click", () => ouvrirBra(m)); logosBra.set(id, x); }
 let numeroBra = 0;
@@ -3581,10 +3562,10 @@ function ouvrirBra(m) {
 }
 async function chargerBra() {                                       // seulement les massifs visibles, 4 à la fois
   if (!rBra.coche.checked) return; const vue = carte.getBounds().pad(.1), loin = carte.getZoom() < ZOOM_BRA_MINI, file = [];
-  for (const x of logosBra.values()) { const visible = !loin && vue.contains(x.marque.getLatLng()); visible ? x.marque.addTo(groupeBra) : groupeBra.removeLayer(x.marque); if (visible && Date.now() - x.essai > DUREE_BULLETIN) { x.essai = Date.now(); file.push(x); } }
-  await Promise.all(Array.from({ length: 4 }, async () => { for (let x; x = file.shift();) try { majLogo(x, await lireBulletin(x.m)); } catch { x.essai = Date.now() - DUREE_BULLETIN + 60000; majLogo(x, memoire.lire("bera-" + x.m.id, undefined), true); } }));      // raté : nouvel essai dans 1 min, au prochain déplacement
+  for (const x of logosBra.values()) { const visible = !loin && vue.contains(x.marque.getLatLng()); visible ? x.marque.addTo(groupeBra) : groupeBra.removeLayer(x.marque); if (visible && Date.now() - x.essai > dureeBera(bulletins.get(x.m.id)?.b)) { x.essai = Date.now(); file.push(x); } }
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let x; x = file.shift();) try { majLogo(x, await lireBulletin(x.m)); } catch { x.essai = Date.now() - 240000; majLogo(x, memoire.lire("bera-" + x.m.id, undefined), true); } }));      // raté : nouvel essai dans 1 min, au prochain déplacement
 }
-carte.on("moveend", () => { clearTimeout(minuterieBra); minuterieBra = setTimeout(chargerBra, 500); }); setTimeout(chargerBra, 800);
+carte.on("moveend", () => { clearTimeout(minuterieBra); minuterieBra = setTimeout(chargerBra, 500); }); setTimeout(chargerBra, 800); setInterval(() => document.hidden || chargerBra(), 300000); document.addEventListener("visibilitychange", () => document.hidden || chargerBra());      // appli restée ouverte : les logos se mettent à jour seuls
 
 // Bouton « Retour » du téléphone : ferme ce qui est ouvert. Renvoie false s'il n'y a rien à fermer (l'appli se ferme alors)
 /* Les copains : une surprise chacun, cachée dans l'appli. Pour changer un texte, il suffit de le modifier ici.
