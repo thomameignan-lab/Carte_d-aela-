@@ -1,0 +1,29 @@
+name: Ski de fond
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 8,11,13 * 11,12,1-4 *'
+permissions:
+  contents: write
+  pages: write
+concurrency: ski-de-fond
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    env:
+      CLE: ${{ github.token }}
+    steps:
+      - run: |
+          git clone --depth 1 "https://x-access-token:$CLE@github.com/$GITHUB_REPOSITORY" site
+          mkdir outils
+          npm install --prefix outils --no-audit --no-fund --silent jsdom@26
+          cd site
+          JSDOM="$PWD/../outils/node_modules/jsdom" node atelier/ski_de_fond.js
+          git config user.name "Ski de fond"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A fond.json || true
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -m "Releve du ski de fond"
+          git pull --rebase
+          git push
+          curl -fsS -X POST -H "Authorization: Bearer $CLE" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
