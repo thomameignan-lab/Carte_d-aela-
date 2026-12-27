@@ -840,7 +840,7 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 .sortie{width:24px;height:24px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;box-sizing:border-box;color:#fff;font:700 12px/20px sans-serif;text-align:center} #pMeteo .deux select{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px}
 .valeurCumul{font:700 13px sans-serif;color:#10203a;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff} .legendeCumul{background:var(--bg);color:var(--ink);border-radius:8px;box-shadow:0 1px 5px #0005;padding:6px 8px;font-size:12px} .legendeCumul small{display:block;max-width:210px;margin-top:4px} .legendeCumul div{display:flex} .legendeCumul i{flex:1;min-width:26px;font-style:normal;text-align:center;border-top:10px solid}
 #pSorties label{display:block} #pSorties select,#cleSkitour{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;box-sizing:border-box} #bSorties{width:100%;margin-top:10px} #blocCle label{margin:14px 0 10px} #cleSkitour{margin-top:8px} #testSkitour{margin:8px 0;font-size:14px;line-height:1.5} .pastille{flex:none;min-width:86px;text-align:center;border-radius:6px;padding:3px 6px;color:#fff;font-size:12.5px;font-weight:600} .sortieLigne{display:flex;gap:10px;align-items:flex-start;padding:9px 0;color:inherit;text-decoration:none} .sortieLigne div{flex:1;min-width:0}
-#genreSorties{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px} #genreSorties [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600} #pSorties:not(.topos) .pourTopos,#pSorties.topos .pourSorties{display:none} #pSorties button.sortieLigne,.listeTopos button.sortieLigne{width:100%;border:0;background:none;text-align:left;padding-inline:0;border-radius:0;justify-content:flex-start} .listeTopos button.sortieLigne{border-top:1px solid var(--line);margin-top:4px} #detailTopo h2{margin:12px 0 4px} #detailTopo p{white-space:pre-line;line-height:1.5} #detailTopo dl{margin:8px 0} #sorties{list-style:none;margin:0;padding:0} #sorties li{border-bottom:1px solid var(--line)} .sortieLigne small{display:block;color:var(--mute);font-size:13px} .leaflet-container a.sortieLigne{color:var(--ink)}
+#pSorties:not(.fond) #blocFond,#pSorties.fond #blocSorties>:not(#genreSorties):not(#blocFond){display:none!important} #domainesFond{list-style:none;margin:8px 0 0;padding:0} #domainesFond li{border-bottom:1px solid var(--line)} #bFond{width:100%} .domaineFond{height:24px;padding:0 6px;border-radius:12px;border:2px solid #fff;box-shadow:0 1px 4px #0006;box-sizing:border-box;color:#fff;font:700 12px/20px sans-serif;text-align:center;white-space:nowrap} #genreSorties button{padding-inline:4px} #genreSorties{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px} #genreSorties [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600} #pSorties:not(.topos) .pourTopos,#pSorties.topos .pourSorties{display:none} #pSorties button.sortieLigne .pastille{margin-left:auto} #pSorties button.sortieLigne,.listeTopos button.sortieLigne{width:100%;border:0;background:none;text-align:left;padding-inline:0;border-radius:0;justify-content:flex-start} .listeTopos button.sortieLigne{border-top:1px solid var(--line);margin-top:4px} #detailTopo h2{margin:12px 0 4px} #detailTopo p{white-space:pre-line;line-height:1.5} #detailTopo dl{margin:8px 0} #sorties{list-style:none;margin:0;padding:0} #sorties li{border-bottom:1px solid var(--line)} .sortieLigne small{display:block;color:var(--mute);font-size:13px} .leaflet-container a.sortieLigne{color:var(--ink)}
 .bera{margin:8px 0} .bera h3{margin:10px 0 2px;font-size:15px} .bera p{margin:4px 0;white-space:pre-line} .bera .niveau{display:flex;gap:10px;align-items:center;margin:8px 0} .bera .niveau b{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:8px;border:1px solid #0005} .bera .perime{color:var(--stop);font-weight:700} .bera summary{padding:10px 0;font-weight:600}
 #b3D{position:absolute;z-index:1000;right:10px;top:68px;width:48px;height:48px;padding:0;font-weight:700;color:var(--trace);box-shadow:0 1px 6px #0005} .dessine #b3D{display:none}
 #barreSoleil{display:none;position:absolute;z-index:900;left:10px;right:10px;bottom:42px;max-width:520px;margin:auto;background:var(--bg);border-radius:12px;box-shadow:0 1px 8px #0006;padding:8px 12px;font-size:13px} .soleil #barreSoleil{display:block} .dessine #barreSoleil{display:none}
@@ -1067,7 +1067,8 @@ input,select,textarea{font-size:16px!important}
     <div id="lecteurPdf" hidden><div class="rang"><button id="bPdfMoins" aria-label="Réduire">−</button><button id="bPdfPlus" aria-label="Agrandir">+</button></div><p id="etatPdf" class="note" role="status"></p><div id="pagesPdf"><div id="feuillesPdf"></div></div></div>
     <div id="secoursBra" class="bera"></div></section>
   <section class="page" id="pSorties" hidden><div id="blocSorties">
-    <div id="genreSorties" role="group" aria-label="Que chercher"><button data-genre="sorties">Sorties récentes</button><button data-genre="topos">Topos Skitour</button></div>
+    <div id="genreSorties" role="group" aria-label="Que chercher"><button data-genre="sorties">Sorties</button><button data-genre="topos">Topos</button><button data-genre="fond">Ski de fond</button></div>
+    <div id="blocFond"><p id="etatFond" role="status"></p><button id="bFond">Actualiser</button><ul id="domainesFond"></ul><p class="note">État donné par chaque domaine à Nordic France, affiché tel quel. Les plus proches du centre de la carte d'abord. Emplacements approximatifs. Pistes : © OpenStreetMap.</p></div>
     <label>Où chercher<select id="lieuSorties"><option value="ecran">Carte à l'écran</option><option value="trace">Autour de ma trace</option><option value="zone">Zone à dessiner</option></select></label>
     <div class="deux"><label class="pourSorties">Période<select id="joursSorties"><option value="1">1 jour</option><option value="2">2 jours</option><option value="3">3 jours</option><option value="7">7 jours</option><option value="15">15 jours</option><option value="30">30 jours</option></select></label>
     <label class="pourSorties">Note<select id="noteSorties"><option value="0">Toutes</option><option value="5">Excellente</option><option value="4">Bonne ou mieux</option><option value="3">Moyenne ou mieux</option><option value="-2">Mauvaise</option></select></label>
@@ -1130,7 +1131,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "4.8", CODE_VERSION = 39;                // les deux sont écrits par fabrique.sh
+const VERSION = "4.9", CODE_VERSION = 40;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
@@ -3550,8 +3551,8 @@ async function ouvrirTopo(t) {
     for (const v of enListe(q.variantes)) { const f = el("details"); f.append(el("summary", "Variante : " + (v.nom || "sans nom") + (v.ski ? ", ski " + v.ski : "")), el("p", texteSimple(v.description))); corps.append(f); } corps.append(source(q));
   } catch (e) { if (n === numeroTopo) corps.replaceChildren(el("p", !navigator.onLine ? "Sans réseau, et ce topo n'a pas encore été ouvert." : "Skitour ne répond pas pour ce topo."), source()); }
 }
-function reglerGenre() { $("pSorties").classList.toggle("topos", enTopos()); for (const b of $("genreSorties").children) b.setAttribute("aria-pressed", b.dataset.genre === (enTopos() ? "topos" : "sorties")); }
-for (const b of $("genreSorties").children) b.onclick = () => { garderReglage("genreSorties", b.dataset.genre); reglerGenre(); numeroSorties++; if (enTopos() ? tousTopos.length : toutesSorties.length) montrerSorties(); else { $("sorties").replaceChildren(); groupeSorties.clearLayers(); $("etatSorties").textContent = "Choisis un massif ou une zone, puis « Chercher »."; } };
+function reglerGenre() { $("pSorties").classList.toggle("topos", enTopos()); $("pSorties").classList.toggle("fond", enFond()); for (const b of $("genreSorties").children) b.setAttribute("aria-pressed", b.dataset.genre === (enFond() ? "fond" : enTopos() ? "topos" : "sorties")); }
+for (const b of $("genreSorties").children) b.onclick = () => { garderReglage("genreSorties", b.dataset.genre); reglerGenre(); numeroSorties++; if (enFond()) { if (!rFond.coche.checked) rFond.coche.click(); else chargerFond(); return; } if (enTopos() ? tousTopos.length : toutesSorties.length) montrerSorties(); else { $("sorties").replaceChildren(); groupeSorties.clearLayers(); $("etatSorties").textContent = "Choisis un massif ou une zone, puis « Chercher »."; } };
 $("versantTopos").onchange = () => montrerTopos(); setTimeout(reglerGenre);
 $("bSorties").onclick = () => chercherSorties();
 $("lieuSorties").onchange = () => { const v = $("lieuSorties").value; formeSorties = null; cadreSorties.remove(); if (v === "trace" && points.length < 2) { $("lieuSorties").value = "ecran"; return dire("Ouvre d'abord une trace."); } chercherSorties(); };
@@ -3559,6 +3560,145 @@ function dessinerZoneSorties() { if (enDessin) basculerDessin(false); if (cadrag
 function finZoneSorties() { dessinSorties = false; montrerContour(null); gesteZone(); MOBILE.matches ? ouvrirFeuille("pSorties") : montrer("pSorties"); }
 function zoneSortiesFaite(contour) { formeSorties = contour; finZoneSorties(); chercherSorties(); }
 function annulerZoneSorties() { formeSorties = null; $("lieuSorties").value = "ecran"; finZoneSorties(); }
+
+/* ======================================================================
+   17b. SKI DE FOND : l'état de chaque domaine vient de sa page publique chez Nordic France, lue telle quelle ; les pistes viennent d'OpenStreetMap.
+   Pour ajouter un domaine : son adresse (la fin du lien explore.nordicfrance.fr/fr/domaines-nordiques/...), son nom, sa latitude, sa longitude.
+   ====================================================================== */
+const DOMAINES_FOND = [
+  ["autrans-meaudre-en-vercors", "Autrans-Méaudre", 45.178, 5.548],
+  ["haut-vercors-villard-de-lans", "Haut Vercors, Bois Barbu", 45.062, 5.515],
+  ["haut-vercors-correncon-en-vercors", "Haut Vercors, Corrençon", 45.012, 5.525],
+  ["lans-en-vercors", "Lans-en-Vercors", 45.128, 5.588],
+  ["les-coulmes", "Les Coulmes", 45.128, 5.447],
+  ["gresse-en-vercors", "Gresse-en-Vercors", 44.902, 5.567],
+  ["chichilianne", "Chichilianne", 44.812, 5.574],
+  ["domaine-chamechaude-col-de-porte-sarcenas", "Col de Porte", 45.290, 5.767],
+  ["domaine-chamechaude-le-sappey-en-chartreuse", "Le Sappey-en-Chartreuse", 45.262, 5.777],
+  ["domaine-chamechaude-saint-hugues", "Saint-Hugues-de-Chartreuse", 45.318, 5.803],
+  ["la-ruchere-saint-christophe-sur-guiers", "La Ruchère", 45.408, 5.786],
+  ["le-desert-d-entremont", "Le Désert d'Entremont", 45.437, 5.845],
+  ["col-de-marcieu", "Col de Marcieu", 45.352, 5.905],
+  ["chamrousse", "Chamrousse, plateau de l'Arselle", 45.0988, 5.8758],
+  ["le-barioz", "Le Barioz", 45.298, 6.023],
+  ["beldina-les-sept-laux-prapouel", "Beldina, Les Sept Laux", 45.257, 5.994],
+  ["allemont", "Allemont", 45.131, 6.040],
+  ["alpe-du-grand-serre", "Alpe du Grand Serre", 45.020, 5.862],
+  ["col-d-ornon", "Col d'Ornon", 45.006, 5.973],
+  ["les-signaraux-la-motte-d-aveillan", "Les Signaraux", 44.945, 5.710],
+  ["savoie-grand-revard", "Savoie Grand Revard", 45.643, 5.982],
+  ["aussois-val-cenis-sardieres", "Aussois, Val Cenis Sardières", 45.250, 6.765],
+  ["domaine-nordique-du-val-d-ambin-val-cenis-bramans", "Val d'Ambin, Bramans", 45.225, 6.777],
+  ["bessans", "Bessans", 45.321, 6.993],
+  ["les-saisies", "Les Saisies", 45.760, 6.530],
+  ["areches-beaufort-domaine-nordique-de-marcot", "Arêches-Beaufort, Marcôt", 45.680, 6.566],
+  ["naves", "Naves", 45.545, 6.522],
+  ["champagny-en-vanoise", "Champagny-en-Vanoise", 45.467, 6.738],
+  ["pralognan-la-vanoise", "Pralognan-la-Vanoise", 45.382, 6.722],
+  ["peisey-vallandry", "Peisey-Vallandry", 45.540, 6.780],
+  ["valloire", "Valloire", 45.165, 6.428],
+  ["plateau-des-glieres", "Plateau des Glières", 45.963, 6.333],
+  ["le-semnoz", "Le Semnoz", 45.800, 6.100],
+  ["le-grand-bornand", "Le Grand-Bornand", 45.943, 6.465],
+  ["les-confins-la-clusaz", "Les Confins, La Clusaz", 45.915, 6.475],
+  ["beauregard", "Beauregard", 45.885, 6.400],
+  ["megeve", "Megève", 45.857, 6.618],
+  ["les-contamines-montjoie", "Les Contamines-Montjoie", 45.806, 6.726],
+  ["vallee-de-chamonix-mont-blanc-argentiere-chamonix-vallorcine", "Vallée de Chamonix", 45.935, 6.885],
+  ["haut-giffre-joux-plane-fer-a-cheval-vallee-morillon-samoens-sixt", "Haut-Giffre", 46.070, 6.760],
+  ["praz-de-lys-sommand", "Praz de Lys Sommand", 46.145, 6.570],
+  ["les-brasses-plaine-joux-ski-nordique", "Les Brasses, Plaine Joux", 46.187, 6.460],
+  ["les-moises", "Les Moises", 46.262, 6.460],
+  ["domaine-nordique-d-avoriaz", "Avoriaz", 46.190, 6.770],
+  ["la-chapelle-d-abondance", "La Chapelle-d'Abondance", 46.295, 6.790],
+  ["agy", "Agy", 46.085, 6.625],
+  ["nevache", "Névache, vallée de la Clarée", 45.018, 6.607],
+  ["val-des-pres", "Val-des-Prés", 44.950, 6.680],
+  ["serre-chevalier", "Serre Chevalier", 44.945, 6.560],
+  ["villar-d-arene", "Villar-d'Arêne", 45.043, 6.338],
+  ["cervieres-col-d-izoard", "Cervières, col d'Izoard", 44.870, 6.720],
+  ["villar-saint-pancrace", "Villar-Saint-Pancrace", 44.873, 6.627],
+  ["vallouise", "Vallouise", 44.846, 6.490],
+  ["puy-saint-vincent", "Puy-Saint-Vincent", 44.830, 6.480],
+  ["reallon", "Réallon", 44.595, 6.365],
+  ["ancelle", "Ancelle", 44.624, 6.205],
+  ["gap-bayard", "Gap-Bayard", 44.613, 6.082],
+  ["devoluy", "Le Dévoluy", 44.680, 5.930],
+  ["crevoux", "Crévoux", 44.547, 6.615],
+  ["col-de-rousset", "Col de Rousset", 44.840, 5.405],
+  ["font-durle", "Font d'Urle", 44.900, 5.320],
+  ["plateau-de-retord", "Plateau de Retord", 46.050, 5.700],
+  ["domaine-nordique-de-sur-lyand-grand-colombier", "Sur-Lyand, Grand Colombier", 45.920, 5.775],
+  ["plateau-d-hauteville", "Plateau d'Hauteville", 45.970, 5.600],
+  ["monts-jura-domaine-nordique-de-la-vattay-la-valserine", "Monts Jura, La Vattay", 46.390, 6.010],
+  ["station-des-rousses", "Les Rousses", 46.485, 6.060],
+  ["domaine-nordique-des-hautes-combes", "Hautes Combes", 46.300, 5.900],
+].map(([id, nom, lat, lon]) => ({ id, nom, pos: L.latLng(lat, lon) }));
+const SITE_FOND = "https://explore.nordicfrance.fr/fr/domaines-nordiques/", DUREE_FOND = 30 * 60000, PROCHES_FOND = 12, ZOOM_PISTES_FOND = 12, MAILLE_FOND = .1;
+const enFond = () => reglages.genreSorties === "fond", groupeFond = L.layerGroup(), pistesFond = L.layerGroup(), etatsFond = new Map(), carresFond = new Map(); let numeroFond = 0, minuterieFond;
+if (reglages.fond === undefined) reglages.fond = false;               // éteint tant qu'on n'a pas choisi « Ski de fond »
+const rFond = ligneCouche("fond", "Ski de fond : domaines et pistes", oui => { if (oui) { groupeFond.addTo(carte); pistesFond.addTo(carte); chargerFond(); } else { groupeFond.remove(); pistesFond.remove(); } });
+function textePage(html) {                                          // texte de la page, un espace entre chaque morceau
+  const d = new DOMParser().parseFromString(html, "text/html"), l = []; d.querySelectorAll("script,style,noscript,template,svg").forEach(x => x.remove()); const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) l.push(w.currentNode.data); return l.join(" ").replace(/\s+/g, " ");
+}
+function lireFond(html, maintenant = new Date()) {
+  const titre = new DOMParser().parseFromString(html, "text/html").querySelector("h1")?.textContent.replace(/\s+/g, " ").trim(), tout = textePage(html), i = titre ? tout.lastIndexOf(titre, tout.indexOf("Pistes nordiques") > 0 ? tout.indexOf("Pistes nordiques") : tout.length) : 0, t = tout.slice(Math.max(0, i) + (titre || "").length), nombre = x => parseFloat(x.replace(",", ".")), jour = x => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x || ""); return m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : null; };
+  const fin = ["Itinéraires", "Mis à jour", "Neige", "Pistes et ouvertures", "À propos"], coupe = (de, bornes) => { const a = t.indexOf(de); if (a < 0) return ""; const q = t.slice(a + de.length), k = Math.min(...bornes.map(b => q.indexOf(b)).filter(x => x >= 0), 400); return q.slice(0, k); };
+  const p = coupe("Pistes nordiques", fin), compte = /(\d+)\s*\/\s*(\d+)(?!\/)(?!\d)/.exec(p.replace(/\d{1,2}\/\d{1,2}\/\d{4}/g, "")), km = /([\d.,]+) ?km ([\d.,]+) ?km ([\d.,]+) ?km/.exec(p), dam = /Dernier damage ?:? ?(\d{1,2}\/\d{1,2}\/\d{4})(?: (matin|après-midi|nuit|soir|midi|journée))?/i.exec(t), tete = t.slice(0, 160), statut = /\b(Partiellement ouvert|Ouvert|Fermé)\b/i.exec(tete);
+  if (!compte && !km && !dam) return null;                            // la page a changé de forme : on préfère ne rien afficher
+  const maj = /Mis à jour (.{3,40}?\d{1,2} ?[h:] ?\d{2})/i.exec(t), h = maj && /(\d{1,2}) ?[h:] ?(\d{2})$/.exec(maj[1]); let quandMaj = null; if (maj) { const d = /aujourd/i.test(maj[1]) ? new Date(maintenant) : /hier/i.test(maj[1]) ? new Date(+maintenant - 86400000) : jour(maj[1]) ? new Date(jour(maj[1])) : null; if (d) { d.setHours(+h[1], +h[2], 0, 0); quandMaj = d.getTime(); } }
+  const horaires = /^.{0,80}?(?:Ouvert jusqu'à|Ouvre de|Ouvre à|Ouvert de)[^A-Za-zÀ-ÿ]*(?:\d{1,2}[h:]\d{2})(?: à \d{1,2}[h:]\d{2})?/i.exec(t), avant = t.slice(horaires ? horaires[0].length : statut ? statut.index + statut[0].length : 0, Math.max(0, t.indexOf("Pistes ouvertes"))).trim(), neige = /Hauteur totale de neige (\d+) ?cm/i.exec(t), qualite = /Qualité de la neige ([A-ZÀ-Ý][^\d]{2,25}?)(?= (?:Neige|Piste|Dernière|Pistes|Hauteur|Risque|À propos|Itinéraires)\b|$)/.exec(t), chute = /Dernière chute ?:? ?(\d{1,2}\/\d{1,2}\/\d{4})(?: ?- ?(\d+) ?cm)?/i.exec(t);
+  return { statut: statut?.[1], ouvertes: compte ? +compte[1] : null, pistes: compte ? +compte[2] : null, km: km ? nombre(km[2]) : null, kmTotal: km ? nombre(km[3]) : null, damage: dam ? jour(dam[1]) : null, moment: dam?.[2]?.toLowerCase(), maj: quandMaj, majTexte: quandMaj ? null : maj?.[1], message: avant.length > 5 && avant.length < 700 ? avant : "", neige: neige ? +neige[1] : null, qualite: qualite?.[1].trim(), chute: chute ? jour(chute[1]) : null, chuteCm: chute?.[2] ? +chute[2] : null };
+}
+const joursDepuis = t => { const a = new Date(), b = new Date(t); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((a - b) / 86400000); }, ilYA = t => { const n = joursDepuis(t); return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours"; }, jourCourt = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const damageFond = e => e.damage ? "Damage " + ilYA(e.damage) + (e.moment ? ", " + e.moment : "") + " (" + jourCourt(e.damage) + ")" : "Damage : non indiqué";
+const kmFond = x => String(x).replace(".", ",") + " km", couleurFond = e => !e ? "#6b7785" : e.ouvertes === 0 || e.ouvertes == null && /^ferm/i.test(e.statut || "") ? "#a02c2c" : e.ouvertes != null && e.pistes && e.ouvertes < e.pistes ? "#a85b00" : e.ouvertes != null || /^ouvert/i.test(e.statut || "") ? "#1d7a3c" : "#6b7785";
+const compteFond = e => !e ? "?" : e.ouvertes != null ? e.ouvertes + "/" + e.pistes : e.statut || "?";
+async function etatFondDe(d, force) {
+  let g = etatsFond.get(d.id) || await reserve.lire("fichiers", "fond-" + d.id).catch(() => null); if (g) etatsFond.set(d.id, g); if (g && !force && Date.now() - g.quand < DUREE_FOND) return true; if (!window.Android || !navigator.onLine) return false;
+  const stop = new AbortController(), m = setTimeout(() => stop.abort(), 20000);
+  try { const rep = await fetch(SITE_FOND + d.id, { signal: stop.signal }); if (!rep.ok) return false; const e = lireFond(await rep.text()); if (!e) return false; g = { quand: Date.now(), e }; etatsFond.set(d.id, g); reserve.ecrire("fichiers", "fond-" + d.id, g).catch(() => {}); return true; } catch { return false; } finally { clearTimeout(m); }
+}
+const prochesFond = () => { const c = carte.getCenter(); return DOMAINES_FOND.map(d => ({ d, m: c.distanceTo(d.pos) })).sort((a, b) => a.m - b.m); };
+async function chargerFond(force) {
+  if (!carte.hasLayer(groupeFond) && !enFond()) return; const n = ++numeroFond, l = prochesFond().slice(0, PROCHES_FOND).map(x => x.d), etat = $("etatFond"); montrerFond(); chargerPistesFond(); etat.textContent = "Lecture des domaines…"; let rates = 0; const file = [...l];
+  await Promise.all([0, 1, 2].map(async () => { while (file.length && n === numeroFond) { const d = file.shift(), ok = await etatFondDe(d, force); if (n !== numeroFond) return; if (!ok) rates++; montrerFond(); } })); if (n !== numeroFond) return;
+  etat.textContent = !window.Android ? "L'état des pistes ne se lit que dans l'appli Android. Ici, touche un domaine pour ouvrir sa page." : !navigator.onLine ? "Sans réseau : dernier état reçu." : rates === l.length ? "Nordic France ne répond pas. Touche un domaine pour ouvrir sa page." : "Les " + l.length + " domaines les plus proches." + (rates ? " Sans réponse : " + rates + "." : "");
+}
+function montrerFond() {
+  $("domainesFond").replaceChildren(...prochesFond().slice(0, PROCHES_FOND).map(({ d, m }) => { const li = el("li"); li.append(ligneFond(d, m)); return li; })); groupeFond.clearLayers();
+  for (const d of DOMAINES_FOND) { const e = etatsFond.get(d.id)?.e, t = compteFond(e), w = Math.max(28, 16 + t.length * 8); L.marker(d.pos, { icon: L.divIcon({ className: "", iconSize: [w, 24], html: '<div class="domaineFond" style="background:' + couleurFond(e) + '"></div>' }), title: "Ski de fond : " + d.nom, autoPanOnFocus: false, zIndexOffset: 300 }).on("click", () => ouvrirFond(d)).on("add", x => { x.target.getElement().firstChild.textContent = t; }).addTo(groupeFond); }
+}
+function ligneFond(d, m) {
+  const g = etatsFond.get(d.id), e = g?.e, a = el("button", null, "sortieLigne"), q = el("div"), p = el("span", !e ? "?" : e.ouvertes != null ? e.ouvertes + " / " + e.pistes : e.statut || "?", "pastille"); p.style.background = couleurFond(e);
+  q.append(el("b", d.nom), el("small", [e?.km != null ? kmFond(e.km) + " ouverts sur " + kmFond(e.kmTotal) : "", "à " + Math.round(m / 1000) + " km"].filter(Boolean).join(", ")), el("small", e ? damageFond(e) : "État pas encore reçu")); if (g && Date.now() - g.quand > 12 * 3600000) q.append(el("small", "Vu le " + jourCourt(g.quand) + ", à actualiser")); a.append(q, p); a.onclick = () => ouvrirFond(d); return a;
+}
+async function ouvrirFond(d) {
+  if (enDessin || cadrage || dessinSorties) return; garderReglage("genreSorties", "fond"); reglerGenre(); MOBILE.matches ? ouvrirFeuille("pSorties") : montrer("pSorties"); const n = ++numeroTopo, z = $("detailTopo"); $("blocSorties").hidden = true; z.hidden = false; $("pSorties").scrollTop = 0;
+  const tracer = (fini) => {
+    const g = etatsFond.get(d.id), e = g?.e, ret = el("button", "‹ Domaines de ski de fond"), dl = el("dl"), rang = el("div", null, "rang"), voir = el("button", "Voir sur la carte"), a = el("a", "Voir la page du domaine"), note = el("p", null, "note"), fiche = (k, v) => v && dl.append(el("dt", k), el("dd", v)); ret.onclick = fermerTopo; voir.onclick = () => { fermerFeuille(); carte.setView(d.pos, 13); }; rang.append(voir); a.href = SITE_FOND + d.id; a.target = "_blank"; a.rel = "noopener"; z.replaceChildren(ret, el("h2", d.nom));
+    if (e) { fiche("Pistes ouvertes", e.ouvertes != null ? e.ouvertes + " sur " + e.pistes : e.statut); fiche("Kilomètres ouverts", e.km != null && kmFond(e.km) + " sur " + kmFond(e.kmTotal)); fiche("Dernier damage", e.damage ? jourCourt(e.damage) + (e.moment ? ", " + e.moment : "") + " (" + ilYA(e.damage) + ")" : "non indiqué"); fiche("Neige", e.neige != null && e.neige + " cm" + (e.qualite ? ", " + e.qualite.toLowerCase() : "")); fiche("Dernière chute", e.chute && jourCourt(e.chute) + (e.chuteCm ? ", " + e.chuteCm + " cm" : "")); fiche("Mis à jour", e.maj ? ilYA(e.maj) + " à " + new Date(e.maj).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : e.majTexte); z.append(dl); if (e.message) z.append(el("p", "« " + e.message + " »")); }
+    else z.append(el("p", !fini ? "Lecture de la page du domaine…" : !window.Android ? "L'état des pistes ne se lit que dans l'appli Android." : !navigator.onLine ? "Il faut du réseau." : "Le domaine n'a pas répondu.")); if (e && fini && Date.now() - g.quand > DUREE_FOND) z.append(el("p", "Dernier état reçu le " + new Date(g.quand).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "."));
+    note.append("Source : Nordic France, affiché tel quel. ", a); z.append(rang, note);
+  }; tracer(false); await etatFondDe(d); if (n === numeroTopo) tracer(true);
+}
+// Pistes de fond d'OpenStreetMap, par petits carrés gardés 30 jours
+const COULEURS_FOND = { novice: "#1d8a3c", easy: "#1b63d1", intermediate: "#c9202c", advanced: "#111", expert: "#111" };
+async function chargerPistesFond() {
+  const etat = t => { rFond.etat.textContent = t; }; if (!carte.hasLayer(pistesFond)) return; if (carte.getZoom() < ZOOM_PISTES_FOND) { etat("zoome pour voir les pistes"); return; } const b = carte.getBounds(), manquants = [];
+  for (let y = Math.floor(b.getSouth() / MAILLE_FOND); y <= Math.floor(b.getNorth() / MAILLE_FOND); y++) for (let x = Math.floor(b.getWest() / MAILLE_FOND); x <= Math.floor(b.getEast() / MAILLE_FOND); x++) { const k = y + "," + x; if (carresFond.has(k)) continue; carresFond.set(k, null); const g = await reserve.lire("fichiers", "pistesfond-" + k).catch(() => null); if (g && Date.now() - g.quand < 30 * 86400000) dessinerPistesFond(k, g.v); else manquants.push([k, y, x, g]); }
+  if (!manquants.length) { etat(""); return; } if (manquants.length > 12) { manquants.forEach(q => carresFond.delete(q[0])); etat("zoome pour voir les pistes"); return; } etat("chargement…"); let rate = false;
+  const boites = manquants.map(([, y, x]) => [y, x, y + 1, x + 1].map(v => (v * MAILLE_FOND).toFixed(3)).join(",")), q = "[out:json][timeout:25];(" + boites.map(z => 'way["piste:type"~"nordic"](' + z + ");").join("") + ")->.w;.w out geom;rel(bw.w)[\"piste:type\"~\"nordic\"];out body;" + "(" + boites.map(z => 'rel["piste:type"~"nordic"](' + z + ");").join("") + ")->.r;way(r.r)->.v;.v out geom;.r out body;";
+  try { let j; for (const serveur of SERVEURS_OSM) { try { const rep = await fetch(serveur + "?data=" + encodeURIComponent(q)); if (!rep.ok) throw 0; j = await rep.json(); if (j.remark && !j.elements.length) throw 0; break; } catch { j = null; } } if (!j) throw 0;
+    const w = new Map(); for (const e of j.elements) if (e.type === "way" && e.geometry) w.set(e.id, { id: e.id, nom: e.tags?.["piste:name"] || (e.tags?.["piste:type"] ? e.tags.name : ""), niveau: e.tags?.["piste:difficulty"], g: e.geometry.map(p => [+p.lat.toFixed(5), +p.lon.toFixed(5)]) }); for (const e of j.elements) if (e.type === "relation") for (const m of e.members || []) { const x = w.get(m.ref); if (x && m.type === "way") { x.nom ||= e.tags?.["piste:name"] || e.tags?.name; x.niveau ||= e.tags?.["piste:difficulty"]; } }
+    for (const [k, y, x] of manquants) { const z = L.latLngBounds([y * MAILLE_FOND, x * MAILLE_FOND], [(y + 1) * MAILLE_FOND, (x + 1) * MAILLE_FOND]), v = [...w.values()].filter(t => t.g.some(p => z.contains(p))); dessinerPistesFond(k, v); if (!j.remark) reserve.ecrire("fichiers", "pistesfond-" + k, { quand: Date.now(), v }).catch(() => {}); }
+  } catch { rate = true; for (const [k, , , g] of manquants) g ? dessinerPistesFond(k, g.v) : carresFond.delete(k); } etat(rate ? navigator.onLine ? "OpenStreetMap ne répond pas" : "hors ligne" : "");
+}
+const pistesVues = new Set();
+function dessinerPistesFond(k, v) { carresFond.set(k, true); for (const t of v) { if (pistesVues.has(t.id)) continue; pistesVues.add(t.id); L.polyline(t.g, { color: "#fff", weight: 7, opacity: .75, interactive: false }).addTo(pistesFond); L.polyline(t.g, { color: COULEURS_FOND[t.niveau] || "#5b3fa0", weight: 4, dashArray: "9 5", attribution: "© OpenStreetMap" }).bindTooltip(document.createTextNode(t.nom || "Piste de ski de fond").textContent.replace(/[<>&]/g, " "), { sticky: true }).addTo(pistesFond); } }
+$("bFond").onclick = () => chargerFond(true);
+carte.on("moveend", () => { if (!carte.hasLayer(groupeFond)) return; clearTimeout(minuterieFond); minuterieFond = setTimeout(() => chargerFond(), 1200); });
+setTimeout(() => { if (rFond.coche.checked) { groupeFond.addTo(carte); pistesFond.addTo(carte); chargerFond(); } });
 
 /* ======================================================================
    18. NEIGE ET PLUIE TOMBÉES (ou à venir) : on demande au modèle les valeurs heure par heure sur une grille de points, puis on les additionne
