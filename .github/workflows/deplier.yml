@@ -2,7 +2,7 @@ name: Mise a jour de l'appli
 on:
   push:
     branches: [main]
-    paths: ['*.zip', 'atelier/source.html']
+    paths: ['*.zip', 'atelier/source.html', 'atelier/android/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,10 +24,12 @@ jobs:
         run: |
           cd site
           [ -f atelier/fabriquer.py ] || exit 0
-          [ "$(python3 atelier/fabriquer.py a-publier)" = oui ] || { echo "Source deja publiee"; exit 0; }
+          quoi=$(python3 atelier/fabriquer.py a-publier)
+          if [ "$quoi" = non ]; then echo "Source deja publiee"; exit 0; fi
           code=$(python3 atelier/fabriquer.py publier)
           bash atelier/verifier.sh Preparation_ski_rando.html
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "quoi=$quoi" >> "$GITHUB_OUTPUT"
       - name: Signer pour Android
         if: steps.f.outputs.code != ''
         env:
@@ -45,6 +47,24 @@ jobs:
           openssl dgst -sha256 -verify atelier/cle_publique.pem -signature "$T/sig" "$T/a_signer" || { echo "::error::Ce n'est pas la bonne cle"; exit 1; }
           printf '\n<!--maj:%s:%s-->\n' "$CODE" "$(base64 -w0 "$T/sig")" >> "$P"
           rm -r "$T"
+      - name: Assembler l'appli Android
+        if: steps.f.outputs.quoi == 'android'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
+          cd site
+          bash atelier/android/fabriquer.sh Preparation_ski_rando.html /tmp/a_signer.apk
+      - name: Signer l'appli Android
+        if: steps.f.outputs.quoi == 'android'
+        env:
+          SIGNATURE: ${{ secrets.SIGNATURE }}
+        run: |
+          cd site
+          T=$(mktemp -d)
+          printf %s "$SIGNATURE" | tr -d ' \r\n' | base64 -d > "$T/ski.pk8"
+          apksigner sign --key "$T/ski.pk8" --cert atelier/certificat.pem --out Carte_d_Aela.apk /tmp/a_signer.apk
+          rm -rf "$T" Carte_d_Aela.apk.idsig
+          apksigner verify --print-certs Carte_d_Aela.apk
       - name: Mettre en ligne
         run: |
           cd site
