@@ -867,7 +867,7 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 #pSorties label{display:block} #pSorties select,#cleSkitour{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;box-sizing:border-box} #bSorties{width:100%;margin-top:10px} #blocCle label{margin:14px 0 10px} #cleSkitour{margin-top:8px} #testSkitour{margin:8px 0;font-size:14px;line-height:1.5} .pastille{flex:none;min-width:86px;text-align:center;border-radius:6px;padding:3px 6px;color:#fff;font-size:12.5px;font-weight:600} .sortieLigne{display:flex;gap:10px;align-items:flex-start;padding:9px 0;color:inherit;text-decoration:none} .sortieLigne div{flex:1;min-width:0}
 #pSorties:not(.fond) #blocFond,#pSorties.fond #blocSorties>:not(#genreSorties):not(#blocFond){display:none!important} .repereTopo{position:relative} .repereTopo i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;box-sizing:border-box;border:3px solid #fff;border-radius:50%;background:#12803a;box-shadow:0 1px 4px #0008} .repereTopo.sommet i{border-radius:3px;background:#7b2fd0;transform:rotate(45deg)} .repereTopo span{position:absolute;left:14px;top:-11px;padding:1px 6px;border-radius:6px;background:#fffffff0;color:#14202e;font:600 12px/20px sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0005} #sports{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0} #sports button{padding-inline:2px;font-size:14px} #sports [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600} #bVitesses{margin-top:8px} #domainesFond{list-style:none;margin:8px 0 0;padding:0} #domainesFond li{border-bottom:1px solid var(--line)} #bFond{width:100%} #echelleFond{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute)} #echelleFond i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#b02020 20%,#ba4a0a 20% 40%,#946800 40% 60%,#587410 60% 80%,#187a3a 80%)} .domaineFond{height:24px;padding:0 6px;border-radius:12px;border:2px solid #fff;box-shadow:0 1px 4px #0006;box-sizing:border-box;color:#fff;font:700 12px/20px sans-serif;text-align:center;white-space:nowrap} #genreSorties button{padding-inline:4px} #genreSorties{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px} #genreSorties [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600} #pSorties:not(.topos) .pourTopos,#pSorties.topos .pourSorties{display:none} #pSorties button.sortieLigne .pastille{margin-left:auto} #pSorties button.sortieLigne,.listeTopos button.sortieLigne{width:100%;border:0;background:none;text-align:left;padding-inline:0;border-radius:0;justify-content:flex-start} .listeTopos button.sortieLigne{border-top:1px solid var(--line);margin-top:4px} #detailTopo h2{margin:12px 0 4px} #detailTopo p{white-space:pre-line;line-height:1.5} #detailTopo dl{margin:8px 0} #sorties{list-style:none;margin:0;padding:0} #sorties li{border-bottom:1px solid var(--line)} .sortieLigne small{display:block;color:var(--mute);font-size:13px} .leaflet-container a.sortieLigne{color:var(--ink)}
 .bera{margin:8px 0} .bera h3{margin:10px 0 2px;font-size:15px} .bera p{margin:4px 0;white-space:pre-line} .bera .niveau{display:flex;gap:10px;align-items:center;margin:8px 0} .bera .niveau b{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:8px;border:1px solid #0005} .bera .perime{color:var(--stop);font-weight:700} .bera summary{padding:10px 0;font-weight:600}
-#b3D{position:absolute;z-index:1000;right:10px;top:68px;width:48px;height:48px;padding:0;font-weight:700;color:var(--trace);box-shadow:0 1px 6px #0005} .dessine #b3D{display:none}
+#b3D{position:absolute;z-index:1000;right:10px;top:68px;width:48px;height:48px;padding:0;font-weight:700;color:var(--trace);box-shadow:0 1px 6px #0005} #trait3D{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4} .dessine #outils3D,.dessine #dispos3D,.dessine #vue3D .maplibregl-ctrl-bottom-right,body:not(.dessine) #vue3D>#outils{display:none!important} .dessine #vue3D #mini{top:calc(10px + env(safe-area-inset-top))} .dessine #carte3D canvas{cursor:crosshair} .dessine #vue3D>#outils{opacity:.99} #carte3D .maplibregl-popup{z-index:5} #carte3D .maplibregl-popup button{margin:0}
 #barreSoleil{display:none;position:absolute;z-index:900;left:10px;right:10px;bottom:42px;max-width:520px;margin:auto;background:var(--bg);border-radius:12px;box-shadow:0 1px 8px #0006;padding:8px 12px;font-size:13px} .soleil #barreSoleil{display:block} .dessine #barreSoleil{display:none}
 #barreSoleil>div{display:flex;align-items:center;gap:10px} #quandSoleil{font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums} #ouSoleil{flex:1;color:var(--mute);line-height:1.25} #jourSoleil{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px;font-size:14px} #bFermerSoleil{flex:none;width:44px;padding:0;margin:-4px -8px -4px -4px;border:0;background:none;font-size:26px;color:var(--mute)} #heureSoleil{margin:2px 0} #bornesSoleil{flex:1;color:var(--mute)} #barreSoleil label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px} #centreSoleil{margin:2px 0 0;font-weight:600} #vue3D #barreSoleil{bottom:178px;z-index:6}
 #mireSoleil{display:none;position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;z-index:800;pointer-events:none;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #14202e,inset 0 0 0 1.5px #14202e} .soleil:not(.dessine) #mireSoleil{display:block}
@@ -1140,7 +1140,7 @@ details:not(.bera details){border-top:1px solid var(--line)} .page details>summa
 </main>
 
 <div id="bulle" role="note" hidden></div>
-<div id="vue3D" hidden><div id="carte3D"></div><p id="etat3D" role="status"></p><button id="manque3D" hidden></button><video id="camera" playsinline muted hidden></video><canvas id="panorama" hidden></canvas><button id="bZoomViseur" hidden></button><div id="barreViseur" hidden data-info="viseur"><p id="capViseur"></p><p id="aideViseur"></p><div><button id="bRecaler">Annuler le calage</button><button id="bQuitterViseur" class="fort">Quitter</button></div></div><div id="dispos3D" role="group" aria-label="Changer de configuration"></div><div id="outils3D"><select id="surface3D" aria-label="Relief utilisé"><option value="1">Sol nu (MNT)</option><option value="2">Avec arbres (MNS)</option><option value="0">Relief IGN</option></select><button id="bRelief">Relief x1</button><button id="bNoms3D" aria-pressed="true">Noms</button><button id="bSoleil3D" aria-pressed="false">Soleil</button><button id="bNord">Nord</button><button id="bFermer3D" class="fort">Fermer</button></div></div>
+<div id="vue3D" hidden><div id="carte3D"></div><svg id="trait3D" aria-hidden="true"><polyline fill="none" stroke="#0a3fd0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg><p id="etat3D" role="status"></p><button id="manque3D" hidden></button><video id="camera" playsinline muted hidden></video><canvas id="panorama" hidden></canvas><button id="bZoomViseur" hidden></button><div id="barreViseur" hidden data-info="viseur"><p id="capViseur"></p><p id="aideViseur"></p><div><button id="bRecaler">Annuler le calage</button><button id="bQuitterViseur" class="fort">Quitter</button></div></div><div id="dispos3D" role="group" aria-label="Changer de configuration"></div><div id="outils3D"><select id="surface3D" aria-label="Relief utilisé"><option value="1">Sol nu (MNT)</option><option value="2">Avec arbres (MNS)</option><option value="0">Relief IGN</option></select><button id="bTracer3D">Tracer</button><button id="bRelief">Relief x1</button><button id="bNoms3D" aria-pressed="true">Noms</button><button id="bSoleil3D" aria-pressed="false">Soleil</button><button id="bNord">Nord</button><button id="bFermer3D" class="fort">Fermer</button></div></div>
 <nav id="barre">
   <button data-feuille="pCartes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3 2 8.5 12 14l10-5.5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>Carte</button>
   <button data-feuille="pMeteo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>Conditions</button>
@@ -1164,7 +1164,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "1.0", CODE_VERSION = 60;                // les deux sont écrits par fabrique.sh
+const VERSION = "1.1", CODE_VERSION = 61;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
@@ -2220,15 +2220,21 @@ function chargerReseau(id, vue) {                     // charge un réseau autou
 }
 let chargement = Promise.resolve(), numeroSuivi = 0;
 const direSuivi = t => { $("etatIti").textContent = t; };
+let centreLignes = null;                              // en 3D, on peut toucher un versant loin du centre : on charge alors autour du doigt
+function vueLignes() {                                // zoom et cadre où chercher les lignes, à plat comme en 3D
+  if (!carte3D) return { zoom: carte.getZoom(), vue: carte.getBounds() };
+  const z = Math.round(carte3D.getZoom() + 1), c = centreLignes || carte3D.getCenter(), p = carte.project([c.lat, c.lng], z), b = $("carte3D"), d = L.point(b.clientWidth, b.clientHeight).multiplyBy(.55);
+  return { zoom: z, vue: L.latLngBounds(carte.unproject(p.subtract(d), z), carte.unproject(p.add(d), z)) };
+}
 async function chargerItineraires() {                 // charge les lignes de la zone affichée
   const actifs = Object.entries(RESEAUX).filter(([, r]) => r.actif), visible = enDessin && mode === "suivre", n = ++numeroSuivi;
   for (const id in RESEAUX) visible && RESEAUX[id].actif ? RESEAUX[id].dessin.addTo(carte) : RESEAUX[id].dessin.remove();
-  visible && RESEAUX.ski.actif ? lignesDelicates.addTo(carte) : lignesDelicates.remove();
+  visible && RESEAUX.ski.actif ? lignesDelicates.addTo(carte) : lignesDelicates.remove(); peindreLignes3D();
   if (!enDessin) return;
   if (mode === "droit") return direSuivi("Touche la carte : ligne droite entre les points");
   if (mode === "libre") return direSuivi("Un doigt dessine, deux doigts déplacent la carte");
   if (!actifs.length) return direSuivi("Choisis au moins une source à suivre");
-  const zoom = carte.getZoom(), vue = carte.getBounds();
+  const { zoom, vue } = vueLignes();
   const possibles = actifs.filter(([, r]) => zoom >= r.zoom); if (!possibles.length) return direSuivi("Zoome pour suivre les lignes");
   await injecterLignes(vue); if (n !== numeroSuivi) return;
   const aCharger = !navigator.onLine ? [] : possibles.filter(([, r]) => !r.zones.some(q => q.contains(vue))), soucis = [];
@@ -2237,7 +2243,7 @@ async function chargerItineraires() {                 // charge les lignes de la
     try { if (!await chargerReseau(id, vue)) soucis.push(r.nom + " incomplet, zoome"); }
     catch { soucis.push(r.nom + " ne répond pas"); }
   })).then(() => { if (aRelier) { aRelier = false; raccorder(); } });
-  chargement = travail; await travail; if (n !== numeroSuivi) return;
+  chargement = travail; await travail; if (n !== numeroSuivi) return; peindreLignes3D();
   const enAttente = actifs.filter(([, r]) => zoom < r.zoom).map(([, r]) => r.nom);
   if (!navigator.onLine && !possibles.some(([, r]) => r.zones.some(q => q.intersects(vue)))) return direSuivi("Hors ligne : pas de ligne téléchargée ici");
   direSuivi(soucis.length ? soucis.join(", ") : enAttente.length ? "Zoome encore pour : " + enAttente.join(", ") : "Touche les lignes de couleur pour les suivre");
@@ -2248,6 +2254,7 @@ carte.on("moveend", () => { clearTimeout(minuterieIti); minuterieIti = setTimeou
 
 function accrocher(pos) {                             // colle la position du doigt à la ligne voisine
   if (mode !== "suivre") return [pos.lat, pos.lng];
+  if (carte3D) { const p = plusProche(pos.lat, pos.lng, Math.min(ACCROCHE_METRES, ACCROCHE_PIXELS * metresParPixel3D(pos))); return p ? [p.lat, p.lon] : [pos.lat, pos.lng]; }
   const q = carte.containerPointToLatLng(carte.latLngToContainerPoint(pos).add([ACCROCHE_PIXELS, 0]));
   const p = plusProche(pos.lat, pos.lng, Math.min(ACCROCHE_METRES, carte.distance(pos, q)));
   return p ? [p.lat, p.lon] : [pos.lat, pos.lng];
@@ -2319,16 +2326,19 @@ function relier(pts, ...rangs) {        // recalcule la liaison qui arrive à ch
 let fileAppuis = Promise.resolve();     // les appuis sont traités dans l'ordre, une fois les itinéraires chargés
 function ajouterPoint(pos) {
   fileAppuis = fileAppuis.then(async () => {
-    if (enDessin && mode === "suivre") await Promise.race([chargement, attendre(8000)]);
+    if (enDessin && mode === "suivre") {
+      if (carte3D && Object.values(RESEAUX).some(x => x.actif && !x.zones.some(z => z.contains(pos)))) { centreLignes = pos; chargement = chargerItineraires().finally(() => { centreLignes = null; }); }
+      await Promise.race([chargement, attendre(8000)]);
+    }
     modifier(relier([...points, accrocher(pos)], points.length));
   }).catch(() => {});
 }
 const PRISE = matchMedia("(pointer:coarse)").matches ? 40 : 28;   // zone de prise plus large au doigt
 const pastille = (classe, t) => L.divIcon({ className: "", iconSize: [PRISE, PRISE], html: `<div style="width:${PRISE}px;height:${PRISE}px;display:grid;place-items:center"><div class="${classe}" style="width:${t}px;height:${t}px"></div></div>` });
 
-function dessinerLigne(pts) { const g = geometrie(pts); contour.setLatLngs(g); ligne.setLatLngs(g); ligne.setStyle({ opacity: 1 }); traceColoree.clearLayers(); }
+function dessinerLigne(pts) { const g = geometrie(pts); contour.setLatLngs(g); ligne.setLatLngs(g); ligne.setStyle({ opacity: 1 }); traceColoree.clearLayers(); peindreTraces3D(pts); }
 function rafraichirPoignees() {
-  poignees.clearLayers();
+  poignees.clearLayers(); if (carte3D) return poserPoignees3D();
   if (enDessin && mode === "libre") for (const [p, c] of [[points[0], "#12924a"], [points.length > 1 && points[points.length - 1], "#c0182b"]])
     if (p) L.circleMarker([p[0], p[1]], { radius: 7, color: "#0a3fd0", weight: 3, fillColor: c, fillOpacity: 1, interactive: false }).addTo(poignees);
   if (enDessin && mode !== "libre") points.forEach((p, i) => {
@@ -2382,22 +2392,22 @@ for (const fin of ["pointerup", "pointercancel"]) addEventListener(fin, e => {
 function changerMode(m) {
   mode = m; garderReglage("mode", m); for (const b of $("modes").children) b.setAttribute("aria-pressed", b.dataset.mode === m);
   document.body.classList.toggle("libre", enDessin && m === "libre"); document.body.classList.toggle("suivi", m === "suivre");
-  enDessin && m === "libre" ? carte.dragging.disable() : carte.dragging.enable();
+  enDessin && m === "libre" ? carte.dragging.disable() : carte.dragging.enable(); reglerDessin3D();
   chargerItineraires(); rafraichir();
 }
 for (const b of $("modes").children) b.onclick = () => changerMode(b.dataset.mode);
 function basculerDessin(oui) {
   enDessin = oui; document.body.classList.toggle("dessine", oui); if (oui) fermerFeuille();
   const t = points.length ? "Modifier" : "Tracer";
-  $("bTracer").textContent = oui ? "Terminer" : t; $("bTracerMobile").lastElementChild.textContent = t; $("bTracer").classList.toggle("actif", oui);
+  $("bTracer").textContent = oui ? "Terminer" : t; $("bTracer3D").textContent = t; $("bTracerMobile").lastElementChild.textContent = t; $("bTracer").classList.toggle("actif", oui);
   oui ? carte.doubleClickZoom.disable() : carte.doubleClickZoom.enable();
   changerMode(mode);
 }
 $("bTracer").onclick = () => {
   const fini = enDessin; basculerDessin(!enDessin);
-  if (fini && points.length > 1 && MOBILE.matches) ouvrirFeuille("pTrace");
+  if (fini && points.length > 1 && MOBILE.matches && !carte3D) ouvrirFeuille("pTrace");
 };
-$("bTracerMobile").onclick = () => basculerDessin(true);
+$("bTracerMobile").onclick = $("bTracer3D").onclick = () => basculerDessin(true);
 function annuler() { if (historique.length) { points = historique.pop(); rafraichir(); } }
 $("bAnnuler").onclick = annuler;
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "z" && e.target.tagName !== "INPUT") { e.preventDefault(); annuler(); } });
@@ -2554,6 +2564,7 @@ const colorer = () => $("cColorer").checked;
 function colorerTrace() {
   traceColoree.clearLayers(); const oui = colorer() && profil.length > 1; ligne.setStyle({ opacity: oui ? 0 : 1, color: ouverte.couleur }); $("legendeTrace").hidden = !colorer();
   if (oui) for (const m of morceauxColores(profil)) L.polyline(m.pts.map(p => [p.lat, p.lon]), { color: m.c.couleur, weight: 5, interactive: false }).addTo(traceColoree);
+  peindreTraces3D();
 }
 $("cColorer").checked = reglages.colorer !== false;
 $("cColorer").onchange = () => { garderReglage("colorer", colorer()); afficher(); };
@@ -3220,20 +3231,87 @@ $("manque3D").onclick = () => { if (!sansReseau()) reessayer3D(); };
 addEventListener("online", () => setTimeout(() => { reessayerCartes(); if (manques3D.length) reessayer3D(); }, 1500)); addEventListener("offline", () => { bientotManque(); bientotManque3D(); });
 const ligne3D = (id, pts, couleur, largeur) => ({ id, type: "line", source: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts.map(p => [p[1], p[0]]) } } }, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": couleur, "line-width": largeur } });
 let numeroMelange = 0;
+function traces3D(enCours) {                                         // toutes les traces visibles ; enCours = la trace ouverte telle qu'on est en train de la tirer
+  const traits = [], blancs = [], forme = pts => ({ type: "LineString", coordinates: pts.map(p => [p[1], p[0]]) }), trait = (pts, c) => traits.push({ type: "Feature", properties: { c }, geometry: forme(pts) });
+  for (const t of traces) {
+    const pts = t === ouverte ? enCours || points : t.points; if (!t.visible || pts.length < 2) continue; const g = geometrie(pts); blancs.push({ type: "Feature", properties: {}, geometry: forme(g) });
+    if (t === ouverte && !enCours && colorer() && profil.length > 1) morceauxColores(profil).forEach(m => trait(m.pts.map(p => [p.lat, p.lon]), m.c.couleur)); else trait(g, t.couleur);
+  }
+  return { traits, blancs };
+}
+/* TRACER EN 3D : mêmes points, mêmes boutons et mêmes règles que sur la carte à plat. Seuls le doigt et les poignées passent par le relief. */
+let poignees3D = [], bulle3D = null, peinture3D = 0, trait3D = null;
+const collection = f => ({ type: "FeatureCollection", features: f });
+function peindreTraces3D(enCours) {                                  // au plus une fois par image affichée
+  if (!carte3D) return; const m = carte3D; cancelAnimationFrame(peinture3D);
+  peinture3D = requestAnimationFrame(() => { if (m !== carte3D || !m.getSource("traits")) return; const { traits, blancs } = traces3D(enCours === points ? null : enCours); m.getSource("blancs").setData(collection(blancs)); m.getSource("traits").setData(collection(traits)); });
+}
+function peindreLignes3D() {                                         // les lignes qu'on peut suivre
+  const src = carte3D?.getSource("lignes"); if (!src) return; const f = [], ajouter = (l, c, d) => { if (l.length) f.push({ type: "Feature", properties: { c, d }, geometry: { type: "MultiLineString", coordinates: l.map(t => t.map(p => [p[1], p[0]])) } }); };
+  if (enDessin && mode === "suivre") { for (const id of ["osm", "chemins", "ski"]) if (RESEAUX[id].actif) ajouter(RESEAUX[id].traces, RESEAUX[id].couleur, 0); if (RESEAUX.ski.actif) ajouter(tracesDelicates, "#c0182b", 1); }
+  src.setData(collection(f));
+}
+function metresParPixel3D(pos) {                                     // au loin, un pixel couvre plus de terrain
+  const o = carte3D.project([pos.lng, pos.lat]), k = Math.cos(pos.lat * Math.PI / 180), v = [[30 / 111320 / k, 0], [0, 30 / 111200]].map(([x, y]) => { const q = carte3D.project([pos.lng + x, pos.lat + y]); return Math.hypot(q.x - o.x, q.y - o.y); }); return 30 / Math.max(.01, ...v);
+}
+function toucher3D(x, y) {                                           // l'endroit du relief sous le doigt, ou null dans le ciel
+  const p = carte3D.terrain?.pointCoordinate(new maplibregl.Point(x, y))?.toLngLat(); return p && Number.isFinite(p.lat + p.lng) ? L.latLng(p.lat, p.lng) : null;
+}
+const MAX_POIGNEES_3D = 60;
+function poserPoignees3D() {
+  for (const m of poignees3D) m.remove(); poignees3D = []; if (!carte3D || !enDessin) return;
+  const poser = (p, classe, t, tirable) => { const e = el("div"); e.append(pastille(classe, t).createIcon().firstElementChild); if (!tirable) e.style.pointerEvents = "none"; const m = new maplibregl.Marker({ element: e, draggable: tirable, anchor: "center" }).setLngLat([p[1], p[0]]).addTo(carte3D); poignees3D.push(m); return m; };
+  const nature = i => i === 0 ? " debut" : i === points.length - 1 ? " fin" : "";
+  if (mode === "libre") { for (const i of new Set([0, points.length - 1])) if (points[i]) poser(points[i], "pt" + nature(i), 18, false); return; }
+  const c = carte3D.getCenter(), vus = points.map((p, i) => [i, carte.distance([p[0], p[1]], [c.lat, c.lng])]).sort((a, b) => a[1] - b[1]).slice(0, MAX_POIGNEES_3D);   // trace importée : seulement les points les plus proches
+  for (const [i] of vus) {
+    const p = points[i], remplacer = c => points.map((q, j) => j === i ? c : j === i + 1 ? [q[0], q[1]] : q), m = poser(p, "pt" + nature(i), 18, true); m.getElement().style.zIndex = 2;
+    m.on("drag", () => { const l = m.getLngLat(); peindreTraces3D(remplacer([l.lat, l.lng])); });
+    m.on("dragend", () => modifier(relier(remplacer(accrocher(m.getLngLat())), i, i + 1)));
+    m.getElement().addEventListener("click", e => { e.stopPropagation(); bulle3D?.remove(); const b = el("button", "Supprimer ce point"); b.onclick = () => { bulle3D.remove(); modifier(relier(points.filter((_, j) => j !== i), i)); }; bulle3D = new maplibregl.Popup({ closeButton: false, offset: 16 }).setLngLat([p[1], p[0]]).setDOMContent(b).addTo(carte3D); });
+    if (!i) continue; const a = carte3D.project([points[i - 1][1], points[i - 1][0]]), z = carte3D.project([p[1], p[0]]); if (Math.hypot(a.x - z.x, a.y - z.y) <= 60) continue;
+    const g = geometrie([points[i - 1], p]), k = g.length >> 1, inserer = c => [...points.slice(0, i), c, [p[0], p[1]], ...points.slice(i + 1)], n = poser([(g[k - 1][0] + g[k][0]) / 2, (g[k - 1][1] + g[k][1]) / 2], "mi", 12, true);
+    n.on("drag", () => { const l = n.getLngLat(); peindreTraces3D(inserer([l.lat, l.lng])); });
+    n.on("dragend", () => modifier(relier(inserer(accrocher(n.getLngLat())), i, i + 1)));
+  }
+}
+function reglerDessin3D() {                                          // barre de dessin, gestes et lignes : selon qu'on dessine en 3D ou non
+  const oui = !!carte3D && enDessin, libre = oui && mode === "libre"; for (const id of ["mini", "outils", "message"]) (carte3D ? $("vue3D") : $("zoneCarte")).append($(id));
+  $("trait3D").classList.toggle("actif", libre); if (!oui) { bulle3D?.remove(); bulle3D = null; } if (!carte3D) return;
+  carte3D.doubleClickZoom[oui ? "disable" : "enable"](); carte3D.dragPan._mousePan[libre ? "disable" : "enable"]();
+  carte3D.dragPan._touchPan._shouldBePrevented = n => n < (libre ? 2 : 1);      // main levée : un doigt dessine, deux doigts déplacent (réglage interne de MapLibre 5.24)
+}
+function habillerDessin3D() {
+  const m = carte3D; let minuterie; reglerDessin3D(); if (enDessin) { chargerItineraires(); poserPoignees3D(); }
+  m.on("moveend", () => { if (!enDessin) return; clearTimeout(minuterie); minuterie = setTimeout(() => { if (m === carte3D && enDessin && !trait3D) { chargerItineraires(); if (!poignees3D.some(p => p.getElement().style.pointerEvents === "none" && p._isDragging)) poserPoignees3D(); } }, 400); });
+  m.on("click", e => {
+    if (!enDessin || mode === "libre" || e.originalEvent.target.closest(".maplibregl-marker,.maplibregl-popup")) return; if (bulle3D?.isOpen()) return;
+    const p = toucher3D(e.point.x, e.point.y); if (!p) return dire("Touche la montagne, pas le ciel."); const c = carte3D.getCenter(); if (metresParPixel3D(p) > 8 * metresParPixel3D({ lat: c.lat, lng: c.lng })) return dire("C'est trop loin : rapproche-toi pour poser un point ici."); ajouterPoint(p);
+  });
+}
+// Main levée : le doigt est suivi à l'écran, puis chaque point est posé sur le relief. Un second doigt annule le trait.
+{ const boite = $("carte3D"), doigts = new Set(), ou = e => { const b = boite.getBoundingClientRect(); return L.point(e.clientX - b.left, e.clientY - b.top); }, montrer = () => $("trait3D").firstElementChild.setAttribute("points", (trait3D || []).map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" "));
+  boite.addEventListener("pointerdown", e => { if (!carte3D || !enDessin || mode !== "libre" || e.button || e.target.closest(".maplibregl-ctrl")) return; doigts.add(e.pointerId); trait3D = doigts.size > 1 ? null : [ou(e)]; montrer(); }, true);
+  addEventListener("pointermove", e => { if (!trait3D || !doigts.has(e.pointerId)) return; const p = ou(e); if (p.distanceTo(trait3D[trait3D.length - 1]) < 4) return; trait3D.push(p); montrer(); });
+  for (const fin of ["pointerup", "pointercancel"]) addEventListener(fin, e => {
+    if (!doigts.delete(e.pointerId) || !trait3D) return; const brut = trait3D; trait3D = null; montrer(); if (fin === "pointercancel" || !carte3D) return;
+    const sol = brut.map(e => { const p = toucher3D(e.x, e.y); return p && { p, e, m: metresParPixel3D(p) }; }).filter(Boolean); if (!sol.length) return dire("Dessine sur la montagne, pas dans le ciel.");
+    let der = sol[0]; const garde = [der.p];
+    for (const q of sol.slice(1)) if (q.m < 1.6 * der.m && carte.distance(der.p, q.p) < Math.max(150, 4 * der.m * q.e.distanceTo(der.e))) { garde.push(q.p); der = q; }      // le doigt a débordé d'une crête : on ne saute pas sur la montagne de derrière
+    const plan = garde.map(p => carte.project(p, 18)), tol = 2 * metresParPixel3D(garde[garde.length >> 1]) / (156543 * Math.cos(garde[0].lat * Math.PI / 180) / 2 ** 18);
+    modifier([...points, ...L.LineUtil.simplify(plan, tol).map(q => { const l = carte.unproject(q, 18); return [l.lat, l.lng]; })]);
+  });
+}
 function couches3D() {                                               // du dessous vers le dessus : une image de carte, les traces, les refuges
   preparerMelange(); numeroMelange++;
-  const traits = [], trait = (pts, c) => traits.push({ type: "Feature", properties: { c }, geometry: { type: "LineString", coordinates: pts.map(p => [p[1], p[0]]) } }), blancs = [];
-  for (const t of traces) {
-    if (!t.visible || t.points.length < 2) continue; const g = geometrie(t.points); blancs.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: g.map(p => [p[1], p[0]]) } });
-    if (t === ouverte && colorer() && profil.length > 1) morceauxColores(profil).forEach(m => trait(m.pts.map(p => [p.lat, p.lon]), m.c.couleur)); else trait(g, t.couleur);
-  }
+  const { traits, blancs } = traces3D();
   const refuges = carte.hasLayer(groupeRefuges) ? groupeRefuges.getLayers().map(m => { const q = m.getLatLng(); return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [q.lng, q.lat] } }; }) : [];
   const donnees = f => ({ type: "geojson", data: { type: "FeatureCollection", features: f } }), rond = { "line-cap": "round", "line-join": "round" };
   return { version: 8,
     sources: {
       relief: { type: "raster-dem", tiles: adresseRelief(), encoding: "terrarium", tileSize: 256, maxzoom: ZOOM_RELIEF },        // à 512, le relief était 2 fois plus grossier, sans être plus fluide
       cartes: { type: "raster", tiles: ["melange://" + numeroMelange + "/{z}/{x}/{y}"], tileSize: 256, minzoom: 6, maxzoom: 18, attribution: "© IGN, Copernicus, contributeurs OpenStreetMap, OpenTopoMap (CC-BY-SA)" },
-      topo: donnees([]), blancs: donnees(blancs), traits: donnees(traits), refuges: donnees(refuges), noms: donnees(ombresNoms()), suivi: { type: "geojson", data: traitSuivi() }, alpin: { type: "geojson", data: traitsAlpin() },
+      topo: donnees([]), lignes: donnees([]), blancs: donnees(blancs), traits: donnees(traits), refuges: donnees(refuges), noms: donnees(ombresNoms()), suivi: { type: "geojson", data: traitSuivi() }, alpin: { type: "geojson", data: traitsAlpin() },
     },
     layers: [
       { id: "fond", type: "background", paint: { "background-color": "#e9eef2" } },
@@ -3242,6 +3320,7 @@ function couches3D() {                                               // du desso
       { id: "topo", type: "line", source: "topo", filter: ["==", ["get", "q"], 0], layout: rond, paint: { "line-color": COULEUR_TOPO, "line-width": 5 } },
       { id: "topoAutour", type: "line", source: "topo", filter: ["==", ["get", "q"], 1], paint: { "line-color": COULEUR_TOPO, "line-width": 4, "line-dasharray": [2, 1.6] } },
       { id: "alpinBlanc", type: "line", source: "alpin", layout: rond, paint: { "line-color": "#fff", "line-width": 5, "line-opacity": .7 } }, { id: "alpin", type: "line", source: "alpin", filter: ["==", ["get", "r"], 0], layout: rond, paint: { "line-color": ["get", "c"], "line-width": 3.5 } }, { id: "remontees", type: "line", source: "alpin", filter: ["==", ["get", "r"], 1], paint: { "line-color": "#2b2f36", "line-width": 3, "line-dasharray": [3, 1.2] } },
+      { id: "lignes", type: "line", source: "lignes", filter: ["==", ["get", "d"], 0], layout: rond, paint: { "line-color": ["get", "c"], "line-width": 3.5, "line-opacity": .8 } }, { id: "lignesDelicates", type: "line", source: "lignes", filter: ["==", ["get", "d"], 1], paint: { "line-color": ["get", "c"], "line-width": 4, "line-dasharray": [1.2, 1.6] } },
       { id: "blancs", type: "line", source: "blancs", layout: rond, paint: { "line-color": "#fff", "line-width": 8 } },
       { id: "traits", type: "line", source: "traits", layout: rond, paint: { "line-color": ["get", "c"], "line-width": 5 } },
       { id: "suiviBlanc", type: "line", source: "suivi", layout: rond, paint: { "line-color": "#fff", "line-width": 8 } }, { id: "suivi", type: "line", source: "suivi", layout: rond, paint: { "line-color": SUIVI.couleur, "line-width": 5 } },
@@ -3265,7 +3344,7 @@ function ouvrir3D() {
       carte3D.once("load", () => carte3D && carte3D.setSourceTileLodParams(6, 1.5));   // moins de détail au loin
       carte3D.once("load", () => carte3D && elargirAltitudes(Object.getPrototypeOf(carte3D.terrain)));
       if (apercuTopo && carte.getBounds().pad(.3).intersects(apercuTopo.bornes)) carte3D.once("load", () => habiller3DTopo(true));
-      carte3D.on("moveend", tenirCamera); carte3D.once("idle", tenirCamera); carte3D.once("load", bientotNoms3D); carte3D.once("load", poserAlpin3D); carte3D.once("load", placerMoi3D); carte3D.on("moveend", bientotNoms3D);
+      carte3D.on("moveend", tenirCamera); carte3D.once("idle", tenirCamera); carte3D.once("load", bientotNoms3D); carte3D.once("load", poserAlpin3D); carte3D.once("load", placerMoi3D); carte3D.once("load", habillerDessin3D); carte3D.on("moveend", bientotNoms3D);
       carte3D.once("load", () => { $("vue3D").append(barreSoleil); habillerSoleil3D(); }); carte3D.on("moveend", () => { if (active("soleil")) { ecrireSoleil(); calculerCentre(); } });
       carte3D.on("error", () => {});              // une image manquante n'arrête pas la vue
       annoncerRelief();
@@ -3280,8 +3359,9 @@ let reperes3D = []; function habiller3DTopo(viser) {
 }
 function fermer3D() {
   quitterViseur();
-  for (const m of reperes3D) m.remove(); reperes3D = []; moi3D?.remove(); moi3D = null;
+  for (const m of reperes3D) m.remove(); reperes3D = []; for (const m of poignees3D) m.remove(); poignees3D = []; trait3D = null; moi3D?.remove(); moi3D = null;
   if (carte3D) { const c = carte3D.getCenter(), z = Math.round(carte3D.getZoom() + 1); carte3D.remove(); carte3D = null; carte.setView([c.lat, c.lng], z, { animate: false }); }   // libère la mémoire et garde l'endroit
+  reglerDessin3D(); if (enDessin) { rafraichir(); chargerItineraires(); }
   $("vue3D").hidden = true; $("zoneCarte").append(barreSoleil); if (soleilDepuis3D) { soleilDepuis3D = false; activer("soleil", false); } if (active("soleil")) rafraichirSoleil();
 }
 $("b3D").onclick = ouvrir3D; $("bFermer3D").onclick = fermer3D;
@@ -5031,7 +5111,7 @@ function retour() {
   if (dessinSorties) { annulerZoneSorties(); return true; }
   if (cadrage) { $("bZoneNon").click(); return true; }
   if (viseur) { quitterViseur(); return true; }
-  if (!$("vue3D").hidden) { fermer3D(); return true; }
+  if (!$("vue3D").hidden) { if (carte3D && enDessin) basculerDessin(false); else fermer3D(); return true; }
   if (!$("detailTopo").hidden && !$("pSorties").hidden && $("panneau").classList.contains("ouvert")) { fermerTopo(); return true; }
   if ($("panneau").classList.contains("ouvert") && !$("bRetourTitre").hidden) { $("bRetourTitre").click(); return true; }
   if (bande.ouverte) { fermerBande(); return true; }
@@ -5099,4 +5179,4 @@ window.Android?.pret?.();                                          // dit à la 
 </body>
 </html>
 
-<!--maj:60:H+l/JiS1Q7w6i7twSUKZSPyU4UvIF6ro2nK1lrRpAnRBR9AdiqOTjSGIZHqK43ULcajw222zPH3TiL+g0z831zZ5icMpnPAJrK+ujrJowvNsgTlemQhTwSb2oA/I+6D1HKJGYgzvuSiiON9cA40irBBiI459hSvqIRFrrUZIpQFF89QuhVdP8inlO1mt6BoXcTpY/DeMquoRgvXskMaJvhmtUr4u18pU/FGjH3wP3rg1mP2nXLsmXW9mp+wIlET16L6frKR/XA3k6XnzpiWxLnvNWO5KjMuW/qFjjsXeS+tE+UE4P7sfSrSblxhjOBUpNJ8/ejquqAKEF57dgNhztw==-->
+<!--maj:61:N21wHE7DQclt3YB5nfXvM0WRzjVpZv8QTBpfmLcJD9veIHsFabobVyGkrmseoiOTOtYvnjjpB568W+YofjEjBykiydEvIWezs8VXneX0TM7XR4q4VlT/ulr4OUsoxAJnXOJEiBHSFj0bJJc03Yq0c7Y1DoOOWQc140c0y7WsszltiECW/wg8BK/noiZJgCxQ3RtD2u2BWTIGAWs1cqovaJwk/OQmRG5fNMLGKL0Otq3YLE6vLtL3OHidTXsAMqHlcomu2WL0FrHjWwrSUdAhEMmdL0E4vU/2l477+PqXKtH898W2PldbuXZ9Czhgrdtby6HPQ06gB04GjgJzAVpCFA==-->

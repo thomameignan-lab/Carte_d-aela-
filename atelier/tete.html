@@ -1,0 +1,39 @@
+<!-- ===== VERSION IPHONE : ajoutée par fabrique_iphone.py ===== -->
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carte d’Aëla"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff"><meta name="format-detection" content="telephone=no"><meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Ce que la coquille Android faisait, version iPhone */
+window.IPhone = {
+  skitour: "/relais/skitour/",
+  // Export : la feuille de partage (Fichiers, WhatsApp, Mail…). Si Apple veut un toucher juste avant, un bouton le demande.
+  async partager(nom, texte) {
+    const f = new File([texte], nom, { type: "application/gpx+xml" }), brut = new File([texte], nom, { type: "text/plain" }), choix = [f, brut].find(x => { try { return navigator.canShare?.({ files: [x] }); } catch { return false; } });
+    if (!choix) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nom; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return; }
+    const envoyer = () => navigator.share({ files: [choix] });
+    try { await envoyer(); } catch (e) { if (e.name === "AbortError") return; const { rang } = blague("Ton GPX est prêt", "", nom, 0), b = document.createElement("button"); b.className = "fort"; b.textContent = "Enregistrer ou envoyer"; b.onclick = () => envoyer().then(fermerBlague, e => { if (e.name !== "AbortError") dire("L'iPhone n'a pas voulu partager ce fichier."); }); rang.prepend(b); }
+  }
+};
+/* Les bulletins avalanche refusent parfois une page web : on repasse alors par le site qui héberge l'appli (fichier _redirects) */
+{ const direct = window.fetch.bind(window), BRA = "https://files.data.gouv.fr/meteofrance/";
+  window.fetch = async (u, o) => { try { return await direct(u, o); } catch (e) { if (typeof u !== "string" || !u.startsWith(BRA) || o?.signal?.aborted || !navigator.onLine || !/\.netlify\.app$/.test(location.hostname)) throw e; return direct("/relais/bra/" + u.slice(BRA.length), o); } }; }
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+addEventListener("gesturestart", e => e.preventDefault(), { passive: false });      // la page ne zoome pas, seule la carte zoome
+addEventListener("DOMContentLoaded", () => {
+  document.getElementById("fichier").removeAttribute("accept");                     // iOS grise les GPX quand on filtre
+  if (/Android/.test(navigator.userAgent)) {                                       // un ami sur Android : on lui propose l'APK, qui se mettra à jour tout seul
+    const d = document.createElement("div"), a = document.createElement("a"), b = document.createElement("button"); d.id = "aInstaller"; d.innerHTML = "<b>Tu es sur Android</b> Installe l’appli une fois, elle se mettra à jour toute seule."; a.href = "Carte_d_Aela.apk"; a.textContent = "Télécharger l’appli"; b.textContent = "Continuer ici"; b.onclick = () => d.remove(); d.append(a, b); document.body.append(d); return;
+  }
+  if (navigator.standalone !== false) return;                                        // déjà sur l'écran d'accueil, ou pas un iPhone
+  const d = document.createElement("div"), b = document.createElement("button"); d.id = "aInstaller"; d.innerHTML = "<b>Installe l’appli d’abord</b> Touche Partager, puis « Sur l’écran d’accueil ». Tes traces faites ici, dans Safari, n’y seront pas."; b.textContent = "Plus tard"; b.onclick = () => d.remove(); d.append(b); document.body.append(d);
+});
+</script>
+<style>
+html{background:#fff;touch-action:manipulation;-webkit-text-size-adjust:100%;overflow:hidden}
+/* Le corps de page devient le cadre de tout ce qui est « fixed » : rien ne passe sous l'encoche ni sous la barre du bas */
+body{position:fixed!important;height:auto!important;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transform:translate(0)}
+body,button,#carte,#carte3D{-webkit-touch-callout:none} button,#carte,#carte3D,#barre,summary{-webkit-user-select:none;user-select:none}
+input,select,textarea{font-size:16px!important}
+#aInstaller{position:fixed;z-index:2800;left:10px;right:10px;bottom:76px;padding:14px 16px;border-radius:14px;background:#14202e;color:#fff;font-size:15px;line-height:1.4} #aInstaller b{display:block;font-size:17px} #aInstaller a{display:block;margin-top:12px;padding:12px;border-radius:8px;background:#0a3fd0;color:#fff;font-weight:700;text-align:center;text-decoration:none} #aInstaller button{margin-top:10px;width:100%;color:#14202e}
+</style>
