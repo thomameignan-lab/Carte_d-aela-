@@ -19,3 +19,4 @@
 - Ne touche pas à `index.html`, `Preparation_ski_rando.html`, `version.json` ni à l'APK, à la racine : GitHub les refabrique.
 - Ne change pas `CODE_VERSION` ni `SITE_MAJ` : GitHub s'occupe du numéro.
 - Laisse les repères `/*LEAFLET_JS*/`, `/*MAPLIBRE_JS*/`, `/*PDF_JS*/` et les autres à leur place.
+- `ski_de_fond.js` relève l'état des domaines de ski de fond en journée, avec les mêmes fonctions que l'appli. Le résultat est `fond.json`, à la racine : ne le modifie pas à la main.
