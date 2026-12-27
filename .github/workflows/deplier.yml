@@ -1,23 +1,58 @@
-name: Deplier la mise a jour
+name: Mise a jour de l'appli
 on:
   push:
-    paths: ['*.zip']
+    branches: [main]
+    paths: ['*.zip', 'atelier/source.html']
+  workflow_dispatch:
 permissions:
   contents: write
   pages: write
+concurrency: mise-a-jour
 jobs:
-  deplier:
+  publier:
     runs-on: ubuntu-latest
     env:
       CLE: ${{ github.token }}
     steps:
-      - run: |
+      - name: Deplier le zip
+        run: |
           git clone --depth 1 "https://x-access-token:$CLE@github.com/$GITHUB_REPOSITORY" site
           cd site
-          for z in *.zip; do unzip -o -j "$z"; rm "$z"; done
+          for z in *.zip; do [ -f "$z" ] || continue; unzip -o "$z"; rm "$z"; done
+      - name: Fabriquer si la source a change
+        id: f
+        run: |
+          cd site
+          [ -f atelier/fabriquer.py ] || exit 0
+          [ "$(python3 atelier/fabriquer.py a-publier)" = oui ] || { echo "Source deja publiee"; exit 0; }
+          code=$(python3 atelier/fabriquer.py publier)
+          bash atelier/verifier.sh Preparation_ski_rando.html
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Signer pour Android
+        if: steps.f.outputs.code != ''
+        env:
+          SIGNATURE: ${{ secrets.SIGNATURE }}
+          CODE: ${{ steps.f.outputs.code }}
+        run: |
+          set -o pipefail
+          cd site
+          P=Preparation_ski_rando.html
+          if [ -z "$SIGNATURE" ]; then echo "::error::Il manque le secret SIGNATURE"; exit 1; fi
+          T=$(mktemp -d)
+          printf %s "$SIGNATURE" | tr -d ' \r\n' | base64 -d > "$T/k.der" || { echo "::error::Le secret SIGNATURE est mal colle"; exit 1; }
+          (cat "$P"; printf '\n%s' "$CODE") > "$T/a_signer"
+          openssl dgst -sha256 -sign "$T/k.der" -keyform DER -out "$T/sig" "$T/a_signer" || { echo "::error::Le secret SIGNATURE est mal colle"; exit 1; }
+          openssl dgst -sha256 -verify atelier/cle_publique.pem -signature "$T/sig" "$T/a_signer" || { echo "::error::Ce n'est pas la bonne cle"; exit 1; }
+          printf '\n<!--maj:%s:%s-->\n' "$CODE" "$(base64 -w0 "$T/sig")" >> "$P"
+          rm -r "$T"
+      - name: Mettre en ligne
+        run: |
+          cd site
           git config user.name "Mise a jour"
           git config user.email "actions@users.noreply.github.com"
           git add -A
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git commit -m "Mise a jour du site"
+          git pull --rebase
           git push
           curl -fsS -X POST -H "Authorization: Bearer $CLE" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
