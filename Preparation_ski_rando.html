@@ -840,7 +840,7 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 .sortie{width:24px;height:24px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px #0006;box-sizing:border-box;color:#fff;font:700 12px/20px sans-serif;text-align:center} #pMeteo .deux select{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px}
 .valeurCumul{font:700 13px sans-serif;color:#10203a;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff} .legendeCumul{background:var(--bg);color:var(--ink);border-radius:8px;box-shadow:0 1px 5px #0005;padding:6px 8px;font-size:12px} .legendeCumul small{display:block;max-width:210px;margin-top:4px} .legendeCumul div{display:flex} .legendeCumul i{flex:1;min-width:26px;font-style:normal;text-align:center;border-top:10px solid}
 #pSorties label{display:block} #pSorties select,#cleSkitour{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;box-sizing:border-box} #bSorties{width:100%;margin-top:10px} #blocCle label{margin:14px 0 10px} #cleSkitour{margin-top:8px} #testSkitour{margin:8px 0;font-size:14px;line-height:1.5} .pastille{flex:none;min-width:86px;text-align:center;border-radius:6px;padding:3px 6px;color:#fff;font-size:12.5px;font-weight:600} .sortieLigne{display:flex;gap:10px;align-items:flex-start;padding:9px 0;color:inherit;text-decoration:none} .sortieLigne div{flex:1;min-width:0}
-#sorties{list-style:none;margin:0;padding:0} #sorties li{border-bottom:1px solid var(--line)} .sortieLigne small{display:block;color:var(--mute);font-size:13px} .leaflet-container a.sortieLigne{color:var(--ink)}
+#genreSorties{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px} #genreSorties [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600} #pSorties:not(.topos) .pourTopos,#pSorties.topos .pourSorties{display:none} #pSorties button.sortieLigne,.listeTopos button.sortieLigne{width:100%;border:0;background:none;text-align:left;padding-inline:0;border-radius:0;justify-content:flex-start} .listeTopos button.sortieLigne{border-top:1px solid var(--line);margin-top:4px} #detailTopo h2{margin:12px 0 4px} #detailTopo p{white-space:pre-line;line-height:1.5} #detailTopo dl{margin:8px 0} #sorties{list-style:none;margin:0;padding:0} #sorties li{border-bottom:1px solid var(--line)} .sortieLigne small{display:block;color:var(--mute);font-size:13px} .leaflet-container a.sortieLigne{color:var(--ink)}
 .bera{margin:8px 0} .bera h3{margin:10px 0 2px;font-size:15px} .bera p{margin:4px 0;white-space:pre-line} .bera .niveau{display:flex;gap:10px;align-items:center;margin:8px 0} .bera .niveau b{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:8px;border:1px solid #0005} .bera .perime{color:var(--stop);font-weight:700} .bera summary{padding:10px 0;font-weight:600}
 #b3D{position:absolute;z-index:1000;right:10px;top:68px;width:48px;height:48px;padding:0;font-weight:700;color:var(--trace);box-shadow:0 1px 6px #0005} .dessine #b3D{display:none}
 #barreSoleil{display:none;position:absolute;z-index:900;left:10px;right:10px;bottom:42px;max-width:520px;margin:auto;background:var(--bg);border-radius:12px;box-shadow:0 1px 8px #0006;padding:8px 12px;font-size:13px} .soleil #barreSoleil{display:block} .dessine #barreSoleil{display:none}
@@ -864,8 +864,7 @@ p{margin:6px 0} .note{color:var(--mute);font-size:13px}
 .skisCharlotte{animation:skis 3.6s ease-in-out infinite} @keyframes skis{0%{transform:translate(-130px,0)}30%{transform:translate(40px,-6px)}38%{transform:translate(80px,3px)}46%{transform:translate(120px,-7px)}54%{transform:translate(160px,3px)}100%{transform:translate(400px,0)}} .etincelle{opacity:0;animation:etincelle 3.6s linear infinite} @keyframes etincelle{34%{opacity:0}36%,56%{opacity:1}40%,48%,60%{opacity:0}}
 .fondeuse{animation:fond 5s linear infinite} @keyframes fond{0%{transform:translate(-40px,78px)}32%{transform:translate(185px,78px)}38%{transform:translate(205px,82px) rotate(18deg)}100%{transform:translate(330px,150px) rotate(24deg)}} .baton{animation:baton .3s ease-in-out infinite alternate;transform-origin:4px -16px} @keyframes baton{from{transform:rotate(-28deg)}to{transform:rotate(26deg)}}
 #surprise{position:fixed;inset:0;width:100%;height:100%;z-index:3000;pointer-events:none}
-#vuePdf{position:fixed;inset:0;z-index:2100;background:#5b6773;display:flex;flex-direction:column} #vuePdf[hidden]{display:none} #hautPdf{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;background:#fff;border-bottom:1px solid var(--line)} #hautPdf b{flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#etatPdf{margin:0;padding:10px 16px;background:#fff} #etatPdf:empty{display:none} #pagesPdf{flex:1;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain} #feuillesPdf{width:100%} #feuillesPdf canvas{display:block;width:100%;height:auto;margin-bottom:8px;background:#fff}
+#lecteurPdf .rang{margin:6px 0} #lecteurPdf .rang button{flex:1;font-size:22px} #etatPdf:empty{display:none} #pagesPdf{margin:0 -16px;background:#5b6773;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y} #feuillesPdf{width:100%} #feuillesPdf canvas{display:block;width:100%;height:auto;margin-bottom:8px;background:#fff}
 #vue3D{position:fixed;inset:0;z-index:2000;background:#cfe0ee} #vue3D[hidden]{display:none} #carte3D{position:absolute;inset:0} #outils3D{position:absolute;left:0;right:0;bottom:30px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center} #outils3D button{box-shadow:0 1px 6px #0005}
 #outils3D{z-index:5} #vue3D .maplibregl-ctrl-bottom-right{bottom:126px} #vue3D .maplibregl-ctrl-attrib{font-size:11px;max-width:min(86vw,420px)}
 #surface3D{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px} #bOmbrage[aria-pressed=true],#bSoleil3D[aria-pressed=true]{border:2px solid var(--trace);color:var(--trace);font-weight:700}
@@ -934,7 +933,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0} dd{mar
  #titreFeuille{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;font-size:18px;font-weight:700;border-bottom:1px solid var(--line);flex:none}
  #titreFeuille button{min-height:48px;border:0;color:var(--trace);font-weight:600}
  #resume{flex:none;padding:12px 16px 8px} #panneau:not(.trace) #resume{display:none}
- .page{overscroll-behavior:contain;padding-top:10px} .choix{min-height:50px;font-size:16px} input[type=range]{min-height:44px} input[type=checkbox],input[type=radio]{width:24px;height:24px}
+ #panneau.bra{max-height:84%} .page{overscroll-behavior:contain;padding-top:10px} .choix{min-height:50px;font-size:16px} input[type=range]{min-height:44px} input[type=checkbox],input[type=radio]{width:24px;height:24px}
  #panneau.regle,#panneau.regle *{visibility:hidden} #panneau.regle .tenu,#panneau.regle .tenu *{visibility:visible} #panneau.regle .tenu{box-shadow:0 2px 14px #0006}
  #recherche{left:10px;max-width:none} #recherche input{min-height:48px} #resultats button{min-height:50px}
  #carte .leaflet-control-zoom{display:none}
@@ -1022,22 +1021,27 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0} dd{mar
     <p class="note">Estimation des modèles de Météo-France, pas une mesure. La neige est comptée fraîche : le vent, le tassement et la fonte ne sont pas pris en compte. Les précipitations réunissent la pluie et la neige fondue, en mm.</p>
     <h2>Bulletin avalanche</h2>
     <button id="bBera" style="width:100%">Afficher le bulletin</button>
-    <div id="bera" class="bera" hidden></div>
     <p class="note">Le radar montre les 2 dernières heures. En montagne, le relief en masque une partie : une zone vide n'est pas forcément sèche.</p>
   </section>
 
-  <section class="page" id="pBra" hidden><h2 id="titreBra"></h2><div id="bra" class="bera"></div></section>
-  <section class="page" id="pSorties" hidden>
+  <section class="page" id="pBra" hidden><h2 id="titreBra"></h2><div id="bra" class="bera"></div>
+    <div id="lecteurPdf" hidden><div class="rang"><button id="bPdfMoins" aria-label="Réduire">−</button><button id="bPdfPlus" aria-label="Agrandir">+</button></div><p id="etatPdf" class="note" role="status"></p><div id="pagesPdf"><div id="feuillesPdf"></div></div></div>
+    <div id="secoursBra" class="bera"></div></section>
+  <section class="page" id="pSorties" hidden><div id="blocSorties">
+    <div id="genreSorties" role="group" aria-label="Que chercher"><button data-genre="sorties">Sorties récentes</button><button data-genre="topos">Topos Skitour</button></div>
     <label>Où chercher<select id="lieuSorties"><option value="ecran">Carte à l'écran</option><option value="trace">Autour de ma trace</option><option value="zone">Zone à dessiner</option></select></label>
-    <div class="deux"><label>Période<select id="joursSorties"><option value="1">1 jour</option><option value="2">2 jours</option><option value="3">3 jours</option><option value="7">7 jours</option><option value="15">15 jours</option><option value="30">30 jours</option></select></label>
-    <label>Note<select id="noteSorties"><option value="0">Toutes</option><option value="5">Excellente</option><option value="4">Bonne ou mieux</option><option value="3">Moyenne ou mieux</option><option value="-2">Mauvaise</option></select></label>
+    <div class="deux"><label class="pourSorties">Période<select id="joursSorties"><option value="1">1 jour</option><option value="2">2 jours</option><option value="3">3 jours</option><option value="7">7 jours</option><option value="15">15 jours</option><option value="30">30 jours</option></select></label>
+    <label class="pourSorties">Note<select id="noteSorties"><option value="0">Toutes</option><option value="5">Excellente</option><option value="4">Bonne ou mieux</option><option value="3">Moyenne ou mieux</option><option value="-2">Mauvaise</option></select></label>
     <label>Ski<select id="skiSorties"><option value="9">Tout niveau</option><option value="1">Jusqu'à 1.3</option><option value="2">Jusqu'à 2.3</option><option value="3">Jusqu'à 3.3</option><option value="4">Jusqu'à 4.3</option></select></label>
-    <label>Trier par<select id="triSorties"><option value="date">Date</option><option value="note">Note</option></select></label></div>
+    <label class="pourTopos">Versant<select id="versantTopos"><option value="">Tous</option><option>N</option><option>NE</option><option>E</option><option value="SE">SE</option><option>S</option><option value="SW">SO</option><option value="W">O</option><option value="NW">NO</option></select></label>
+    <label class="pourSorties">Trier par<select id="triSorties"><option value="date">Date</option><option value="note">Note</option></select></label></div>
     <button id="bSorties" class="fort">Chercher</button>
     <p id="etatSorties" role="status">Choisis un massif ou une zone.</p>
     <ul id="sorties"></ul>
-    <p class="note">La note est l'avis de la personne sur la neige et le ski. Elle ne dit rien du danger d'avalanche.</p>
-    <div id="blocCle"></div>
+    <p class="note pourSorties">La note est l'avis de la personne sur la neige et le ski. Elle ne dit rien du danger d'avalanche.</p>
+    <p class="note pourTopos">Topos de skitour.fr, licence CC BY-SA 4.0. Le « T » sur la carte est au départ. Un topo ne dit rien de la neige du jour.</p>
+    <div id="blocCle"></div></div>
+    <div id="detailTopo" hidden></div>
   </section>
   <section class="page" id="pListe" hidden>
     <div class="rang"><button id="bNouvelle" class="fort">Nouvelle trace</button><button id="bImport">Importer un GPX</button><button id="bDossier">Nouveau dossier</button></div>
@@ -1060,7 +1064,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0} dd{mar
   <div id="barreZone" hidden><div id="choixZone" role="group" aria-label="Façon de choisir la zone"><button data-zone="ecran">Zone à l'écran</button><button data-zone="dessin">Dessiner</button></div><b id="texteZone"></b><progress id="avanceZone" max="1" value="0"></progress><input type="text" id="nomZone" maxlength="30" aria-label="Nom de la zone"><div><button id="bZoneNon">Annuler</button><button id="bZoneOui" class="fort">Télécharger</button></div></div>
   <div id="message" role="status" hidden></div>
 </main>
-<div id="vuePdf" hidden role="dialog" aria-label="Bulletin avalanche complet"><div id="hautPdf"><b id="nomPdf"></b><button id="bPdfMoins" aria-label="Réduire">−</button><button id="bPdfPlus" aria-label="Agrandir">+</button><button id="bFermerPdf" class="fort">Fermer</button></div><p id="etatPdf" role="status"></p><div id="pagesPdf"><div id="feuillesPdf"></div></div></div>
+
 <div id="vue3D" hidden><div id="carte3D"></div><p id="etat3D" role="status"></p><div id="outils3D"><select id="surface3D" aria-label="Relief utilisé"><option value="1">Sol nu (MNT)</option><option value="2">Avec arbres (MNS)</option><option value="0">Relief IGN</option></select><button id="bOmbrage" aria-pressed="true">Ombrage</button><button id="bRelief">Relief x1</button><button id="bSoleil3D" aria-pressed="false">Soleil</button><button id="bNord">Nord</button><button id="bFermer3D" class="fort">Fermer</button></div></div>
 <nav id="barre">
   <button data-feuille="pCartes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3 2 8.5 12 14l10-5.5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>Couches</button>
@@ -1087,7 +1091,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "4.6", CODE_VERSION = 37;                // les deux sont écrits par fabrique.sh
+const VERSION = "4.8", CODE_VERSION = 39;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
@@ -2285,8 +2289,9 @@ $("bExport").onclick = () => {
   enregistrerGPX(nom, [pisteGPX(nom, ouverte.couleur, liste)]); if (!window.Android && !window.IPhone) dire(profil.length ? "GPX exporté dans les téléchargements." : "GPX exporté, mais sans les altitudes.");
 };
 $("bImport").onclick = () => $("fichier").click();
-$("fichier").onchange = async e => {
-  const fichiers = [...e.target.files]; e.target.value = ""; let n = 0, alleges = 0, derniere;
+$("fichier").onchange = e => { const l = [...e.target.files]; e.target.value = ""; importerGPX(l); };
+async function importerGPX(fichiers) {                             // chaque élément a un nom et un texte, comme un fichier
+  let n = 0, alleges = 0, derniere;
   for (const f of fichiers) {
     const doc = new DOMParser().parseFromString(await f.text(), "text/xml"), base = f.name.replace(/\.gpx$/i, "");
     let blocs = [...doc.getElementsByTagNameNS("*", "trk")].map(t => [t, "trkpt"]); if (!blocs.length) blocs = [...doc.getElementsByTagNameNS("*", "rte")].map(t => [t, "rtept"]);
@@ -2306,10 +2311,10 @@ $("fichier").onchange = async e => {
       if (blocs.length > 1) derniere.dossier = (dossier ||= creerDossier([...(doc.querySelector("metadata")?.children || [])].find(x => x.localName === "name")?.textContent.trim() || base)).id;
     }
   }
-  if (!n) return dire("Aucune trace trouvée.");
+  if (!n) { dire("Aucune trace trouvée."); return false; }
   ouvrirTrace(derniere); if (n > 1) cadrer(traces.filter(t => t.visible));
-  dire((n > 1 ? n + " traces importées" : "Trace importée") + (alleges ? ", points allégés." : "."));
-};
+  dire((n > 1 ? n + " traces importées" : "Trace importée") + (alleges ? ", points allégés." : ".")); return true;
+}
 
 /* ======================================================================
    9. MES SORTIES, RECHERCHE, ONGLETS
@@ -3111,11 +3116,11 @@ async function injecterLignes(vue) {                                // itinérai
 const zonesPretes = reservePrete.then(() => reserve.lire("fichiers", "zones")).then(z => { zones = z || []; zones.forEach(x => (x.refuges || []).forEach(ajouterRefuge)); listerZones(); carte.eachLayer(l => l instanceof CoucheRapide && clesHorsLigne.size && !navigator.onLine && l.redraw()); }).catch(() => {});
 
 /* Téléphone : barre du bas et feuilles */
-const TITRES = { pCartes: "Couches", pTrace: "Mon tracé", pMeteo: "Météo", pBra: "Bulletin avalanche", pSorties: "Sorties récentes", pListe: "Mes traces" };
+const TITRES = { pCartes: "Couches", pTrace: "Mon tracé", pMeteo: "Météo", pBra: "Bulletin avalanche", pSorties: "Sorties et topos", pListe: "Mes traces" };
 function fermerFeuille() { montrerPanneau(); if (MOBILE.matches) cadresZones.clearLayers(); if (MOBILE.matches) epingle.remove(); $("panneau").classList.remove("ouvert"); for (const b of document.querySelectorAll("[data-feuille]")) b.setAttribute("aria-pressed", false); }
 function ouvrirFeuille(id) {
   fermerFeuille(); montrer(id); if (id === "pCartes") { dessinerVignettes(); listerZones(); } else cadresZones.clearLayers(); $("titre").textContent = TITRES[id]; titrer();
-  $("panneau").classList.add("ouvert"); $("panneau").classList.toggle("trace", id === "pTrace"); $("panneau").classList.toggle("meteo", id === "pMeteo");
+  $("panneau").classList.add("ouvert"); $("panneau").classList.toggle("trace", id === "pTrace"); $("panneau").classList.toggle("meteo", id === "pMeteo"); $("panneau").classList.toggle("bra", id === "pBra"); if (id !== "pBra") fermerPdf();
   document.querySelector(`[data-feuille=${id}]`)?.setAttribute("aria-pressed", true);
 }
 for (const b of document.querySelectorAll("[data-feuille]")) b.onclick = () => b.getAttribute("aria-pressed") === "true" ? fermerFeuille() : ouvrirFeuille(b.dataset.feuille);
@@ -3234,8 +3239,16 @@ function lireXmlBera(texte, m) {                                     // renvoie 
   return { id: m.id, nom: m.nom, pdf: null, date: racine.getAttribute("DATEDIFFUSION") || racine.getAttribute("DATEBULLETIN"), fin: racine.getAttribute("DATEECHEANCE") || racine.getAttribute("DATEVALIDITE"), max: A("RISQUEMAXI"), commentaire: A("COMMENTAIRE"), pentes: pente ? [["N", "N"], ["NE", "NE"], ["E", "E"], ["SE", "SE"], ["S", "S"], ["SW", "SO"], ["W", "O"], ["NW", "NO"]].filter(([q]) => pente.getAttribute(q) === "true").map(x => x[1]).join(", ") : "",
     resume: T("CARTOUCHERISQUE", "RESUME") || [T("CARTOUCHERISQUE", "NATUREL"), T("CARTOUCHERISQUE", "ACCIDENTEL")].filter(Boolean).join("\n"), demain: [T("CARTOUCHERISQUE", "RisqueJ2"), T("CARTOUCHERISQUE", "CommentaireRisqueJ2")].filter(Boolean).join(". "), avis: T("CARTOUCHERISQUE", "AVIS"), stabilite: T("STABILITE", "TEXTE"), qualite: T("QUALITE", "TEXTE") };
 }
-const enCoursBera = b => !!b && new Date(b.fin) > new Date(), plusRecent = (a, b) => !a ? b : !b ? a : new Date(b.date) > new Date(a.date) ? b : a;
-/* Deux sources. 1 : le site de l'appli, si son automate y dépose les bulletins pris en direct chez Météo-France. 2 : l'archive publique data.gouv.fr, qui a parfois du retard. */
+/* Source principale : Camptocamp relaie en direct le niveau de risque et le PDF officiel de Météo-France, sans clé. Une seule demande donne tous les massifs. */
+const C2C_BRA = "https://api.camptocamp.org/avalanche/", regionC2C = id => "FR-" + String(id).padStart(2, "0"); let niveauxBra = null, niveauxQuand = 0;
+function niveauxC2C() {
+  if (niveauxBra && Date.now() - niveauxQuand < 240000) return niveauxBra; niveauxQuand = Date.now();
+  const ids = MASSIFS.map(m => regionC2C(m[0])), lots = [ids.slice(0, 18), ids.slice(18)];      // 20 massifs au plus par demande
+  const p = niveauxBra = Promise.all(lots.map(l => fetch(C2C_BRA + "days?date=latest&regions=" + l.join(","), sansCache).then(rep => { if (!rep.ok) throw new Error(rep.status); return rep.json(); }))).then(l => new Map(l.flatMap(j => j.days).filter(x => x.danger?.validEnd).map(x => [+x.region.slice(3), x.danger])));
+  p.catch(() => { if (niveauxBra === p) niveauxBra = null; }); return p;
+}
+const enCoursBera = b => !!b && new Date(b.fin) > new Date(), plusRecent = (a, b) => !a ? b : !b ? a : new Date(b.fin) > new Date(a.fin) || (+new Date(b.fin) === +new Date(a.fin) && a.date && b.date && new Date(b.date) > new Date(a.date)) ? b : a;
+/* Secours. 1 : le site de l'appli, si un automate y dépose des bulletins. 2 : l'archive publique data.gouv.fr, qui a souvent du retard. */
 let siteBera = null, siteBeraQuand = 0;
 async function beraDuSite(m) {
   if (!SITE_MAJ) return null;
@@ -3244,27 +3257,28 @@ async function beraDuSite(m) {
   const rep = await fetch(SITE_MAJ + "bra/" + m.id + ".xml?" + Math.floor(Date.now() / 300000), sansCache); return rep.ok ? lireXmlBera(await rep.text(), m) : null;
 }
 async function chercherBera(m) {                                    // le plus récent des bulletins du massif : aujourd'hui, hier, avant-hier
-  let b = await beraDuSite(m).catch(() => null), pannes = 0; const jours = [0, 1, 2].map(k => new Date(Date.now() - k * 86400000));
+  let b = null, pannes = 0; try { const n = (await niveauxC2C()).get(m.id); if (n) b = { id: m.id, nom: m.nom, max: n.max == null ? "" : String(n.max), fin: n.validEnd, date: null, pdf: C2C_BRA + "bulletins/" + regionC2C(m.id) + "/pdf" }; } catch { pannes++; }
+  if (enCoursBera(b)) return b; b = plusRecent(b, await beraDuSite(m).catch(() => null)); const jours = [0, 1, 2].map(k => new Date(Date.now() - k * 86400000));
   if (!enCoursBera(b)) for (const jour of jours) {
     let trouve = null; try { for (const f of beraDe(await listeBera(jour, "xml"), m)) { const rep = await fetch(f.url, sansCache); trouve = rep.ok ? lireXmlBera(await rep.text(), m) : null; if (trouve) break; pannes++; } } catch { pannes++; }      // un fichier annoncé peut être illisible : on passe au précédent
     b = plusRecent(b, trouve); if (trouve) break;
   }
   if (!b && pannes) throw new Error("illisible");
-  if (b) for (const jour of jours) { const f = await listeBera(jour, "pdf").then(l => beraDe(l, m)[0]).catch(() => null); if (!f) continue; const h = heureFichier(f), q = h && new Date(h.slice(0, 4) + "-" + h.slice(4, 6) + "-" + h.slice(6, 8) + "T" + h.slice(8, 10) + ":" + h.slice(10, 12)); if (!q || Math.abs(q - new Date(b.date)) < 3 * 3600000) b.pdf = f.url; break; }      // le PDF seulement s'il est de la même édition
+  if (b?.date) for (const jour of jours) { const f = await listeBera(jour, "pdf").then(l => beraDe(l, m)[0]).catch(() => null); if (!f) continue; const h = heureFichier(f), q = h && new Date(h.slice(0, 4) + "-" + h.slice(4, 6) + "-" + h.slice(6, 8) + "T" + h.slice(8, 10) + ":" + h.slice(10, 12)); if (!q || Math.abs(q - new Date(b.date)) < 3 * 3600000) b.pdf = f.url; break; }      // le PDF seulement s'il est de la même édition
   return b;
 }
 const lienMeteoFrance = () => { const a = el("a", "Voir sur meteofrance.com"); a.href = "https://meteofrance.com/meteo-montagne"; a.target = "_blank"; a.rel = "noopener"; a.className = "bouton"; return a; };
-function dessinerBera(b, garde, d = $("bera")) {
-  const quand = t => new Date(t).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }), n = el("div", null, "niveau"), i = el("b", /^[1-5]$/.test(b.max) ? b.max : "?"); d.hidden = false;
-  i.style.background = COULEURS_RISQUE[b.max] || "#ddd"; i.style.color = +b.max >= 4 ? "#fff" : "#14202e"; n.append(i, el("span", b.commentaire || "Risque non chiffré")); d.replaceChildren(n);
-  if (new Date(b.fin) < new Date()) d.append(el("p", "Bulletin périmé depuis " + quand(b.fin) + ". Le suivant n'est pas encore arrivé dans l'appli, mais Météo-France l'a peut-être publié.", "perime"), lienMeteoFrance()); else d.append(el("p", "Valable jusqu'à " + quand(b.fin) + "."));
-  if (garde) d.append(el("p", "Sans réseau : dernier bulletin reçu.", "perime")); if (b.avis) d.append(el("p", b.avis, "perime"));
-  if (b.pentes) d.append(el("p", "Pentes les plus dangereuses : " + b.pentes)); if (b.resume) d.append(el("p", b.resume)); if (b.demain) d.append(el("h3", "Ensuite"), el("p", b.demain));
-  for (const [t, x] of [["Stabilité du manteau neigeux", b.stabilite], ["Qualité de la neige", b.qualite]]) if (x) { const q = el("details"); q.append(el("summary", t), el("p", x)); d.append(q); }
-  if (b.pdf) { const a = el("a", "Ouvrir le bulletin complet (PDF)"); a.href = b.pdf; a.target = "_blank"; a.rel = "noopener"; a.className = "bouton"; a.onclick = e => { e.preventDefault(); ouvrirPdf(b); }; d.append(a); }
-  d.append(el("p", "Source : Météo-France, émis " + quand(b.date) + ". Texte repris tel quel.", "note"));
+const quandBera = t => new Date(t).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+function enteteBera(b, garde, d) {                                  // le niveau et la validité, au-dessus du PDF
+  const n = el("div", null, "niveau"), i = el("b", /^[1-5]$/.test(b.max) ? b.max : "?"), perime = !enCoursBera(b); i.style.background = COULEURS_RISQUE[b.max] || "#ddd"; i.style.color = +b.max >= 4 ? "#fff" : "#14202e";
+  n.append(i, el("span", /^[1-5]$/.test(b.max) ? "Risque " + b.max + " sur 5" : "Risque non chiffré")); d.replaceChildren(n, perime ? el("p", "Bulletin périmé depuis " + quandBera(b.fin) + ". Le suivant n'est pas encore arrivé dans l'appli, mais Météo-France l'a peut-être publié.", "perime") : el("p", "Valable jusqu'à " + quandBera(b.fin) + "."));
+  if (perime) d.append(lienMeteoFrance()); if (garde) d.append(el("p", "Sans réseau : dernier bulletin reçu.", "perime"));
 }
-/* Bulletin complet : le PDF de Météo-France s'affiche ici, sans passer par le navigateur. Le dernier ouvert de chaque massif reste lisible sans réseau.
+function syntheseBera(b, d) {                                       // seulement si le PDF ne peut pas s'afficher
+  if (b.avis) d.append(el("p", b.avis, "perime")); if (b.commentaire) d.append(el("p", b.commentaire)); if (b.pentes) d.append(el("p", "Pentes les plus dangereuses : " + b.pentes)); if (b.resume) d.append(el("p", b.resume)); if (b.demain) d.append(el("h3", "Ensuite"), el("p", b.demain));
+  for (const [t, x] of [["Stabilité du manteau neigeux", b.stabilite], ["Qualité de la neige", b.qualite]]) if (x) { const q = el("details"); q.append(el("summary", t), el("p", x)); d.append(q); }
+}
+/* Le PDF de Météo-France s'affiche dans l'encadré du bulletin. Le dernier ouvert de chaque massif reste lisible sans réseau.
    Lecteur : pdf.js (Mozilla), rangé dans la page et lancé seulement à la première ouverture. */
 let numeroPdf = 0, zoomPdf = 1;
 function preparerPdf() {
@@ -3272,39 +3286,41 @@ function preparerPdf() {
   pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([$("codePdfFond").textContent], { type: "text/javascript" }));
 }
 function zoomerPdf(z, x, y) {                                       // grossit autour du point (x, y) de l'écran
-  const p = $("pagesPdf"), q = p.getBoundingClientRect(), avant = zoomPdf; x = (x ?? q.left + q.width / 2) - q.left; y = (y ?? q.top + q.height / 2) - q.top; zoomPdf = Math.max(1, Math.min(5, z));
-  const k = zoomPdf / avant, gx = (p.scrollLeft + x) * k - x, gy = (p.scrollTop + y) * k - y; $("feuillesPdf").style.width = 100 * zoomPdf + "%"; p.scrollLeft = gx; p.scrollTop = gy;
+  const p = $("pagesPdf"), q = p.getBoundingClientRect(), avant = zoomPdf, page = $("pBra"); x = (x ?? q.left + q.width / 2) - q.left; y = (y ?? Math.max(q.top, page.getBoundingClientRect().top) + 60) - q.top; zoomPdf = Math.max(1, Math.min(5, z));
+  const k = zoomPdf / avant, gx = (p.scrollLeft + x) * k - x, gy = page.scrollTop + y * (k - 1); $("feuillesPdf").style.width = 100 * zoomPdf + "%"; p.scrollLeft = gx; page.scrollTop = gy;
 }
-async function ouvrirPdf(b) {
-  const n = ++numeroPdf, cle = "pdf-bra-" + b.id; $("nomPdf").textContent = "Bulletin " + b.nom; $("vuePdf").hidden = false; $("feuillesPdf").replaceChildren(); zoomPdf = 1; $("feuillesPdf").style.width = "100%"; $("etatPdf").textContent = "Chargement du bulletin…";
+async function montrerPdf(b) {                                       // renvoie vrai si le PDF est affiché
+  const n = ++numeroPdf, cle = "pdf-bra-" + b.id, fin = +new Date(b.fin); $("feuillesPdf").replaceChildren(); zoomPdf = 1; $("feuillesPdf").style.width = "100%"; $("lecteurPdf").hidden = false; $("etatPdf").textContent = "Chargement du bulletin…"; $("pagesPdf").hidden = true;
   try {
-    const garde = await reserve.lire("fichiers", cle).catch(() => null); let octets = garde?.url === b.pdf ? garde.octets : null, ancien = false; if (n !== numeroPdf) return;
-    if (!octets) try { const rep = await fetch(b.pdf); if (!rep.ok) throw new Error(rep.status); octets = await rep.arrayBuffer(); reserve.ecrire("fichiers", cle, { url: b.pdf, octets, date: b.date }).catch(() => {}); } catch (e) { if (!garde) throw e; octets = garde.octets; ancien = true; }
-    if (n !== numeroPdf) return; preparerPdf();
-    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(octets.slice(0)), isEvalSupported: false, useSystemFonts: true }).promise;
+    const garde = await reserve.lire("fichiers", cle).catch(() => null), frais = garde && garde.fin === fin && Date.now() - garde.quand < DUREE_BULLETIN; let octets = frais ? garde.octets : null, ancien = false; if (n !== numeroPdf) return true;
+    if (!octets) try { if (!b.pdf) throw new Error("absent"); const rep = await fetch(b.pdf, sansCache); if (!rep.ok) throw new Error(rep.status); octets = await rep.arrayBuffer(); if (String.fromCharCode(...new Uint8Array(octets, 0, 4)) !== "%PDF") throw new Error("illisible"); reserve.ecrire("fichiers", cle, { url: b.pdf, octets, fin, quand: Date.now() }).catch(() => {}); } catch (e) { if (!garde?.octets || !garde.fin) throw e; octets = garde.octets; ancien = true; }
+    if (n !== numeroPdf) return true; preparerPdf();
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(octets.slice(0)), isEvalSupported: false, useSystemFonts: true }).promise; $("pagesPdf").hidden = false;
     for (let i = 1; i <= doc.numPages && n === numeroPdf; i++) {
       const page = await doc.getPage(i), v = page.getViewport({ scale: 1 }), k = document.createElement("canvas"), w = page.getViewport({ scale: Math.min(2200 / v.width, 3200 / v.height) }); k.width = w.width; k.height = w.height;
       await page.render({ canvasContext: k.getContext("2d"), viewport: w }).promise; if (n === numeroPdf) $("feuillesPdf").append(k);
     }
-    doc.destroy(); if (n === numeroPdf) $("etatPdf").textContent = ancien ? "Sans réseau : bulletin émis " + new Date(garde.date).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : "";
-  } catch { if (n !== numeroPdf) return; const a = el("a", "Ouvrir dans le navigateur"); a.href = b.pdf; a.target = "_blank"; a.rel = "noopener"; $("etatPdf").replaceChildren(navigator.onLine ? "Le PDF ne s'affiche pas ici. " : "Hors ligne, et ce bulletin n'a pas encore été ouvert. ", a); }
+    doc.destroy(); if (n === numeroPdf) $("etatPdf").textContent = ancien ? "Le PDF ci-dessous est le dernier reçu, valable jusqu'à " + quandBera(garde.fin) + "." : ""; return true;
+  } catch { if (n === numeroPdf) $("lecteurPdf").hidden = true; return n !== numeroPdf; }
 }
-function fermerPdf() { numeroPdf++; $("vuePdf").hidden = true; $("feuillesPdf").replaceChildren(); }
-$("bFermerPdf").onclick = fermerPdf; $("bPdfPlus").onclick = () => zoomerPdf(zoomPdf * 1.5); $("bPdfMoins").onclick = () => zoomerPdf(zoomPdf / 1.5);
+function fermerPdf() { numeroPdf++; numeroBra++; $("lecteurPdf").hidden = true; $("feuillesPdf").replaceChildren(); $("secoursBra").replaceChildren(); }
+$("bPdfPlus").onclick = () => zoomerPdf(zoomPdf * 1.5); $("bPdfMoins").onclick = () => zoomerPdf(zoomPdf / 1.5);
 { let pince = null; const p = $("pagesPdf"), lire = e => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
   p.addEventListener("touchstart", e => { if (e.touches.length === 2) pince = { ...lire(e), z: zoomPdf }; }, { passive: true });
-  p.addEventListener("touchmove", e => { if (!pince || e.touches.length !== 2) return; e.preventDefault(); const q = lire(e); p.scrollLeft -= q.x - pince.x; p.scrollTop -= q.y - pince.y; pince.x = q.x; pince.y = q.y; zoomerPdf(pince.z * q.d / pince.d, q.x, q.y); }, { passive: false });
+  p.addEventListener("touchmove", e => { if (!pince || e.touches.length !== 2) return; e.preventDefault(); const q = lire(e); p.scrollLeft -= q.x - pince.x; $("pBra").scrollTop -= q.y - pince.y; pince.x = q.x; pince.y = q.y; zoomerPdf(pince.z * q.d / pince.d, q.x, q.y); }, { passive: false });
   for (const f of ["touchend", "touchcancel"]) p.addEventListener(f, e => { if (e.touches.length < 2) pince = null; }); }
-let numeroBera = 0;
-function nommerBera() { const m = lieuMeteo && massifA(lieuMeteo); $("bBera").textContent = m ? "Bulletin : " + m.nom + (m.dedans ? "" : " (massif le plus proche)") : "Pas de massif suivi ici"; $("bBera").disabled = !m; if ($("bera").dataset.id !== String(m?.id)) { $("bera").hidden = true; numeroBera++; } }
-$("bBera").onclick = () => { const m = massifA(lieuMeteo), n = ++numeroBera; if (!m) return; $("bera").hidden = false; $("bera").dataset.id = m.id; afficherBera(m, $("bera"), () => n === numeroBera); };
+function nommerBera() { const m = lieuMeteo && massifA(lieuMeteo); $("bBera").textContent = m ? "Bulletin : " + m.nom + (m.dedans ? "" : " (massif le plus proche)") : "Pas de massif suivi ici"; $("bBera").disabled = !m; }
+$("bBera").onclick = () => { const m = massifA(lieuMeteo); if (m) ouvrirBra(m); };
 const bulletins = new Map(), DUREE_BULLETIN = 1800000;              // bulletins reçus, relus au bout de 30 min
 const dureeBera = b => enCoursBera(b) ? DUREE_BULLETIN : 300000;     // périmé ou absent : on redemande au bout de 5 min
 async function lireBulletin(m) { const c = bulletins.get(m.id); if (c && Date.now() - c.quand < dureeBera(c.b)) return c.b; const b = plusRecent(await chercherBera(m), memoire.lire("bera-" + m.id, null)); bulletins.set(m.id, { quand: Date.now(), b }); if (b) memoire.ecrire("bera-" + m.id, b); return b; }
 async function afficherBera(m, d, encore) {
-  d.replaceChildren(el("p", "Chargement du bulletin…"));
-  try { const b = await lireBulletin(m); if (!encore()) return; b ? dessinerBera(b, false, d) : d.replaceChildren(el("p", "Aucun bulletin récent de " + m.nom + " n'est arrivé dans l'appli. Cela ne veut pas dire qu'il n'y en a pas : ils sortent vers 16 h, de novembre à début juin."), lienMeteoFrance()); }
-  catch { if (!encore()) return; const b = memoire.lire("bera-" + m.id, null); b ? dessinerBera(b, true, d) : d.replaceChildren(el("p", "Le bulletin ne répond pas. Consulte-le avant de partir."), lienMeteoFrance()); }
+  fermerPdf(); const moi = encore(); d.replaceChildren(el("p", "Chargement du bulletin…")); let b, garde = false;
+  try { b = await lireBulletin(m); } catch { b = memoire.lire("bera-" + m.id, null); garde = true; } if (!moi()) return;
+  if (!b) return d.replaceChildren(el("p", garde ? "Le bulletin ne répond pas. Consulte-le avant de partir." : "Aucun bulletin récent de " + m.nom + " n'est arrivé dans l'appli. Cela ne veut pas dire qu'il n'y en a pas : ils sortent vers 16 h, de novembre à début juin."), lienMeteoFrance());
+  enteteBera(b, garde, d); const vu = await montrerPdf(b); if (!moi()) return; const s = $("secoursBra"); s.replaceChildren();
+  if (!vu) { s.append(el("p", "Le PDF ne s'affiche pas ici.")); if (b.pdf) { const a = el("a", "Ouvrir le PDF"); a.href = b.pdf; a.target = "_blank"; a.rel = "noopener"; a.className = "bouton"; s.append(a); } syntheseBera(b, s); }
+  s.append(el("p", "Source : Météo-France" + (/camptocamp/.test(b.pdf) ? ", relayé par Camptocamp" : "") + (b.date ? ", émis " + quandBera(b.date) : "") + ". Affiché tel quel.", "note"));
 }
 
 /* ======================================================================
@@ -3351,11 +3367,11 @@ async function sortiesCamptocamp(lieu, jours) {
   return l;
 }
 const reponsesSkitour = new Map();                                  // gardées 10 min : changer de filtre ou revenir sur un massif ne redemande rien
-async function demanderSkitour(chemin) {
+async function demanderSkitour(chemin, objet) {
   const cle = reglages.cleSkitour, k = cle + chemin, connue = reponsesSkitour.get(k); if (connue && Date.now() - connue.quand < 600000) return connue.j;
   // Android bloque les en-têtes ajoutés par une page : la coquille retire la clé de l'adresse et la met elle-même en en-tête
   const url = "https://skitour.fr/api/" + chemin, rep = await (window.Android ? fetch(url + "&cle=" + encodeURIComponent(cle)) : fetch(window.IPhone ? window.IPhone.skitour + chemin : url, { headers: { cle } }).catch(() => { throw new Error(window.IPhone ? "la demande est bloquée" : "le navigateur du PC bloque la demande, essaie dans l'appli Android"); }));
-  const j = await rep.json().catch(() => null); if (j?.ERROR) throw new Error("demande refusée (« " + j.ERROR + " »), vérifie ta clé"); if (rep.status === 401 || rep.status === 403) throw new Error("clé refusée (erreur " + rep.status + ")"); if (!rep.ok) throw Object.assign(new Error("ne répond pas (erreur " + rep.status + ")"), { panne: rep.status }); if (!Array.isArray(j)) throw Object.assign(new Error("réponse illisible"), { panne: 1 });
+  const j = await rep.json().catch(() => null); if (j?.ERROR) throw new Error("demande refusée (« " + j.ERROR + " »), vérifie ta clé"); if (rep.status === 401 || rep.status === 403) throw new Error("clé refusée (erreur " + rep.status + ")"); if (!rep.ok) throw Object.assign(new Error("ne répond pas (erreur " + rep.status + ")"), { panne: rep.status }); if (objet ? !j?.id : !Array.isArray(j)) throw Object.assign(new Error("réponse illisible"), { panne: 1 });
   reponsesSkitour.set(k, { quand: Date.now(), j }); return j;
 }
 const mots = t => (t || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), jumelle = o => mots(o.titre) + "|" + jourSkitour(o);
@@ -3417,11 +3433,13 @@ async function testerSkitour() {
   try { const f = await sortiesSkitour({ massif: "Belledonne", ...(() => { const c = MASSIFS.find(x => x[0] === 8)[2].map(c => { const l = []; for (let i = 0; i < c.length; i += 2) l.push([c[i + 1], c[i]]); return l; }); return { contours: c, bornes: L.latLngBounds(c.flat()) }; })() }, 7); ecrire("Recherche Belledonne : " + f.length + " gardées, " + f.filter(x => x.pos).length + " placées, " + f.filter(x => x.note).length + " notées" + (f.alerte ? ". " + f.alerte : "")); } catch (x) { ecrire("Recherche Belledonne : " + x.message); }
   const k = await essai("notes", "conditions?m=" + id); if (k) ecrire("dont notées : " + k.filter(x => +x.skiabilite).length); ecrire("Test fini. Envoie une capture de cette liste.");
 }
+function cadrerMassif(lieu) { const bas = MOBILE.matches && $("panneau").classList.contains("ouvert") ? Math.max(10, carte.getContainer().getBoundingClientRect().bottom - $("panneau").getBoundingClientRect().top) : 10, z = Math.min(12, Math.max(9, carte.getBoundsZoom(lieu.bornes, false, L.point(20, Math.min(74 + bas, carte.getSize().y - 60))))); carte.setView(carte.unproject(carte.project(lieu.bornes.getCenter(), z).add([0, (bas - 64) / 2]), z), z); }      // cadré au-dessus de la feuille, sans trop dézoomer
 async function chercherSorties() {
+  if (enTopos()) return chercherTopos();
   const lieu = lieuChoisi(), etat = $("etatSorties"); if (!lieu) return dessinerZoneSorties(); const n = ++numeroSorties, jours = +$("joursSorties").value;
   if (lieu.bornes.getNorth() - lieu.bornes.getSouth() > 2.5) { toutesSorties = []; montrerSorties(); etat.textContent = "Zone trop grande : zoome ou choisis un massif."; return; }
   toutesSorties = []; montrerSorties(); etat.textContent = "Recherche " + lieu.nom + "…"; cadreSorties.remove(); if (lieu.contours) cadreSorties.setLatLngs(lieu.contours.map(c => [c])).addTo(carte);
-  if (lieu.massif) { const bas = MOBILE.matches && $("panneau").classList.contains("ouvert") ? Math.max(10, carte.getContainer().getBoundingClientRect().bottom - $("panneau").getBoundingClientRect().top) : 10, z = Math.min(12, Math.max(9, carte.getBoundsZoom(lieu.bornes, false, L.point(20, Math.min(74 + bas, carte.getSize().y - 60))))); carte.setView(carte.unproject(carte.project(lieu.bornes.getCenter(), z).add([0, (bas - 64) / 2]), z), z); }    // cadré au-dessus de la feuille, sans trop dézoomer
+  if (lieu.massif) cadrerMassif(lieu);
   const sites = [["Camptocamp", sortiesCamptocamp], ...(reglages.cleSkitour ? [["Skitour", sortiesSkitour]] : [])], res = await Promise.allSettled(sites.map(([, f]) => f(lieu, jours))); if (n !== numeroSorties) return;
   const debut = debutPeriode(jours).getTime(); toutesSorties = res.flatMap(x => x.value || []).filter(x => (x.garder || x.pos && estDans(lieu, x.pos)) && !(x.date.getTime() < debut));
   const soucis = !navigator.onLine ? ["Il faut du réseau"] : sites.flatMap(([q], i) => res[i].status === "rejected" ? [q + " : " + (res[i].reason instanceof TypeError ? "ne répond pas" : res[i].reason.message)] : res[i].value.alerte ? [res[i].value.alerte] : []); if (!reglages.cleSkitour) soucis.push("Pour Skitour, colle ta clé en bas de cette page");
@@ -3429,6 +3447,7 @@ async function chercherSorties() {
   if (toutesSorties.length && !rSorties.coche.checked) rSorties.coche.click();             // on montre ce qu'on vient de trouver
 }
 function montrerSorties(fini = toutesSorties.length > 0) {           // applique les filtres, sans rien redemander
+  if (enTopos()) return montrerTopos();
   const note = +$("noteSorties").value, ski = +$("skiSorties").value, parNote = $("triSorties").value === "note";
   const okNote = x => !note || x.note && (note > 0 ? x.note >= note : x.note <= 2), okSki = x => ski === 9 || x.ski && x.ski.n <= ski, l = toutesSorties.filter(x => okNote(x) && okSki(x)).sort((a, b) => (parNote ? (b.note || 0) - (a.note || 0) : 0) || (+b.date || 0) - (+a.date || 0));
   $("sorties").replaceChildren(...l.slice(0, MAX_SORTIES_LISTE).map(x => { const li = el("li"); li.append(ligneSortie(x)); return li; })); groupeSorties.clearLayers();
@@ -3445,6 +3464,56 @@ function ligneSortie(x) {
   const a = el("a", null, "sortieLigne"), d = el("div"), p = el("span", noteDe(x)[0], "pastille"); a.href = x.lien; a.target = "_blank"; a.rel = "noopener"; p.style.background = noteDe(x)[1];
   d.append(el("b", x.titre), el("small", [isNaN(x.date) ? "date inconnue" : x.date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }), x.ski ? "ski " + x.ski.texte : "", x.plus ? "D+ " + metres(x.plus) : ""].filter(Boolean).join(", ")), el("small", [x.auteur, x.site].filter(Boolean).join(", "))); a.append(d, p); return a;
 }
+/* Topos de Skitour : liste par massif et fiche de chaque topo, gardées dans le téléphone (30 jours) pour rester lisibles sans réseau.
+   Textes sous licence CC BY-SA 4.0 : l'auteur et le lien vers skitour.fr sont toujours affichés. */
+const enTopos = () => reglages.genreSorties === "topos", DUREE_TOPOS = 30 * 86400000, VERSANTS = { SW: "SO", W: "O", NW: "NO" }; let tousTopos = [], infoTopos = "";
+async function gardeOuDemande(cle, demander) {                        // réserve d'abord ; périmée, elle ne sert que si Skitour ne répond pas
+  const g = await reserve.lire("fichiers", cle).catch(() => null); if (g && Date.now() - g.quand < DUREE_TOPOS) return g.v;
+  try { const v = await demander(); reserve.ecrire("fichiers", cle, { quand: Date.now(), v }).catch(() => {}); return v; } catch (e) { if (g) return g.v; throw e; }
+}
+const toposDuMassif = id => gardeOuDemande("topos-" + id, async () => {
+  const l = new Map(); for (let p = 1; p <= 8; p++) { const avant = l.size, q = await demanderSkitour("topos?m=" + encodeURIComponent(id) + (p > 1 ? "&p=" + p : "")); q.forEach(t => l.set(String(t.id), t)); if (q.length < 100 || l.size === avant) break; } return [...l.values()];
+});
+async function chercherTopos() {
+  const lieu = lieuChoisi(), etat = $("etatSorties"); if (!lieu) return dessinerZoneSorties(); const n = ++numeroSorties; tousTopos = []; infoTopos = ""; montrerTopos(); cadreSorties.remove();
+  if (!reglages.cleSkitour) { etat.textContent = "Les topos demandent une clé Skitour gratuite : colle-la en bas de cette page."; return; }
+  if (lieu.bornes.getNorth() - lieu.bornes.getSouth() > 2.5) { etat.textContent = "Zone trop grande : zoome ou choisis un massif."; return; }
+  etat.textContent = "Recherche des topos " + lieu.nom + "…"; if (lieu.contours) cadreSorties.setLatLngs(lieu.contours.map(c => [c])).addTo(carte); if (lieu.massif) cadrerMassif(lieu);
+  try {
+    const massifs = massifsSkitour(await gardeOuDemande("topos-massifs", () => demanderSkitour("massifs?t=1")), lieu); if (massifs.length > 6) { etat.textContent = "Trop de massifs à la fois : zoome ou choisis un massif."; return; }
+    const lots = await Promise.allSettled(massifs.map(m => toposDuMassif(m.id))); if (n !== numeroSorties) return; const rates = massifs.filter((m, i) => lots[i].status === "rejected"); if (rates.length && rates.length === massifs.length) throw lots.find(x => x.status === "rejected").reason;
+    const vus = new Map(); for (const t of lots.flatMap(x => x.value || [])) { const pos = positionSkitour(t.depart); if (pos && estDans(lieu, pos) || lieu.massif && mots(t.massif?.nom) === mots(lieu.massif)) vus.set(String(t.id), { id: t.id, titre: t.nom || "Topo", pos, plus: parseInt(t.denivele) || 0, ski: niveauSki(t.dif_ski), expo: t.expo, versant: t.orientation || "", depart: t.depart?.nom, massif: t.massif?.nom, trace: !!t.gpx && String(t.gpx) !== "0" }); }
+    tousTopos = [...vus.values()]; infoTopos = lieu.nom + (rates.length ? ". Ne répond pas : " + rates.map(m => m.nom).join(", ") : ""); montrerTopos(); if (tousTopos.length && !rSorties.coche.checked) rSorties.coche.click();
+  } catch (e) { if (n === numeroSorties) etat.textContent = "Skitour : " + (!navigator.onLine ? "il faut du réseau la première fois" : e instanceof TypeError ? "ne répond pas" : e.message) + "."; }
+}
+function montrerTopos() {
+  const ski = +$("skiSorties").value, v = $("versantTopos").value, l = tousTopos.filter(t => (ski === 9 || t.ski && t.ski.n <= ski) && (!v || t.versant.toUpperCase().split(/[^A-Z]+/).includes(v))).sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  $("sorties").replaceChildren(...l.slice(0, MAX_SORTIES_LISTE).map(t => { const li = el("li"); li.append(ligneTopo(t)); return li; })); groupeSorties.clearLayers();
+  if (infoTopos) $("etatSorties").textContent = (l.length ? l.length + (l.length > 1 ? " topos " : " topo ") : "Aucun topo ") + (l.length < tousTopos.length ? "sur " + tousTopos.length + " " : "") + infoTopos + "." + (l.length > MAX_SORTIES_LISTE ? " Les " + MAX_SORTIES_LISTE + " premiers sont dans la liste, tous sont sur la carte." : "");
+  const lieux = new Map(); for (const t of l) { if (!t.pos) continue; const k = t.pos.lat.toFixed(4) + "," + t.pos.lng.toFixed(4); if (!lieux.has(k)) lieux.set(k, []); lieux.get(k).push(t); }
+  for (const q of lieux.values()) L.marker(q[0].pos, { icon: L.divIcon({ className: "", iconSize: [24, 24], html: '<div class="sortie" style="background:#6b35a0">' + (q.length > 1 ? q.length : "T") + "</div>" }), title: q[0].depart || q[0].titre, autoPanOnFocus: false }).bindPopup(() => { const d = el("div", null, "listeTopos"); if (q[0].depart) d.append(el("b", "Départ : " + q[0].depart)); q.forEach(t => d.append(ligneTopo(t))); return d; }, { minWidth: 240, maxHeight: 260, autoPanPaddingTopLeft: [10, 64], autoPanPaddingBottomRight: [10, 84] }).addTo(groupeSorties);
+}
+function ligneTopo(t) {
+  const a = el("button", null, "sortieLigne"), d = el("div"); d.append(el("b", t.titre), el("small", [t.ski ? "ski " + t.ski.texte : "", t.plus ? "D+ " + metres(t.plus) : "", t.versant ? "versant " + (VERSANTS[t.versant] || t.versant) : "", t.trace ? "avec trace" : ""].filter(Boolean).join(", "))); a.append(d); a.onclick = () => ouvrirTopo(t); return a;
+}
+let numeroTopo = 0; const texteSimple = t => { const d = new DOMParser().parseFromString(String(t || "").replace(/<br\s*\/?>|<\/p>/gi, "\n"), "text/html"); return d.body.textContent.trim(); };
+function fermerTopo() { numeroTopo++; $("detailTopo").hidden = true; $("blocSorties").hidden = false; }
+async function ouvrirTopo(t) {
+  if (enDessin) return; carte.closePopup(); MOBILE.matches ? ouvrirFeuille("pSorties") : montrer("pSorties"); const n = ++numeroTopo, d = $("detailTopo"), rang = el("div", null, "rang"), dl = el("dl"), corps = el("div"), lien = "https://skitour.fr/topos/" + (+t.id); $("blocSorties").hidden = true; d.hidden = false; $("pSorties").scrollTop = 0;
+  const ret = el("button", "‹ Liste des topos"); ret.onclick = fermerTopo; const fiche = (k, v) => v && dl.append(el("dt", k), el("dd", String(v))); fiche("Ski", t.ski && t.ski.texte + (t.expo ? ", exposition E" + t.expo : "")); fiche("Dénivelé", t.plus && metres(t.plus)); fiche("Versant", VERSANTS[t.versant] || t.versant); fiche("Départ", t.depart);
+  if (t.pos) { const b = el("button", "Voir le départ"); b.onclick = () => { fermerFeuille(); carte.setView(t.pos, 14); }; rang.append(b); } corps.append(el("p", "Chargement du topo…")); d.replaceChildren(ret, el("h2", t.titre), dl, rang, corps);
+  const source = q => { const p = el("p", null, "note"), a = el("a", "Voir sur skitour.fr"); a.href = lien; a.target = "_blank"; a.rel = "noopener"; p.append("Topo" + (q?.auteur?.pseudo ? " de " + q.auteur.pseudo : "") + ", skitour.fr, licence CC BY-SA 4.0. ", a); return p; };
+  try {
+    const q = await gardeOuDemande("topo-" + t.id, () => demanderSkitour("topo/" + (+t.id) + "?t=1", true)); if (n !== numeroTopo) return; corps.replaceChildren();
+    const gpx = typeof q.gpx === "string" && /^https:\/\/skitour\.fr\/.*\.gpx$/i.test(q.gpx) ? q.gpx : null; if (gpx) { const b = el("button", "Ajouter la trace", "fort"); b.onclick = async () => { b.disabled = true; b.textContent = "Chargement…"; try { const rep = await fetch(gpx); if (!rep.ok) throw new Error(rep.status); const x = await rep.text(); if (await importerGPX([{ name: (q.nom || t.titre) + ".gpx", text: async () => x }])) return fermerTopo(); } catch { dire("La trace ne répond pas."); } b.disabled = false; b.textContent = "Ajouter la trace"; }; rang.prepend(b); }
+    const so = sommetsDe(q).filter(x => x.nom); if (so.length) corps.append(el("p", "Sommet" + (so.length > 1 ? "s" : "") + " : " + so.map(x => x.nom + (+x.altitude ? " (" + metres(+x.altitude) + ")" : "")).join(", ")));
+    const partie = (titre, texte) => { texte = texteSimple(texte); if (texte) corps.append(el("h2", titre), el("p", texte)); }; partie("Accès", q.depart?.acces); partie("Présentation", q.presentation); partie("Itinéraire", q.itineraire); partie("Remarques", q.remarques); partie("Matériel", q.materiel);
+    for (const v of enListe(q.variantes)) { const f = el("details"); f.append(el("summary", "Variante : " + (v.nom || "sans nom") + (v.ski ? ", ski " + v.ski : "")), el("p", texteSimple(v.description))); corps.append(f); } corps.append(source(q));
+  } catch (e) { if (n === numeroTopo) corps.replaceChildren(el("p", !navigator.onLine ? "Sans réseau, et ce topo n'a pas encore été ouvert." : "Skitour ne répond pas pour ce topo."), source()); }
+}
+function reglerGenre() { $("pSorties").classList.toggle("topos", enTopos()); for (const b of $("genreSorties").children) b.setAttribute("aria-pressed", b.dataset.genre === (enTopos() ? "topos" : "sorties")); }
+for (const b of $("genreSorties").children) b.onclick = () => { garderReglage("genreSorties", b.dataset.genre); reglerGenre(); numeroSorties++; if (enTopos() ? tousTopos.length : toutesSorties.length) montrerSorties(); else { $("sorties").replaceChildren(); groupeSorties.clearLayers(); $("etatSorties").textContent = "Choisis un massif ou une zone, puis « Chercher »."; } };
+$("versantTopos").onchange = () => montrerTopos(); setTimeout(reglerGenre);
 $("bSorties").onclick = () => chercherSorties();
 $("lieuSorties").onchange = () => { const v = $("lieuSorties").value; formeSorties = null; cadreSorties.remove(); if (v === "trace" && points.length < 2) { $("lieuSorties").value = "ecran"; return dire("Ouvre d'abord une trace."); } chercherSorties(); };
 function dessinerZoneSorties() { if (enDessin) basculerDessin(false); if (cadrage) return dire("Termine d'abord la zone hors ligne."); fermerFeuille(); dessinSorties = true; gesteZone(); dire("Entoure la zone avec un doigt. Deux doigts déplacent la carte."); }
@@ -3518,8 +3587,8 @@ function majLogo(x, b, garde) {                                     // b : bulle
 for (const [id, nom, contours] of MASSIFS) { const m = { id, nom, dedans: true }, x = { m, marque: L.marker(milieuMassif(contours), { icon: iconeBra("…", "#dfe5ea", "#14202e"), title: "Bulletin avalanche " + nom, zIndexOffset: 500, autoPanOnFocus: false }), essai: 0 }; x.marque.on("click", () => ouvrirBra(m)); logosBra.set(id, x); }
 let numeroBra = 0;
 function ouvrirBra(m) {
-  if (enDessin || cadrage || dessinSorties) return; const n = ++numeroBra; MOBILE.matches ? ouvrirFeuille("pBra") : montrer("pBra"); $("titreBra").textContent = m.nom; $("pBra").scrollTop = 0;
-  afficherBera(m, $("bra"), () => n === numeroBra).then(() => { const c = bulletins.get(m.id); if (c) majLogo(logosBra.get(m.id), c.b); });
+  if (enDessin || cadrage || dessinSorties) return; MOBILE.matches ? ouvrirFeuille("pBra") : montrer("pBra"); $("titreBra").textContent = m.nom; $("pBra").scrollTop = 0;
+  afficherBera(m, $("bra"), () => { const n = ++numeroBra; return () => n === numeroBra; }).then(() => { const c = bulletins.get(m.id); if (c) majLogo(logosBra.get(m.id), c.b); });
 }
 async function chargerBra() {                                       // seulement les massifs visibles, 4 à la fois
   if (!rBra.coche.checked) return; const vue = carte.getBounds().pad(.1), loin = carte.getZoom() < ZOOM_BRA_MINI, file = [];
@@ -3703,10 +3772,10 @@ plusieursFois($("parTomtom"), 5, () => {
 });
 function retour() {
   if ($("blague")) { fermerBlague(); return true; }
-  if (!$("vuePdf").hidden) { fermerPdf(); return true; }
   if (dessinSorties) { annulerZoneSorties(); return true; }
   if (cadrage) { $("bZoneNon").click(); return true; }
   if (!$("vue3D").hidden) { fermer3D(); return true; }
+  if (!$("detailTopo").hidden && !$("pSorties").hidden && $("panneau").classList.contains("ouvert")) { fermerTopo(); return true; }
   if ($("panneau").classList.contains("ouvert")) { fermerFeuille(); return true; }
   if (document.querySelector(".leaflet-popup")) { carte.closePopup(); return true; }
   if (enDessin) { basculerDessin(false); return true; }
@@ -3744,4 +3813,4 @@ window.Android?.pret?.();                                          // dit à la 
 </body>
 </html>
 
-<!--maj:37:J1cxztTjzETbgQ7CjMiaevP36gtVA3NfnAlxDbrRB25IujoRNTi6g+7mD4K4XsS26vm1gLwd6jdle2/hrb8awXjXYzcrQjEZajJhEsoNxY+ErP32Qq7ULHFHVc2CpLDMdANDqGuRaRypYJdL37NQXhLP2rFj1M98VEfsrPn1nl5DHjmmX/xtF3AfSDaiT0Gw6Fj1OZVN7vcU/D+K9iKqEr6wIivInWE1jn05iclwYa2mqbA/cJEbm2E4hfFiryAVwiqmqgJtjCRV9IlCxbi2kz5Q1nk1mkRirVePJVFwXPSUZ6TqUc+rWDE54+Wx3Uu8Krkg61PZ9lKgc1tWRog3Xg==-->
+<!--maj:39:lZZvRhZcFiLxDnLLbN5fph2PIv9sATYL8FMLMw13UEHsH0p84V28TqaOEt3zJAX3EJbQ/VVGfsEcP7dv8mfmJA0tasFdSwh7Y7Pl8Gk+pLTGjr0gn3wfLbdkkUgM0BYzyE1wG2WIPOFvI3DZ2TU9ZZ+5aumJSqRmoUOJJkxOxQ0U0+iBmEB+V5jVYTxT5T50K9iBIJ2brytqou+bsPlDxsF17od+g1MdtBU3Vwzlvg03bLlwDCXrQPp8pTsI+f02CqKX3kZ61jDC5+jXzK33xsyMVyzpc9PJP8IKrP7T9SfhXdZXlTwTJ3pAEsH11rNqv1AkVV2KoEN6MDyTEEFMCg==-->
