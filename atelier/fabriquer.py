@@ -30,6 +30,9 @@ def version_web(s):
         s = s.replace(a, b)
     return s
 
+def annoncer(s, code, v, en_ligne):      # la phrase NOUVEAUTES accompagne l'annonce, sauf si c'est encore celle d'avant
+    m = re.search(r'const NOUVEAUTES = ("(?:[^"\\\\]|\\\\.)*");', s); n = json.loads(m[1]) if m else ''
+    json.dump({'code': code, 'version': v, 'quoi': '' if n == en_ligne.get('note') else n, 'note': n}, open(os.path.join(SITE, 'version.json'), 'w', encoding='utf8'), ensure_ascii=False)
 def publier():
     apk = a_publier() == 'android'
     s = lire('source.html').replace('\r\n', '\n'); m = NUMERO.search(s)
@@ -40,7 +43,7 @@ def publier():
     s = s[:m.start()] + f'const VERSION = "{v}", CODE_VERSION = {code};' + s[m.end():]
     page = assembler(s); web = version_web(page)
     ecrire('source.html', s); ecrire('../Preparation_ski_rando.html', page); ecrire('../index.html', web)
-    json.dump({'code': code, 'version': v}, open(os.path.join(SITE, 'version.json'), 'w')); 
+    annoncer(s, code, v, en_ligne); 
     if apk: ecrire('android/AndroidManifest.xml', re.sub(r'versionCode="\d+" android:versionName="[\d.]+"', f'versionCode="{code}" android:versionName="{v}"', lire('android/AndroidManifest.xml')))
     noter(); print(code)
 

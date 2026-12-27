@@ -23,7 +23,7 @@ addEventListener("gesturestart", e => e.preventDefault(), { passive: false });  
 addEventListener("DOMContentLoaded", () => {
   document.getElementById("fichier").removeAttribute("accept");                     // iOS grise les GPX quand on filtre
   if (/Android/.test(navigator.userAgent)) {                                       // un ami sur Android : on lui propose l'APK, qui se mettra à jour tout seul
-    const d = document.createElement("div"), a = document.createElement("a"), b = document.createElement("button"); d.id = "aInstaller"; d.innerHTML = "<b>Tu es sur Android</b> Installe l’appli une fois, elle se mettra à jour toute seule."; a.href = "Carte_d_Aela.apk"; a.textContent = "Télécharger l’appli"; b.textContent = "Continuer ici"; b.onclick = () => d.remove(); d.append(a, b); document.body.append(d); return;
+    const d = document.createElement("div"), a = document.createElement("a"), b = document.createElement("button"); d.id = "aInstaller"; d.innerHTML = "<b>Tu es sur Android</b> Installe l’appli une fois, elle te proposera ensuite les mises à jour."; a.href = "Carte_d_Aela.apk"; a.textContent = "Télécharger l’appli"; b.textContent = "Continuer ici"; b.onclick = () => d.remove(); d.append(a, b); document.body.append(d); return;
   }
   if (navigator.standalone !== false) return;                                        // déjà sur l'écran d'accueil, ou pas un iPhone
   const d = document.createElement("div"), b = document.createElement("button"); d.id = "aInstaller"; d.innerHTML = "<b>Installe l’appli d’abord</b> Touche Partager, puis « Sur l’écran d’accueil ». Tes traces faites ici, dans Safari, n’y seront pas."; b.textContent = "Plus tard"; b.onclick = () => d.remove(); d.append(b); document.body.append(d);
