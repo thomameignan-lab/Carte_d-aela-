@@ -1,7 +1,7 @@
 // Relevé des domaines de ski de fond, lancé par GitHub en journée (.github/workflows/ski_de_fond.yml).
-// Il se sert des mêmes fonctions de lecture que l'appli (source.html) et garde, pour chaque domaine, le dernier bon relevé dans fond.json.
+// Il se sert des mêmes fonctions de lecture que l'appli (dossier source) et garde, pour chaque domaine, le dernier bon relevé dans fond.json.
 const fs = require("fs"), path = require("path"), { JSDOM } = require(process.env.JSDOM || "jsdom");
-const SITE = path.join(__dirname, ".."), page = fs.readFileSync(path.join(__dirname, "source.html"), "utf8"), entre = (a, b) => { const i = page.indexOf(a), j = page.indexOf(b, i); if (i < 0 || j < 0) throw new Error("Repère introuvable dans source.html : " + a); return page.slice(i, j); };
+const SITE = path.join(__dirname, ".."), DOSSIER = path.join(__dirname, "source"), page = fs.readdirSync(DOSSIER).filter(f => /^\d+-.*\.(js|css|html)$/.test(f)).sort().map(f => fs.readFileSync(path.join(DOSSIER, f), "utf8")).join(""), entre = (a, b) => { const i = page.indexOf(a), j = page.indexOf(b, i); if (i < 0 || j < 0) throw new Error("Repère introuvable dans le dossier source : " + a); return page.slice(i, j); };
 const w = new JSDOM("").window, lu = new Function("DOMParser", "NodeFilter", 'const SITE_FOND = "https://explore.nordicfrance.fr/fr/domaines-nordiques/";\n' + entre("function textePage(html)", "// FIN DE LA LECTURE") + "\nreturn { lireDomaineFond, bonReleve, enJournee };")(w.DOMParser, w.NodeFilter);
 const ids = [...entre("const DOMAINES_FOND = [", "].map(").matchAll(/^\s*\["([a-z0-9-]+)",/gm)].map(m => m[1]), f = path.join(SITE, "fond.json"), releves = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {}, pause = +(process.env.PAUSE ?? 2000);
 (async () => {
