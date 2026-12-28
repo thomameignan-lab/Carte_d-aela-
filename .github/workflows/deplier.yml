@@ -2,7 +2,7 @@ name: Mise a jour de l'appli
 on:
   push:
     branches: [main]
-    paths: ['*.zip', 'atelier/source.html', 'atelier/android/**']
+    paths: ['*.zip', 'atelier/source/**', 'atelier/android/**']
   workflow_dispatch:
 permissions:
   contents: write
