@@ -60,10 +60,24 @@
   </section>
 
   <section class="page" id="pCartes">
-    <h2 data-info="configs">Mes configurations</h2>
+    <div class="cfgTitre"><h2 data-info="configs">Mes configurations</h2><button id="bModifConfigs">✎ Modifier</button></div>
+    <p id="aideConfigs" class="note" hidden></p>
     <div id="melanges" role="group" aria-label="Configurations de cartes"></div>
-    <button id="bDispo" aria-label="Enregistrer la configuration actuelle">+</button>
-    <form id="formDispo" hidden><input type="text" id="nomDispo" maxlength="24" placeholder="Nom de cette configuration" aria-label="Nom de la configuration" autocomplete="off"><button class="fort">OK</button></form>
+    <button id="bFiniConfigs" class="fort" hidden>Terminé</button>
+    <button id="bDispo" class="fort">+ Ajouter une configuration</button>
+    <div id="ajoutConfig" class="cfgVolet" hidden>
+      <div class="cfgTete"><b>Ajouter une configuration</b><button id="bFermerAjout">Fermer</button></div>
+      <button id="bCreerConfig" class="cfgCreer"><i>+</i><span><b>Créer ma configuration</b><small>Avec les cartes affichées maintenant</small></span></button>
+      <b>Suggestions</b><p class="note">Touche une case pour l'ajouter à tes configurations.</p>
+      <div id="suggestions" class="cfgGrille"></div>
+    </div>
+    <form id="formDispo" class="cfgVolet" hidden>
+      <div class="cfgTete"><b id="titreFiche">Créer ma configuration</b></div>
+      <label class="cfgChamp"><span>Nom</span><input type="text" id="nomDispo" maxlength="24" placeholder="Nom de cette configuration" autocomplete="off"></label>
+      <span class="note">Icône</span><div id="icones" role="group" aria-label="Icône de la configuration"></div>
+      <div class="cfgApercu"><span class="note">Aperçu</span><div id="apercuConfig"></div><span id="noteFiche" class="note"></span></div>
+      <div class="rang"><button type="button" id="bAnnulerFiche">Annuler</button><button class="fort" id="bOkFiche">Enregistrer</button></div>
+    </form>
     <h2>Mes couches</h2>
     <p class="note" id="aidePile">Glisse ≡ pour changer l'ordre. En haut : au-dessus.</p>
     <div id="pile"></div><p id="pileVide" class="note" hidden>Aucune carte affichée. Choisis-en une ci-dessous.</p>

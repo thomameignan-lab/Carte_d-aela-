@@ -200,6 +200,32 @@ details:not(.bera details){border-top:1px solid var(--line)} .page details>summa
  #message{top:76px}
 }
 @media (max-height:500px){ .dessine #modes,.dessine.suivi #sources{flex:1 1 30%} .dessine #outils>button{flex:0 1 90px} .dessine .leaflet-bottom{bottom:62px} }
+/* ===== Mes configurations : cases carrées, grande icône, nom en petit dessous, 3 par ligne (partie 9) ===== */
+:root{--cfgChoisi:#e8efff} html.sombre{--cfgChoisi:#1d2f4d}
+.cfgTitre{display:flex;align-items:center;gap:8px;margin-bottom:8px} .cfgTitre h2{margin:0!important} #bModifConfigs{margin-left:auto;border:0;background:none;color:var(--trace);font-weight:700;padding:0 4px 0 12px} #bModifConfigs[hidden]{display:none}
+#melanges,.cfgGrille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.cfgCase,#melanges .cfgCase{position:relative;aspect-ratio:1/1;width:100%;min-height:0;padding:8px 4px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;line-height:1.2;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cfgCase svg{width:44px;height:44px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cfgCase span{text-align:center;overflow-wrap:anywhere;max-width:100%}
+#melanges .cfgCase[aria-pressed=true]{border:2px solid var(--trace);color:var(--trace);background:var(--cfgChoisi);font-weight:700;box-shadow:none}
+.cfgCase i{position:absolute;font-style:normal;display:grid;place-items:center}
+.cfgCroix,.cfgCrayon{top:-10px;right:-10px;width:34px;height:34px;border-radius:50%;border:3px solid var(--bg);color:#fff;font:700 19px/1 system-ui,sans-serif;box-shadow:0 1px 4px #0006;pointer-events:none}
+.cfgCroix{background:var(--stop)} .cfgCrayon{background:var(--trace);font-size:16px} html.sombre .cfgCrayon,html.sombre .cfgCroix{color:var(--surAccent)}
+#melanges.cfgModeRetrait,#melanges.cfgModeModif{padding:12px 12px 0 0} #melanges.cfgModeRetrait .cfgCase{border-style:dashed;border-color:var(--mute);background:var(--soft)}
+#melanges .cfgCase.cfgConfirme{background:var(--stop);border:2px solid var(--stop);color:#fff} .cfgConfirme b{font-size:15px} .cfgConfirme span{font-weight:400} html.sombre #melanges .cfgCase.cfgConfirme{color:#2b0508}
+.cfgDeja{border-style:dashed!important;background:var(--soft)!important} .cfgCoche{top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--mute);color:var(--bg);font-size:13px;font-weight:800}
+.cfgNouv{top:6px;right:6px;font-size:10.5px!important;font-weight:800;color:#1b7a3d;border:1px solid #1b7a3d;border-radius:6px;padding:0 4px;background:var(--bg)} html.sombre .cfgNouv{color:#5fd08a;border-color:#5fd08a}
+#bDispo,#bFiniConfigs{width:100%;min-height:52px;margin:0 0 6px;font-size:16px} #bDispo[hidden],#bFiniConfigs[hidden]{display:none}
+.cfgVolet,#formDispo{display:grid;gap:10px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)} .cfgVolet[hidden],#formDispo[hidden]{display:none}
+.cfgTete{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:17px} .cfgTete button{border:0;background:none;color:var(--trace);font-weight:600;padding:0 4px}
+.cfgCreer{display:flex;align-items:center;gap:14px;min-height:76px;padding:0 14px;border:2px solid var(--trace);border-radius:16px;background:var(--cfgChoisi);color:var(--trace);text-align:left} .cfgCreer:hover{background:var(--cfgChoisi)}
+.cfgCreer i{flex:none;width:46px;height:46px;border-radius:50%;background:var(--trace);color:var(--surAccent,#fff);display:grid;place-items:center;font:700 28px/1 system-ui,sans-serif;font-style:normal}
+.cfgCreer b{display:block;font-size:17px} .cfgCreer small{display:block;color:var(--mute);font-size:13px}
+.cfgChamp{display:grid;gap:4px} .cfgChamp span{font-size:13px;color:var(--mute)}
+#icones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#icones button{height:64px;min-height:0;padding:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px}
+#icones svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} #icones [aria-pressed=true]{border:2px solid var(--trace);background:var(--cfgChoisi);color:var(--trace)}
+.cfgApercu{display:flex;align-items:center;gap:14px} #apercuConfig{width:96px;flex:none} .cfgApercu .note{margin:0}
 /* ===== THÈME SOMBRE « Nuit alpine » : actif quand <html> a la classe « sombre » (choix dans ⚙ Réglages, partie Affichage).
    La carte garde ses couleurs. Seuls les panneaux, boutons et barres passent en bleu nuit, avec de légères courbes de niveau (dessin imaginaire). ===== */
 html.sombre{color-scheme:dark;background:#0f1722;--bg:#162030;--ink:#e8eef6;--soft:#1f2b3d;--line:#2e3d54;--mute:#a3b3c7;--trace:#6ea8ff;--stop:#ff7070;--surAccent:#08172e;

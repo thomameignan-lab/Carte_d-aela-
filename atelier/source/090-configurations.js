@@ -28,11 +28,47 @@ function activer(id, oui) {
   garderReglage(id, oui); garderOrdre();
 }
 function regler(id, v) { const c = cartes[id]; c.curseur.value = v; c.valeur.textContent = v + " %"; c.couche.setOpacity(v / 100); garderReglage("op-" + id, +v); }
-/* Dispositions : une disposition = la pile de cartes affichées (du dessus vers le dessous), le fondu de chacune et les refuges */
-let dispositions = memoire.lire("dispositions", []);                // celles de l'utilisateur : [{ nom, pile: [[id, fondu]], detail, refuges }]
+/* Mes configurations. Une configuration = la pile de cartes affichées (du dessus vers le dessous), le fondu de chacune et les refuges.
+   Elles s'affichent en cases : une grande icône, le nom dessous, 3 par ligne.
+   - « Ajouter une configuration » : créer la sienne avec ce qui est à l'écran, ou prendre une suggestion toute prête (MELANGES, partie 1).
+   - « Modifier » puis toucher une case : changer son nom et son icône.
+   - Appui long sur une case : une croix apparaît sur chacune ; toucher une case deux fois la retire. Une toute prête retirée revient par les suggestions. */
+let dispositions = memoire.lire("dispositions", []);                // celles de l'utilisateur : [{ nom, icone, pile: [[id, fondu]], detail, refuges, ombres }]
 const pileActuelle = () => ordre.filter(active).map(id => [id, +cartes[id].curseur.value]);
 const detailActuel = () => active("scan25") ? +(reglages["detail-scan25"] || 0) : 0;
 var viseur = null;                                                 // panorama ouvert (partie 14b)
+// Icônes au choix, dessinées au trait sur 24 x 24 : sports d'hiver et montagne
+const ICONES_CONFIG = {
+  rando: ["Ski de rando", '<circle cx="15" cy="4" r="2"/><path d="m8 21 13-5"/><path d="m14 7-3 5 4 2-1 4"/><path d="m11 12-3-1-2 3"/><path d="m17 9 2 3"/><path d="M6 14 4 21"/>'],
+  alpin: ["Ski alpin", '<circle cx="9" cy="4" r="2"/><path d="m3 13 18 8"/><path d="m10 7 4 4-3 3 2 4"/><path d="m10 7-4 3 3 2"/><path d="m16 8-3 2"/>'],
+  fond: ["Ski de fond", '<circle cx="13" cy="4" r="2"/><path d="M3 20h18"/><path d="m12 7-2 6 4 2-1 5"/><path d="m10 13-4 2-1 5"/><path d="m12 8 4 3"/><path d="m16 11 3 9"/>'],
+  raquettes: ["Raquettes", '<ellipse cx="8" cy="12" rx="4" ry="8"/><ellipse cx="17" cy="12" rx="4" ry="8"/><path d="M4.5 10h7M4.5 14h7M13.5 10h7M13.5 14h7"/>'],
+  marche: ["Randonnée", '<circle cx="12" cy="4" r="2"/><path d="m11 8-2 6 3 3 1 4"/><path d="m9 14-3 7"/><path d="m11 8 4 4 3 1"/><path d="M18 9v12"/>'],
+  piolet: ["Alpinisme", '<path d="M14 3 7 21"/><path d="M8 5c3-2 7-2 11 1"/><path d="M8 5c-1 1-3 1.5-4 1"/>'],
+  sommet: ["Sommet", '<path d="m2 20 7-11 3 4 3-6 7 13Z"/><path d="M15 7V2l4 1.5L15 5"/>'],
+  refuge: ["Refuge", '<path d="m3 12 9-8 9 8"/><path d="M5 10.5V20h14v-9.5"/><path d="M10 20v-5h4v5"/>'],
+  flocon: ["Neige", '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2M4 11l2.5 1L4 13M20 11l-2.5 1 2.5 1"/>'],
+  soleil: ["Soleil", '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'],
+  sapin: ["Forêt", '<path d="M12 2 6 10h3l-4 6h14l-4-6h3Z"/><path d="M12 16v6"/>'],
+  carte: ["Carte", '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/>'],
+  parapente: ["Parapente", '<path d="M3 8c5-5 13-5 18 0"/><path d="m3 8 9 10M21 8l-9 10M8.5 5.3 12 18M15.5 5.3 12 18"/><circle cx="12" cy="20" r="1.5"/>'],
+  boussole: ["Boussole", '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'],
+  lac: ["Lac", '<path d="m3 12 5-7 3 4 2-2 5 5"/><path d="M3 16c2 0 2.5 1.5 4.5 1.5S10 16 12 16s2.5 1.5 4.5 1.5S19 16 21 16M3 20c2 0 2.5 1.5 4.5 1.5S10 20 12 20s2.5 1.5 4.5 1.5S19 20 21 20"/>'],
+  antenne: ["Réseau", '<circle cx="12" cy="9" r="1.5"/><path d="M12 11v10M9 21h6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.5 3a9 9 0 0 0 0 12M18.5 3a9 9 0 0 1 0 12"/>'],
+};
+const ICONE_MELANGE = { "Ski de rando": "rando", "Carte IGN": "carte", "Neige récente": "flocon", "Photo d'été": "sommet", "Carte d'hiver": "sapin", "Randonnée d'été": "marche", "Soleil et ombres": "soleil", "Réseau mobile": "antenne" };
+const MELANGES_DEPART = ["Ski de rando", "Carte IGN", "Neige récente", "Photo d'été", "Carte d'hiver"];   // celles que chacun a au départ ; les autres attendent dans les suggestions
+const MELANGES_NOUVEAUX = ["Randonnée d'été", "Soleil et ombres", "Réseau mobile"];                       // marquées « nouvelle » dans les suggestions
+let configsBase = memoire.lire("configsBase", MELANGES_DEPART).filter(n => MELANGES[n]);                  // les toutes prêtes ajoutées, dans l'ordre
+let looksBase = memoire.lire("looksBase", {});                                                           // nom et icône changés d'une toute prête : { "Ski de rando": { nom, icone } }
+let modeConfigs = "", confirmeRetrait = null, minuterieRetrait, minuterieAppui, doigtPose = false, tempsDoigtLeve = 0, ficheConfig = null, iconeChoisie = "rando";
+const dessinIcone = cle => `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONES_CONFIG[cle] || ICONES_CONFIG.carte)[1]}</svg>`;
+function mesConfigs() {                                            // toutes les cases, dans l'ordre : toutes prêtes ajoutées, puis les miennes
+  return [...configsBase.map(n => ({ base: n, nom: looksBase[n]?.nom || n, icone: looksBase[n]?.icone || ICONE_MELANGE[n] || "carte", pile: Object.entries(MELANGES[n]) })),
+          ...dispositions.map(d => ({ ...d, perso: d, icone: d.icone || "carte" }))];
+}
+const cleConfig = c => c.base ? "b:" + c.base : "p:" + dispositions.indexOf(c.perso);
+const justeApresAppuiLong = () => doigtPose || Date.now() - tempsDoigtLeve < 350;     // le doigt qui se lève après l'appui long ne compte pas comme un toucher
 function appliquerDisposition(d) {
   const pile = d.pile.filter(([id]) => COUCHES[id]), ids = pile.map(([id]) => id);
   for (const id in COUCHES) reglages[id] = ids.includes(id);
@@ -42,22 +78,98 @@ function appliquerDisposition(d) {
   if (d.refuges != null && $("couche-refuges").checked !== d.refuges) $("couche-refuges").click();
   ordre = [...ids, ...ordre.filter(id => !ids.includes(id))]; garderOrdre();
 }
+function caseConfig(c, ici) {
+  const b = el("button", null, "cfgCase"), cle = cleConfig(c); b.innerHTML = dessinIcone(c.icone); b.append(el("span", c.nom));
+  b.oncontextmenu = e => e.preventDefault();                       // pas de menu du téléphone sur l'appui long
+  if (modeConfigs === "retrait") {
+    b.setAttribute("aria-label", "Retirer : " + c.nom);
+    if (confirmeRetrait === cle) { b.classList.add("cfgConfirme"); b.replaceChildren(el("b", "Retirer ?"), el("span", "Touche encore")); }
+    else b.append(el("i", "×", "cfgCroix"));
+    b.onclick = () => {
+      if (justeApresAppuiLong()) return;
+      if (confirmeRetrait !== cle) { confirmeRetrait = cle; clearTimeout(minuterieRetrait); minuterieRetrait = setTimeout(() => { confirmeRetrait = null; listerDispositions(); }, 3000); return listerDispositions(); }
+      retirerConfig(c);
+    };
+  } else if (modeConfigs === "modif") {
+    b.setAttribute("aria-label", "Modifier : " + c.nom); b.append(el("i", "✎", "cfgCrayon")); b.onclick = () => ouvrirFiche(c);
+  } else {
+    b.setAttribute("aria-pressed", JSON.stringify(c.pile) === ici && (c.detail == null || c.detail === detailActuel()));
+    b.onclick = () => { if (!justeApresAppuiLong()) appliquerDisposition(c); };
+    b.onpointerdown = e => {
+      const x0 = e.clientX, y0 = e.clientY; clearTimeout(minuterieAppui);
+      minuterieAppui = setTimeout(() => { doigtPose = true; const leve = () => { doigtPose = false; tempsDoigtLeve = Date.now(); }; addEventListener("pointerup", leve, { capture: true, once: true }); addEventListener("pointercancel", leve, { capture: true, once: true }); navigator.vibrate?.(30); fermerVoletsConfig(); modeConfigs = "retrait"; confirmeRetrait = null; listerDispositions(); }, 550);
+      b.onpointermove = m => { if (Math.hypot(m.clientX - x0, m.clientY - y0) > 12) clearTimeout(minuterieAppui); };      // le doigt glisse : c'est un défilement
+    };
+    b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(minuterieAppui);
+  }
+  return b;
+}
 function listerDispositions() {
-  const ici = JSON.stringify(pileActuelle()), bouton = d => {
-    const b = el("button", d.nom); b.onclick = () => appliquerDisposition(d);
-    b.setAttribute("aria-pressed", JSON.stringify(d.pile) === ici && (d.detail == null || d.detail === detailActuel())); return b;
+  const ici = JSON.stringify(pileActuelle()), liste = $("melanges"), volet = !$("ajoutConfig").hidden || !$("formDispo").hidden;
+  liste.classList.toggle("cfgModeRetrait", modeConfigs === "retrait"); liste.classList.toggle("cfgModeModif", modeConfigs === "modif");
+  liste.replaceChildren(...mesConfigs().map(c => caseConfig(c, ici)));
+  $("aideConfigs").hidden = !modeConfigs; $("aideConfigs").textContent = modeConfigs === "retrait" ? "Touche une case deux fois pour la retirer." : "Touche une configuration pour changer son nom ou son icône.";
+  $("bFiniConfigs").hidden = !modeConfigs; $("bDispo").hidden = !!modeConfigs || volet; $("bModifConfigs").hidden = !!modeConfigs || volet;
+  if (!$("ajoutConfig").hidden) listerSuggestions();
+  const bouton = d => {                                              // vue 3D : boutons simples, sans icône
+    const b = el("button", d.nom); b.setAttribute("aria-pressed", JSON.stringify(d.pile) === ici && (d.detail == null || d.detail === detailActuel())); return b;
   };
-  $("melanges").replaceChildren(...Object.entries(MELANGES).map(([nom, m]) => bouton({ nom, pile: Object.entries(m) })), ...dispositions.map(d => {
-    const g = el("span", null, "perso"), x = el("button", "×"); let sur = false; x.setAttribute("aria-label", "Supprimer la disposition : " + d.nom);
-    x.onclick = () => { if (!sur) { sur = true; x.textContent = "Supprimer ?"; setTimeout(() => { sur = false; x.textContent = "×"; }, 3000); return; } dispositions = dispositions.filter(y => y !== d); memoire.ecrire("dispositions", dispositions); listerDispositions(); };
-    g.append(bouton(d), x); return g;
-  }), $("bDispo"));
   if (viseur) {                                                      // face à la montagne, seuls ces modes sont utiles
     const mode = (nom, oui, f) => { const b = el("button", nom); b.setAttribute("aria-pressed", !!oui); b.onclick = f; return b; };
     $("dispos3D").replaceChildren(mode("Appareil photo", viseur.photo, allumerPhoto), mode("Dessin", !viseur.carte && !viseur.photo, () => configurerViseur(null)), ...["Photo d'été", "Carte d'hiver"].map(nom => mode(nom, viseur.carte === nom, () => configurerViseur({ nom, pile: Object.entries(MELANGES[nom]) }))));
-  } else $("dispos3D").replaceChildren(...[...Object.entries(MELANGES).map(([nom, m]) => ({ nom, pile: Object.entries(m) })), ...dispositions].map(d => { const b = bouton(d); b.onclick = () => disposer3D(d); return b; }));
+  } else $("dispos3D").replaceChildren(...mesConfigs().map(d => { const b = bouton(d); b.onclick = () => disposer3D(d); return b; }));
   $("bRecaler").textContent = viseur?.photo ? "Caler sur la crête" : "Annuler le calage";
 }
+function retirerConfig(c) {
+  if (c.base) { configsBase = configsBase.filter(n => n !== c.base); memoire.ecrire("configsBase", configsBase); }
+  else { dispositions = dispositions.filter(y => y !== c.perso); memoire.ecrire("dispositions", dispositions); }
+  confirmeRetrait = null; if (!mesConfigs().length) modeConfigs = ""; dire("Configuration retirée."); listerDispositions();
+}
+function listerSuggestions() {                                     // les toutes prêtes, en cases ; celles déjà ajoutées sont grisées
+  $("suggestions").replaceChildren(...Object.keys(MELANGES).map(n => {
+    const deja = configsBase.includes(n), b = el("button", null, "cfgCase" + (deja ? " cfgDeja" : "")); b.type = "button"; b.innerHTML = dessinIcone(ICONE_MELANGE[n] || "carte"); b.append(el("span", n));
+    if (deja) { b.disabled = true; b.setAttribute("aria-label", n + " : déjà ajoutée"); b.append(el("i", "✓", "cfgCoche")); return b; }
+    if (MELANGES_NOUVEAUX.includes(n)) b.append(el("i", "nouvelle", "cfgNouv"));
+    b.onclick = () => { configsBase.push(n); memoire.ecrire("configsBase", configsBase); $("ajoutConfig").hidden = true; appliquerDisposition({ nom: n, pile: Object.entries(MELANGES[n]) }); dire("Configuration ajoutée."); listerDispositions(); };
+    return b;
+  }));
+}
+function fermerVoletsConfig() { $("ajoutConfig").hidden = true; $("formDispo").hidden = true; $("nomDispo").blur(); }
+function ouvrirFiche(c) {                                          // c : la configuration à modifier ; rien : en créer une avec ce qui est à l'écran
+  fermerVoletsConfig(); modeConfigs = ""; ficheConfig = c || null; iconeChoisie = c?.icone || "rando";
+  $("titreFiche").textContent = c ? "Modifier la configuration" : "Créer ma configuration"; $("bOkFiche").textContent = c ? "OK" : "Enregistrer";
+  $("noteFiche").textContent = c ? "" : "Elle retient les cartes affichées, leur ordre et leur transparence.";
+  $("nomDispo").value = c?.nom || ""; $("formDispo").hidden = false; dessinerIcones(); listerDispositions();
+  $("formDispo").scrollIntoView({ block: "nearest" }); if (!c) $("nomDispo").focus();
+}
+function dessinerIcones() {
+  $("icones").replaceChildren(...Object.entries(ICONES_CONFIG).map(([k, [nom]]) => {
+    const b = el("button"); b.type = "button"; b.innerHTML = dessinIcone(k); b.append(el("span", nom)); b.setAttribute("aria-pressed", k === iconeChoisie);
+    b.onclick = () => { iconeChoisie = k; dessinerIcones(); }; return b;
+  }));
+  const a = el("div", null, "cfgCase"); a.innerHTML = dessinIcone(iconeChoisie); a.append(el("span", $("nomDispo").value.trim() || "Nom")); $("apercuConfig").replaceChildren(a);
+}
+$("nomDispo").oninput = dessinerIcones;
+$("bDispo").onclick = () => { fermerVoletsConfig(); modeConfigs = ""; $("ajoutConfig").hidden = false; listerDispositions(); $("ajoutConfig").scrollIntoView({ block: "nearest" }); };
+$("bFermerAjout").onclick = () => { $("ajoutConfig").hidden = true; listerDispositions(); };
+$("bCreerConfig").onclick = () => ouvrirFiche();
+$("bModifConfigs").onclick = () => { fermerVoletsConfig(); modeConfigs = "modif"; listerDispositions(); };
+$("bFiniConfigs").onclick = () => { modeConfigs = ""; confirmeRetrait = null; listerDispositions(); };
+$("bAnnulerFiche").onclick = () => { fermerVoletsConfig(); listerDispositions(); };
+$("formDispo").onsubmit = e => {
+  e.preventDefault(); const nom = $("nomDispo").value.trim(), c = ficheConfig;
+  if (!nom) { $("nomDispo").focus(); return dire("Donne un nom à la configuration."); }
+  let ok;
+  if (c?.base) { looksBase[c.base] = { nom, icone: iconeChoisie }; ok = memoire.ecrire("looksBase", looksBase); }
+  else if (c?.perso) { c.perso.nom = nom; c.perso.icone = iconeChoisie; ok = memoire.ecrire("dispositions", dispositions); }
+  else {
+    const d = { nom, icone: iconeChoisie, pile: pileActuelle(), detail: detailActuel(), refuges: $("couche-refuges").checked, ombres: Object.fromEntries(ordre.filter(id => active(id) && cartes[id].ombre).map(id => [id, +cartes[id].ombre.value])) }, i = dispositions.findIndex(y => y.nom.toLowerCase() === nom.toLowerCase());
+    if (i >= 0) dispositions[i] = d; else dispositions.push(d);      // même nom : la configuration est remplacée
+    ok = memoire.ecrire("dispositions", dispositions);
+  }
+  dire(ok ? (c ? "Configuration modifiée." : "Configuration enregistrée.") : "Ce téléphone refuse d'enregistrer.");
+  fermerVoletsConfig(); listerDispositions();
+};
 // Change de configuration sans quitter la 3D : la caméra ne bouge pas, la carte 2D suit l'endroit regardé pour charger les bonnes images
 let tourDispo3D = 0;
 async function disposer3D(d) {
@@ -65,14 +177,6 @@ async function disposer3D(d) {
   const lentes = ordre.filter(id => active(id) && COUCHES[id].satellite).map(id => cartes[id].couche); if (!lentes.length) return;      // images satellite : il faut d'abord la liste des passages
   $("etat3D").textContent = "Chargement de la carte…"; await Promise.race([Promise.all(lentes.map(l => l.verifier())), pause(12000)]).catch(() => {}); if (n !== tourDispo3D || !carte3D) return; $("etat3D").textContent = ""; rhabiller3D();
 }
-$("bDispo").onclick = () => { $("bDispo").hidden = true; $("formDispo").hidden = false; $("nomDispo").focus(); };
-$("formDispo").onsubmit = e => {
-  e.preventDefault(); const nom = $("nomDispo").value.trim(); $("formDispo").hidden = true; $("bDispo").hidden = false; $("nomDispo").value = ""; $("nomDispo").blur(); if (!nom) return;
-  const d = { nom, pile: pileActuelle(), detail: detailActuel(), refuges: $("couche-refuges").checked, ombres: Object.fromEntries(ordre.filter(id => active(id) && cartes[id].ombre).map(id => [id, +cartes[id].ombre.value])) }, i = dispositions.findIndex(y => y.nom.toLowerCase() === nom.toLowerCase());
-  if (i >= 0) dispositions[i] = d; else dispositions.push(d);        // même nom : la disposition est remplacée
-  dire(memoire.ecrire("dispositions", dispositions) ? (i >= 0 ? "Disposition mise à jour." : "Disposition enregistrée.") : "Ce téléphone refuse d'enregistrer."); listerDispositions();
-};
-
 // Le panneau s'efface pendant qu'on règle un fondu. Il revient toujours : quand le doigt se lève n'importe où, ou au plus tard 1,5 s après le dernier mouvement.
 let minuteriePanneau;
 function effacerPanneau(bloc) { $("panneau").classList.add("regle"); bloc.classList.add("tenu"); clearTimeout(minuteriePanneau); minuteriePanneau = setTimeout(montrerPanneau, 1500); }
@@ -106,7 +210,7 @@ const INFOS = {
   cosm: ["Sentiers OSM", "Les sentiers d'OpenStreetMap, dessinés par les contributeurs. Pointillé : sentier. Trait plein : chemin carrossable."],
   alpin: ["Stations", "Les remontées mécaniques viennent de l'IGN, les pistes de ski alpin d'OpenStreetMap. Pistes : trait plein vert, bleu, rouge ou noir. Remontées : trait gris avec des barreaux ; en 3D, le câble et ses pylônes sont à leur vraie hauteur. Les pistes de ski de fond sont dans « Plus d'informations », en tirets fins bordés de blanc. Touche une ligne pour voir son nom."],
   fond: ["Ski de fond", "Les domaines viennent de Nordic France, avec le nombre de pistes ouvertes. Le tracé des pistes vient d'OpenStreetMap : tirets fins bordés de blanc, verts, bleus, rouges ou noirs selon la difficulté, violets quand elle n'est pas indiquée."],
-  configs: ["Mes configurations", "Une configuration retient les cartes affichées, leur ordre et leur transparence. Touche-la pour tout retrouver d'un coup. Le « + » enregistre ce que tu as à l'écran."],
+  configs: ["Mes configurations", "Une configuration retient les cartes affichées, leur ordre et leur transparence. Touche-la pour tout retrouver d'un coup. « Ajouter une configuration » en propose des toutes prêtes, ou garde ce que tu as à l'écran. « Modifier » change son nom et son icône. Appui long : la retirer."],
   zones: ["Hors ligne", "Une zone téléchargée marche sans réseau et en mode avion. « Modifier » ajoute ou enlève des cartes : seul ce qui manque est téléchargé."],
   decor: ["Décor", "En 3D, dessine les arbres, les bâtiments, les remontées, les lignes électriques, les lacs et la roche. Leur place et leur hauteur viennent de l'IGN (BD TOPO, BD Forêt, LiDAR HD). Leur aspect est imaginé : fenêtres, matières, branches et fissures ne sont pas des relevés. Sur données mobiles, seul le plus proche est chargé. Éteins-le si la 3D n'est pas fluide."],
   place: ["Images déjà vues", "L'appli garde les cartes que tu regardes, pour les réafficher plus vite. Tu peux les vider sans perdre tes zones ni tes traces."],

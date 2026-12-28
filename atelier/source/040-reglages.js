@@ -16,7 +16,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 const VERSION = "1.7", CODE_VERSION = 72;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const ESSAI_3D = false;      // version d'essai : montre le bouton « Mesures » de la vue 3D (fluidité, mémoire, téléchargement). À mettre à false avant de publier.
-const NOUVEAUTES = "Thème sombre « Nuit alpine » : panneaux bleu nuit, la carte ne change pas. | À choisir dans ⚙ Réglages, partie Affichage : Clair, Sombre ou Auto (suit le téléphone).";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
+const NOUVEAUTES = "Mes configurations en grandes cases, avec une icône. | « Ajouter une configuration » : des suggestions toutes prêtes, ou la tienne. | « Modifier » : changer le nom et l’icône. | Appui long sur une case : la retirer. | Vue 3D : balaie la carte vers le haut avec deux doigts.";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
   soleil: { nom: "Soleil et ombres", soleil: true, opacite: 100 },
@@ -49,13 +49,16 @@ const SOURCES_INFOS = [
   ["Dénivelé et profil", "IGN : LiDAR HD, complété par le RGE ALTI"], ["Relief 3D", "IGN : LiDAR HD, puis RGE ALTI ; relief mondial Terrain Tiles en attendant"], ["Sentiers et lignes à suivre", "IGN (ski de rando, BD TOPO) et OpenStreetMap"],
   ["Bulletin avalanche", "Météo-France, archive publique data.gouv.fr"], ["Sorties récentes", "Camptocamp et Skitour"], ["Refuges", "refuges.info"], ["Recherche de lieux", "IGN"], ["Radar", "RainViewer"], ["Prévision", "Open-Meteo : Météo-France, puis autres modèles"], ["Neige et pluie tombées", "Open-Meteo : modèles de Météo-France, puis autres modèles"], ["Relais radio", "Réseau Radio Sécurité Dauphiné ; zone calculée par l'appli"],
 ];
-// Mélanges tout prêts : couche -> fondu en %, du dessus vers le dessous
+// Mélanges tout prêts : couche -> fondu en %, du dessus vers le dessous. Proposés dans « Ajouter une configuration » ; les 5 premiers sont déjà dans « Mes configurations » au départ (partie 9)
 const MELANGES = {
   "Ski de rando": { mnthd: 75, ski: 100, pentes: 45, scan25: 100 },
   "Carte IGN": { ski: 90, mnthd: 60, scan25: 100 },
   "Neige récente": { ski: 100, hiver: 85, mnthd: 75 },
   "Photo d'été": { toponymes: 100, routes: 70, photo: 100 },
   "Carte d'hiver": { toponymes: 100, routes: 70, ski: 90, photohiver: 100 },
+  "Randonnée d'été": { cign: 90, mnthd: 60, scan25: 100 },
+  "Soleil et ombres": { soleil: 100, scan25: 100 },
+  "Réseau mobile": { reseau: 45, scan25: 100 },
 };
 // Photos satellite Sentinel-2 (10 m par pixel), servies gratuitement par Microsoft Planetary Computer
 const PC = "https://planetarycomputer.microsoft.com/api/";

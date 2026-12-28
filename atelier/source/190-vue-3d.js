@@ -322,6 +322,17 @@ function fermer3D() {
   $("vue3D").hidden = true; $("zoneCarte").append(barreSoleil); if (soleilDepuis3D) { soleilDepuis3D = false; activer("soleil", false); } if (active("soleil")) rafraichirSoleil();
 }
 $("b3D").onclick = ouvrir3D; $("bFermer3D").onclick = fermer3D;
+/* Deux doigts posés sur la carte qui montent ensemble : la vue 3D s'ouvre, comme quand on incline la carte.
+   Ignoré si les doigts s'écartent ou se rapprochent (zoom), partent de côté (déplacement) ou descendent, et pendant un tracé ou le choix d'une zone. */
+{ let geste3D = null; const doigts = e => [...e.touches].slice(0, 2).map(t => [t.clientX, t.clientY]), ecart = d => Math.hypot(d[0][0] - d[1][0], d[0][1] - d[1][1]);
+  $("carte").addEventListener("touchstart", e => { geste3D = e.touches.length === 2 && $("vue3D").hidden && !document.body.matches(".dessine,.cadrage,.contour") ? { d: doigts(e), t: Date.now() } : null; }, { passive: true, capture: true });
+  $("carte").addEventListener("touchmove", e => {
+    if (!geste3D) return; if (e.touches.length !== 2) { geste3D = null; return; }
+    const d = doigts(e), a = geste3D.d, monte = [0, 1].map(i => a[i][1] - d[i][1]), cote = Math.max(...[0, 1].map(i => Math.abs(d[i][0] - a[i][0])));
+    if (Math.abs(ecart(d) - ecart(a)) > Math.max(40, ecart(a) * .25) || cote > 70 || Math.min(...monte) < -20 || Date.now() - geste3D.t > 1000) { geste3D = null; return; }
+    if (Math.min(...monte) > 70) { geste3D = null; navigator.vibrate?.(20); ouvrir3D(); }
+  }, { passive: true, capture: true });
+  for (const f of ["touchend", "touchcancel"]) $("carte").addEventListener(f, () => { geste3D = null; }, { passive: true, capture: true }); }
 $("surface3D").value = surface;
 const rhabiller3D = () => { preparerMelange(); numeroMelange++; carte3D.getSource("cartes").setTiles(["melange://" + numeroMelange + "/{z}/{x}/{y}"]); };       // redessine les cartes posées sur le relief
 $("surface3D").onchange = () => {
