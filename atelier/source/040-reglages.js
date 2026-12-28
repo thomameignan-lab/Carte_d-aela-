@@ -16,7 +16,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 const VERSION = "1.6", CODE_VERSION = 71;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const ESSAI_3D = false;      // version d'essai : montre le bouton « Mesures » de la vue 3D (fluidité, mémoire, téléchargement). À mettre à false avant de publier.
-const NOUVEAUTES = "Vue 3D réaliste : arbres, bâtiments, remontées, lignes électriques, lacs et roche, placés d’après l’IGN. | Bouton « Décor » en 3D pour tout éteindre. | Carte d’hiver : moins d’à-coups quand on se déplace. | Les Saisies : pistes prévues ouvertes, d’après le bulletin de la station.";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
+const NOUVEAUTES = "Thème sombre « Nuit alpine » : panneaux bleu nuit, la carte ne change pas. | À choisir dans ⚙ Réglages, partie Affichage : Clair, Sombre ou Auto (suit le téléphone).";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
   soleil: { nom: "Soleil et ombres", soleil: true, opacite: 100 },
