@@ -13,7 +13,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "1.6", CODE_VERSION = 71;                // les deux sont écrits par fabrique.sh
+const VERSION = "1.7", CODE_VERSION = 72;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const ESSAI_3D = false;      // version d'essai : montre le bouton « Mesures » de la vue 3D (fluidité, mémoire, téléchargement). À mettre à false avant de publier.
 const NOUVEAUTES = "Thème sombre « Nuit alpine » : panneaux bleu nuit, la carte ne change pas. | À choisir dans ⚙ Réglages, partie Affichage : Clair, Sombre ou Auto (suit le téléphone).";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
