@@ -293,19 +293,21 @@ function elargirAltitudes(proto) {
   proto.getMinMaxElevation = function (id) { const m = origine.call(this, id), t = this.tileManager.getSourceTile(id, true); if (m.minElevation != null && t && id.canonical.z - t.tileID.canonical.z > 1 && t.tileID.canonical.z < ZOOM_RELIEF) { m.minElevation -= 1500; m.maxElevation += 1500; } return m; };
 }
 function ouvrir3D() {
-  fermerFeuille(); arreterLecture(); $("vue3D").hidden = false; reliefsDefinitifs.clear(); aRemplacer = []; $("etat3D").textContent = "Chargement du relief…"; comptes3D = { lidar: 0, trous: 0 };
+  const doux = bascule3D; bascule3D = null;                         // geste à deux doigts : la 3D prend le relais de la carte 2D inclinée, sans écran vide
+  fermerFeuille(); arreterLecture(); $("vue3D").classList.toggle("bascule", !!doux); $("vue3D").hidden = false; reliefsDefinitifs.clear(); aRemplacer = []; $("etat3D").textContent = "Chargement du relief…"; comptes3D = { lidar: 0, trous: 0 };
   setTimeout(() => {                                                 // laisse l'écran s'afficher avant de lancer le moteur
     try {
-      chargerMoteur3D(); const c = carte.getCenter();
-      carte3D = new maplibregl.Map({ container: "carte3D", style: couches3D(), center: [c.lng, c.lat], zoom: Math.min(14.5, Math.max(9, carte.getZoom() - 1)), pitch: 55, maxPitch: 75, minZoom: 8, maxZoom: 18, attributionControl: { compact: true }, pixelRatio: Math.min(2, devicePixelRatio), fadeDuration: 0, maxTileCacheSize: 120, refreshExpiredTiles: false });
+      chargerMoteur3D(); const c = doux ? doux.centre : carte.getCenter(), loin = Math.min(14.5, Math.max(9, carte.getZoom() - 1)), viseTopo = apercuTopo && carte.getBounds().pad(.3).intersects(apercuTopo.bornes);
+      carte3D = new maplibregl.Map({ container: "carte3D", style: couches3D(), center: [c.lng, c.lat], zoom: doux ? Math.min(18, Math.max(8, carte.getZoom() - 1 + Math.log2(doux.grand))) : loin, pitch: doux ? doux.angle : 55, maxPitch: 75, minZoom: 8, maxZoom: 18, attributionControl: { compact: true }, pixelRatio: Math.min(2, devicePixelRatio), fadeDuration: 0, maxTileCacheSize: 120, refreshExpiredTiles: false });
       carte3D.once("load", () => carte3D && carte3D.setSourceTileLodParams(6, 1.5));   // moins de détail au loin
       carte3D.once("load", () => carte3D && elargirAltitudes(Object.getPrototypeOf(carte3D.terrain)));
-      if (apercuTopo && carte.getBounds().pad(.3).intersects(apercuTopo.bornes)) carte3D.once("load", () => habiller3DTopo(true));
+      if (viseTopo) carte3D.once("load", () => habiller3DTopo(true));
+      if (doux) finirBascule3D(loin, !viseTopo);
       carte3D.on("moveend", tenirCamera); carte3D.once("idle", tenirCamera); carte3D.once("load", bientotNoms3D); carte3D.once("load", poserAlpin3D); carte3D.once("load", placerMoi3D); carte3D.once("load", habillerDessin3D); carte3D.once("load", poserDecor); carte3D.on("moveend", bientotNoms3D);
       carte3D.once("load", () => { $("vue3D").append(barreSoleil); habillerSoleil3D(); }); carte3D.on("moveend", () => { if (active("soleil")) { ecrireSoleil(); calculerCentre(); } });
       carte3D.on("error", () => {});              // une image manquante n'arrête pas la vue
       annoncerRelief();
-    } catch { $("etat3D").textContent = "Cet appareil ne peut pas afficher la 3D."; }
+    } catch { if (doux) { $("vue3D").classList.remove("bascule"); redresser2D(true); } $("etat3D").textContent = "Cet appareil ne peut pas afficher la 3D."; }
   }, 60);
 }
 // Topo ouvert, en 3D : la trace violette, le départ et le sommet ; la caméra regarde du départ vers le sommet
@@ -319,21 +321,47 @@ function fermer3D() {
   for (const m of reperes3D) m.remove(); reperes3D = []; for (const m of poignees3D) m.remove(); poignees3D = []; trait3D = null; moi3D?.remove(); moi3D = null;
   if (carte3D) { const c = carte3D.getCenter(), z = Math.round(carte3D.getZoom() + 1); carte3D.remove(); carte3D = null; carte.setView([c.lat, c.lng], z, { animate: false }); }   // libère la mémoire et garde l'endroit
   reglerDessin3D(); if (enDessin) { rafraichir(); chargerItineraires(); }
+  $("vue3D").classList.remove("bascule", "fondu"); redresser2D(true);
   $("vue3D").hidden = true; $("zoneCarte").append(barreSoleil); if (soleilDepuis3D) { soleilDepuis3D = false; activer("soleil", false); } if (active("soleil")) rafraichirSoleil();
 }
 $("b3D").onclick = ouvrir3D; $("bFermer3D").onclick = fermer3D;
-/* Deux doigts posés sur la carte qui montent ensemble : la vue 3D s'ouvre, comme quand on incline la carte.
+/* Deux doigts posés sur la carte qui montent ensemble : la carte 2D s'incline sous les doigts, puis la vue 3D prend le relais au même angle.
    Ignoré si les doigts s'écartent ou se rapprochent (zoom), partent de côté (déplacement) ou descendent, et pendant un tracé ou le choix d'une zone. */
+let bascule3D = null;                                                // { angle, centre, grand } : la 3D part de là où la carte inclinée s'est arrêtée
+const perspective2D = () => 1.5 * innerHeight;                       // même perspective que la caméra 3D (champ de vision de 37°)
+function redresser2D(net) {                                          // remet la carte 2D à plat ; net : tout de suite (cachée derrière la 3D)
+  const s = $("carte").style; if (!s.transform) return $("zoneCarte").classList.remove("penche");
+  s.transition = net ? "" : "transform .25s ease-out"; s.transform = "";
+  setTimeout(() => { if (s.transform) return; s.transition = ""; s.transformOrigin = ""; $("zoneCarte").classList.remove("penche"); }, net ? 0 : 260);
+}
+function finirBascule3D(loin, bouger) {                              // relief prêt : fondu de la carte inclinée vers la 3D, puis la caméra finit de s'incliner
+  const m = carte3D; let fait = false;
+  const montrer = () => {
+    if (fait || m !== carte3D) return; fait = true; $("vue3D").classList.add("fondu"); $("vue3D").classList.remove("bascule");
+    setTimeout(() => { $("vue3D").classList.remove("fondu"); if (m !== carte3D) return; redresser2D(true); if (bouger) m.easeTo({ pitch: 55, zoom: loin, duration: 900 }); }, 380);
+  };
+  m.once("idle", montrer); setTimeout(montrer, 2500);              // sans réseau, le relief peut ne jamais finir : on montre quand même
+}
 { let geste3D = null; const doigts = e => [...e.touches].slice(0, 2).map(t => [t.clientX, t.clientY]), ecart = d => Math.hypot(d[0][0] - d[1][0], d[0][1] - d[1][1]);
+  const finGeste = () => { const g = geste3D; geste3D = null; if (!g?.penche) return; if (g.angle >= 20) { bascule3D = { angle: g.angle, centre: g.centre, grand: g.grand }; navigator.vibrate?.(20); ouvrir3D(); } else redresser2D(); };
   $("carte").addEventListener("touchstart", e => { geste3D = e.touches.length === 2 && $("vue3D").hidden && !document.body.matches(".dessine,.cadrage,.contour") ? { d: doigts(e), t: Date.now() } : null; }, { passive: true, capture: true });
   $("carte").addEventListener("touchmove", e => {
-    if (!geste3D) return; if (e.touches.length !== 2) { geste3D = null; return; }
-    const d = doigts(e), a = geste3D.d, monte = [0, 1].map(i => a[i][1] - d[i][1]), cote = Math.max(...[0, 1].map(i => Math.abs(d[i][0] - a[i][0])));
-    if (Math.abs(ecart(d) - ecart(a)) > Math.max(40, ecart(a) * .25) || cote > 70 || Math.min(...monte) < -20 || Date.now() - geste3D.t > 1000) { geste3D = null; return; }
-    if (Math.min(...monte) > 70) { geste3D = null; navigator.vibrate?.(20); ouvrir3D(); }
+    if (!geste3D) return; if (e.touches.length !== 2) return finGeste();
+    const d = doigts(e), a = geste3D.d, monte = Math.min(...[0, 1].map(i => a[i][1] - d[i][1])), cote = Math.max(...[0, 1].map(i => Math.abs(d[i][0] - a[i][0])));
+    const rate = Math.abs(ecart(d) - ecart(a)) > Math.max(40, ecart(a) * .25) || cote > 70 || monte < -20;
+    if (!geste3D.penche) {
+      if (rate || Date.now() - geste3D.t > 1000) { geste3D = null; return; }
+      if (monte < 12) return;
+      const z = $("carte").getBoundingClientRect(), o = [innerWidth / 2 - z.left, innerHeight / 2 - z.top];     // le centre de l'écran 3D, vu depuis la carte 2D
+      Object.assign(geste3D, { penche: true, depart: monte, angle: 0, grand: 1, bas: Math.max(1, z.height - o[1]), centre: carte.containerPointToLatLng(o) });
+      $("zoneCarte").classList.add("penche"); const s = $("carte").style; s.transition = ""; s.transformOrigin = o[0] + "px " + o[1] + "px";
+    } else if (rate) { geste3D = null; return redresser2D(); }
+    e.stopPropagation();                                             // la carte 2D ne glisse plus sous les doigts : elle s'incline
+    const g = geste3D, p = perspective2D(), r = (g.angle = Math.max(0, Math.min(55, (monte - g.depart) * .35))) * Math.PI / 180;
+    g.grand = Math.max(1, p / (p * Math.cos(r) + g.bas * Math.sin(r)));            // agrandie juste assez pour que son bord bas reste en bas de l'écran
+    $("carte").style.transform = "perspective(" + p + "px) rotateX(" + g.angle + "deg) scale(" + g.grand + ")";
   }, { passive: true, capture: true });
-  for (const f of ["touchend", "touchcancel"]) $("carte").addEventListener(f, () => { geste3D = null; }, { passive: true, capture: true }); }
-$("surface3D").value = surface;
+  for (const f of ["touchend", "touchcancel"]) $("carte").addEventListener(f, finGeste, { passive: true, capture: true }); }
 const rhabiller3D = () => { preparerMelange(); numeroMelange++; carte3D.getSource("cartes").setTiles(["melange://" + numeroMelange + "/{z}/{x}/{y}"]); };       // redessine les cartes posées sur le relief
 $("surface3D").onchange = () => {
   surface = +$("surface3D").value; garderReglage("surface3D", surface); if (!carte3D) return; viserDecor(); rhabiller3D(); aRemplacer = []; lacherCamera();

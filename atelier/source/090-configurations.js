@@ -60,7 +60,9 @@ const ICONE_MELANGE = { "Ski de rando": "rando", "Carte IGN": "carte", "Neige r�
 const MELANGES_DEPART = ["Ski de rando", "Carte IGN", "Neige récente", "Photo d'été", "Carte d'hiver"];   // celles que chacun a au départ ; les autres attendent dans les suggestions
 const MELANGES_NOUVEAUX = ["Randonnée d'été", "Soleil et ombres", "Réseau mobile"];                       // marquées « nouvelle » dans les suggestions
 let configsBase = memoire.lire("configsBase", MELANGES_DEPART).filter(n => MELANGES[n]);                  // les toutes prêtes ajoutées, dans l'ordre
-let looksBase = memoire.lire("looksBase", {});                                                           // nom et icône changés d'une toute prête : { "Ski de rando": { nom, icone } }
+let looksBase = memoire.lire("looksBase", {});
+let suggestionsRetirees = memoire.lire("suggestionsRetirees", []);                                       // suggestions qu'on ne veut plus voir (restent dans Mes configurations si ajoutées)
+let modeSugg = false, confirmeSugg = null, minuterieSugg;                                                           // nom et icône changés d'une toute prête : { "Ski de rando": { nom, icone } }
 let modeConfigs = "", confirmeRetrait = null, minuterieRetrait, minuterieAppui, doigtPose = false, tempsDoigtLeve = 0, ficheConfig = null, iconeChoisie = "rando";
 const dessinIcone = cle => `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONES_CONFIG[cle] || ICONES_CONFIG.carte)[1]}</svg>`;
 function mesConfigs() {                                            // toutes les cases, dans l'ordre : toutes prêtes ajoutées, puis les miennes
@@ -126,14 +128,42 @@ function retirerConfig(c) {
   confirmeRetrait = null; if (!mesConfigs().length) modeConfigs = ""; dire("Configuration retirée."); listerDispositions();
 }
 function listerSuggestions() {                                     // les toutes prêtes, en cases ; celles déjà ajoutées sont grisées
-  $("suggestions").replaceChildren(...Object.keys(MELANGES).map(n => {
+  const noms = Object.keys(MELANGES).filter(n => !suggestionsRetirees.includes(n));
+  if (!noms.length) modeSugg = false;
+  $("suggestions").classList.toggle("cfgModeRetrait", modeSugg);
+  $("suggestions").replaceChildren(...noms.map(n => {
     const deja = configsBase.includes(n), b = el("button", null, "cfgCase" + (deja ? " cfgDeja" : "")); b.type = "button"; b.innerHTML = dessinIcone(ICONE_MELANGE[n] || "carte"); b.append(el("span", n));
-    if (deja) { b.disabled = true; b.setAttribute("aria-label", n + " : déjà ajoutée"); b.append(el("i", "✓", "cfgCoche")); return b; }
-    if (MELANGES_NOUVEAUX.includes(n)) b.append(el("i", "nouvelle", "cfgNouv"));
-    b.onclick = () => { configsBase.push(n); memoire.ecrire("configsBase", configsBase); $("ajoutConfig").hidden = true; appliquerDisposition({ nom: n, pile: Object.entries(MELANGES[n]) }); dire("Configuration ajoutée."); listerDispositions(); };
+    b.oncontextmenu = e => e.preventDefault();                     // pas de menu du téléphone sur l'appui long
+    if (modeSugg) {                                                // retrait : deux touchers retirent la case des suggestions
+      b.setAttribute("aria-label", "Retirer des suggestions : " + n);
+      if (confirmeSugg === n) { b.classList.add("cfgConfirme"); b.replaceChildren(el("b", "Retirer ?"), el("span", "Touche encore")); }
+      else b.append(el("i", "×", "cfgCroix"));
+      b.onclick = () => {
+        if (justeApresAppuiLong()) return;
+        if (confirmeSugg !== n) { confirmeSugg = n; clearTimeout(minuterieSugg); minuterieSugg = setTimeout(() => { confirmeSugg = null; listerSuggestions(); }, 3000); return listerSuggestions(); }
+        suggestionsRetirees.push(n); memoire.ecrire("suggestionsRetirees", suggestionsRetirees); confirmeSugg = null; dire("Suggestion retirée."); listerSuggestions();
+      };
+      return b;
+    }
+    if (deja) { b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-label", n + " : déjà ajoutée"); b.append(el("i", "✓", "cfgCoche")); b.onclick = () => {}; }
+    else {
+      if (MELANGES_NOUVEAUX.includes(n)) b.append(el("i", "nouvelle", "cfgNouv"));
+      b.onclick = () => { if (justeApresAppuiLong()) return; configsBase.push(n); memoire.ecrire("configsBase", configsBase); $("ajoutConfig").hidden = true; appliquerDisposition({ nom: n, pile: Object.entries(MELANGES[n]) }); dire("Configuration ajoutée."); listerDispositions(); };
+    }
+    b.onpointerdown = e => {                                       // appui long : les croix apparaissent
+      const x0 = e.clientX, y0 = e.clientY; clearTimeout(minuterieAppui);
+      minuterieAppui = setTimeout(() => { doigtPose = true; const leve = () => { doigtPose = false; tempsDoigtLeve = Date.now(); }; addEventListener("pointerup", leve, { capture: true, once: true }); addEventListener("pointercancel", leve, { capture: true, once: true }); navigator.vibrate?.(30); modeSugg = true; confirmeSugg = null; listerSuggestions(); }, 550);
+      b.onpointermove = m => { if (Math.hypot(m.clientX - x0, m.clientY - y0) > 12) clearTimeout(minuterieAppui); };
+    };
+    b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(minuterieAppui);
     return b;
   }));
+  $("aideSugg").textContent = modeSugg ? "Touche une case deux fois pour la retirer des suggestions. Elle reste dans tes configurations." : "Touche une case pour l'ajouter à tes configurations. Appui long : retirer des suggestions.";
+  $("bFiniSugg").hidden = !modeSugg; $("bCreerConfig").hidden = modeSugg;
+  $("bRemettreSugg").hidden = modeSugg || !suggestionsRetirees.length;
 }
+$("bFiniSugg").onclick = () => { modeSugg = false; confirmeSugg = null; listerSuggestions(); };
+$("bRemettreSugg").onclick = () => { suggestionsRetirees = []; memoire.ecrire("suggestionsRetirees", suggestionsRetirees); dire("Suggestions remises."); listerSuggestions(); };
 function fermerVoletsConfig() { $("ajoutConfig").hidden = true; $("formDispo").hidden = true; $("nomDispo").blur(); }
 function ouvrirFiche(c) {                                          // c : la configuration à modifier ; rien : en créer une avec ce qui est à l'écran
   fermerVoletsConfig(); modeConfigs = ""; ficheConfig = c || null; iconeChoisie = c?.icone || "rando";
@@ -150,7 +180,7 @@ function dessinerIcones() {
   const a = el("div", null, "cfgCase"); a.innerHTML = dessinIcone(iconeChoisie); a.append(el("span", $("nomDispo").value.trim() || "Nom")); $("apercuConfig").replaceChildren(a);
 }
 $("nomDispo").oninput = dessinerIcones;
-$("bDispo").onclick = () => { fermerVoletsConfig(); modeConfigs = ""; $("ajoutConfig").hidden = false; listerDispositions(); $("ajoutConfig").scrollIntoView({ block: "nearest" }); };
+$("bDispo").onclick = () => { fermerVoletsConfig(); modeConfigs = ""; modeSugg = false; confirmeSugg = null; $("ajoutConfig").hidden = false; listerDispositions(); $("ajoutConfig").scrollIntoView({ block: "nearest" }); };
 $("bFermerAjout").onclick = () => { $("ajoutConfig").hidden = true; listerDispositions(); };
 $("bCreerConfig").onclick = () => ouvrirFiche();
 $("bModifConfigs").onclick = () => { fermerVoletsConfig(); modeConfigs = "modif"; listerDispositions(); };
