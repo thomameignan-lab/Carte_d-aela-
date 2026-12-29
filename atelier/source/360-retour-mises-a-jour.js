@@ -5,12 +5,12 @@ function retour() {
   if (dessinSorties) { annulerZoneSorties(); return true; }
   if (cadrage) { $("bZoneNon").click(); return true; }
   if (viseur) { quitterViseur(); return true; }
-  if (!$("vue3D").hidden) { if (carte3D && enDessin) basculerDessin(false); else fermer3D(); return true; }
   if (!$("detailTopo").hidden && !$("pSorties").hidden && $("panneau").classList.contains("ouvert")) { fermerTopo(); return true; }
   if ($("panneau").classList.contains("ouvert") && !$("bRetourTitre").hidden) { $("bRetourTitre").click(); return true; }
   if (bande.ouverte) { fermerBande(); return true; }
   if ($("panneau").classList.contains("ouvert")) { fermerOuBande(); return true; }
   if (document.querySelector(".leaflet-popup")) { carte.closePopup(); return true; }
+  if (!$("vue3D").hidden) { if (carte3D && enDessin) basculerDessin(false); else fermer3D(); return true; }
   if (enDessin) { basculerDessin(false); return true; }
   return false;
 }
