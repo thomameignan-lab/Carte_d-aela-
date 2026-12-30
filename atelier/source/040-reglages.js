@@ -16,7 +16,7 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 const VERSION = "1.10", CODE_VERSION = 75;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const ESSAI_3D = false;      // version d'essai : montre le bouton « Mesures » de la vue 3D (fluidité, mémoire, téléchargement). À mettre à false avant de publier.
-const NOUVEAUTES = "Vue 3D : les mêmes menus qu’à plat (recherche, boutons, barre du bas). | Incline la carte avec deux doigts : elle passe en 3D sans coupure. Remets-la à plat pour revenir. | Le bouton 3D devient 2D pour revenir à la carte. | Les réglages de la 3D (relief, noms, décor, nord) sont dans « Carte ».";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
+const NOUVEAUTES = "Thème clair : les courbes de niveau du fond sont plus discrètes.";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
   soleil: { nom: "Soleil et ombres", soleil: true, opacite: 100 },
