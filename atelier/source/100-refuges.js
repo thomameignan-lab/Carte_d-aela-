@@ -19,19 +19,19 @@ async function chargerRefuges() {
     const recus = (await r.json()).features || [];
     recus.forEach(ajouterRefuge);
     if (numero === demandeRefuges) etatRefuges(recus.length >= 250 ? "liste partielle, zoome" : "");
-  } catch { if (numero === demandeRefuges) etatRefuges(navigator.onLine ? "ne répond pas" : "hors ligne", navigator.onLine); }
+  } catch { if (numero === demandeRefuges) etatRefuges(souciReseau(), navigator.onLine); }
 }
 function ajouterRefuge(f) {
   const p = f.properties, type = TYPES_REFUGE[p.type?.id];
   if (!type || refugesVus.has(p.id)) return;
   refugesVus.add(p.id);
   const pos = L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]);
-  L.marker(pos, { title: p.nom, autoPanOnFocus: false, icon: L.divIcon({ className: "", iconSize: [26, 26], html: `<div class="refuge" style="width:26px;height:26px;background:${type.couleur}">${type.lettre}</div>` }) })
+  L.marker(pos, { typeRefuge: p.type.id, title: p.nom, autoPanOnFocus: false, icon: L.divIcon({ className: "", iconSize: [26, 26], html: `<div class="refuge" style="width:26px;height:26px;background:${type.couleur}">${type.lettre}</div>` }) })
     .bindPopup(() => {
       const d = el("div"); d.append(el("b", p.nom));
       const info = t => d.append(el("div", t));
       info(type.nom + (p.coord?.alt ? ", " + p.coord.alt + " m" : ""));
-      if (p.etat?.valeur) { const e = el("div", "État : " + p.etat.valeur); e.style.cssText = "color:#c0182b;font-weight:600"; d.append(e); }
+      if (p.etat?.valeur) { const e = el("div", "État : " + p.etat.valeur); e.style.cssText = "color:var(--stop);font-weight:600"; d.append(e); }
       if (p.places?.valeur != null) info("Places : " + p.places.valeur);
       const c = p.info_comp || {};
       for (const [cle, nom] of [["poele", "Poêle"], ["cheminee", "Cheminée"], ["couvertures", "Couvertures"], ["eau", "Eau à proximité"], ["manque_un_mur", "Manque un mur"]])

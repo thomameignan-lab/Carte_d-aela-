@@ -1,0 +1,4 @@
+/* ===== BALISES : le bloc « Mesuré » d'une fiche (332). Couleurs de l'appli, donc clair et sombre sans rien ajouter ===== */
+.blocMesure h3{margin:14px 0 4px;font-size:16px} .ligneMesure{padding:8px 0;border-top:1px solid var(--line)} .ligneMesure>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px} .ligneMesure b{min-width:0;overflow-wrap:anywhere} .ligneMesure>div:first-child small{flex:none}
+.ligneMesure small{display:block;color:var(--mute);font-size:13px;line-height:1.35} .ventMesureur{display:flex;align-items:center;gap:8px;font-size:16px;margin:2px 0} .ventMesureur i{font-style:normal;font-weight:800;font-size:20px;line-height:1}
+.ligneMesure .vieilleMesure,.ligneMesure .mesureAVerifier{color:var(--ink);font-weight:600} .ligneMesure .mesureAVerifier{border-left:3px solid var(--stop);padding-left:8px;margin-top:3px} .blocMesure .note a{display:inline-block;padding:13px 0}

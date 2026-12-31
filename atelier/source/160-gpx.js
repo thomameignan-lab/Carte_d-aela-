@@ -28,34 +28,9 @@ async function exporterTraces(nom, liste) {           // une ou plusieurs traces
   } finally { exportEnCours = false; }
 }
 $("bExport").onclick = () => {
-  const liste = profil.length ? profil : geometrie(points).map(p => ({ lat: p[0], lon: p[1] })), nom = $("nom").value.trim() || "Trace ski de rando";
+  const liste = pointsAExporter(), nom = $("nom").value.trim() || "Trace ski de rando";
   enregistrerGPX(nom, [pisteGPX(nom, ouverte.couleur, liste)]); if (!window.Android && !window.IPhone) dire(profil.length ? "GPX exporté dans les téléchargements." : "GPX exporté, mais sans les altitudes.");
 };
 $("bImport").onclick = () => $("fichier").click();
 $("fichier").onchange = e => { const l = [...e.target.files]; e.target.value = ""; importerGPX(l); };
-async function importerGPX(fichiers) {                             // chaque élément a un nom et un texte, comme un fichier
-  let n = 0, alleges = 0, derniere;
-  for (const f of fichiers) {
-    const doc = new DOMParser().parseFromString(await f.text(), "text/xml"), base = f.name.replace(/\.gpx$/i, "");
-    let blocs = [...doc.getElementsByTagNameNS("*", "trk")].map(t => [t, "trkpt"]); if (!blocs.length) blocs = [...doc.getElementsByTagNameNS("*", "rte")].map(t => [t, "rtept"]);
-    let dossier = null;                               // un fichier de plusieurs traces devient un dossier
-    for (const [bloc, balise] of blocs) {
-      const lus = [...bloc.getElementsByTagNameNS("*", balise)].map(p => [parseFloat(p.getAttribute("lat")), parseFloat(p.getAttribute("lon"))]).filter(p => p.every(Number.isFinite));
-      if (lus.length < 2) continue;
-      // Allègement : on augmente la tolérance jusqu'à passer sous MAX_POINTS_GPX
-      let garde = lus;
-      if (lus.length > MAX_POINTS_GPX) {
-        const plans = lus.map(p => carte.project(p, 18)); alleges++;
-        for (let tol = 2; garde.length > MAX_POINTS_GPX; tol *= 1.4) garde = L.LineUtil.simplify(plans, tol).map(p => { const q = carte.unproject(p, 18); return [q.lat, q.lng]; });
-      }
-      const titre = [...bloc.children].find(x => x.localName === "name")?.textContent.trim();
-      derniere = creerTrace(blocs.length > 1 && titre ? titre : base, garde); n++;
-      const c = bloc.getElementsByTagNameNS(ESPACE_GPX, "couleur")[0]?.textContent; if (/^#[0-9a-f]{6}$/i.test(c || "")) derniere.couleur = c;
-      if (blocs.length > 1) derniere.dossier = (dossier ||= creerDossier([...(doc.querySelector("metadata")?.children || [])].find(x => x.localName === "name")?.textContent.trim() || base)).id;
-    }
-  }
-  if (!n) { dire("Aucune trace trouvée."); return false; }
-  ouvrirTrace(derniere); if (n > 1) cadrer(traces.filter(t => t.visible));
-  dire((n > 1 ? n + " traces importées" : "Trace importée") + (alleges ? ", points allégés." : ".")); return true;
-}
-
+// importerGPX(fichiers) : voir 165-import-gpx.js

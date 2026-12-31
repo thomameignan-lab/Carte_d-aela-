@@ -147,9 +147,28 @@ public class MainActivity extends Activity {
       } else { Telechargement.actif = false; web.postDelayed(new Runnable() { public void run() { if (!Telechargement.actif) stopService(new Intent(MainActivity.this, Telechargement.class)); } }, 1500); if (vraieVue != View.VISIBLE) web.dispatchWindowVisibilityChanged(vraieVue); }
     } }); }
     @JavascriptInterface public boolean traceActive() { return Trace.notes(MainActivity.this).getBoolean("actif", false); }
-    @JavascriptInterface public String traceTexte() { try { File f = Trace.fichier(MainActivity.this); return f.exists() ? new String(Maj.lire(new FileInputStream(f)), "UTF-8") : ""; } catch (IOException e) { return ""; } }
-    @JavascriptInterface public void traceEffacer() { if (!traceActive()) Trace.fichier(MainActivity.this).delete(); }
+    @JavascriptInterface public String traceTexte() { return Trace.lire(MainActivity.this); }
+    @JavascriptInterface public void traceEffacer() { if (!traceActive()) Trace.effacer(MainActivity.this); }
+    /** Faux si le téléphone a coupé l'enregistrement et qu'il n'a pas pu repartir. */
+    @JavascriptInterface public boolean traceVivante() { return Trace.vivant; }
+    /** Mesure de la batterie : relevés de la dernière sortie, et essai qui alterne ancien et nouveau rythme (pris en compte à la sortie suivante). */
+    @JavascriptInterface public String traceBatterie() { try { File f = Trace.fichierBatterie(MainActivity.this); return f.exists() ? new String(Maj.lire(new FileInputStream(f)), "UTF-8") : ""; } catch (IOException e) { return ""; } }
+    @JavascriptInterface public boolean traceEnEssai() { return Trace.notes(MainActivity.this).getBoolean("essai", false); }
+    @JavascriptInterface public void traceEssai(boolean oui) { Trace.notes(MainActivity.this).edit().putBoolean("essai", oui).commit(); }
     @JavascriptInterface public void gps(final boolean oui) { runOnUiThread(new Runnable() { public void run() { voulu = oui; if (oui) allumerGps(true); else eteindreGps(); } }); }
+    /** FACULTATIF. Photo prise par la page : un JPEG en base64, rangé dans la galerie (Images / Carte d'Aëla). Rend un texte vide si tout va bien, « ancien » si ce téléphone est trop vieux (avant Android 10) : la page prend alors l'autre chemin. */
+    @JavascriptInterface public String enregistrerImage(String nom, String base64) {
+      if (android.os.Build.VERSION.SDK_INT < 29) return "ancien";
+      android.content.ContentResolver r = getContentResolver(); Uri u = null;
+      try {
+        byte[] o = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put("_display_name", nom); v.put("mime_type", "image/jpeg"); v.put("relative_path", "Pictures/Carte d'Aëla"); v.put("is_pending", 1);
+        u = r.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+        try (OutputStream s = r.openOutputStream(u)) { s.write(o); }
+        v.clear(); v.put("is_pending", 0); r.update(u, v, null, null); return "";
+      } catch (Exception e) { if (u != null) try { r.delete(u, null, null); } catch (Exception x) { /* tant pis */ } return "La photo n'a pas pu être enregistrée."; }
+    }
     @JavascriptInterface public void enregistrer(final String nom, final String texte) {
       runOnUiThread(new Runnable() { public void run() {
         gpx = texte;
@@ -198,7 +217,7 @@ public class MainActivity extends Activity {
     }
     if (demander && android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED && !Trace.notes(this).getBoolean("avis", false)) { Trace.notes(this).edit().putBoolean("avis", true).commit(); requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, TRACE); return; }
     if (!((LocationManager) getSystemService(LOCATION_SERVICE)).isProviderEnabled(LocationManager.GPS_PROVIDER)) { traceRefusee("Active la localisation du téléphone, puis recommence."); return; }
-    try { Trace.fichier(this).delete(); Trace.demarrer(this); Trace.notes(this).edit().putBoolean("actif", true).commit(); web.evaluateJavascript("suivreTrace()", null); }
+    try { Trace.effacer(this); Trace.demarrer(this, false); Trace.notes(this).edit().putBoolean("actif", true).commit(); web.evaluateJavascript("suivreTrace()", null); }
     catch (Exception e) { traceRefusee("Ce téléphone refuse l\u2019enregistrement."); }
   }
   private void traceRefusee(String t) { web.evaluateJavascript("traceRefusee('" + t + "')", null); }
@@ -212,7 +231,23 @@ public class MainActivity extends Activity {
     voulu = false; web.evaluateJavascript("gpsRefuse('Position refusée. Autorise-la dans les réglages Android de l\u2019appli.')", null);
   }
   @Override protected void onPause() { super.onPause(); if (ecoute) eteindreGps(); }
-  @Override protected void onResume() { super.onResume(); if (voulu) allumerGps(false); }
+  @Override protected void onResume() { super.onResume(); if (voulu) allumerGps(false); reprendreTrace(); }
+
+  /** Sortie en cours, mais service disparu (appli fermée par le téléphone) : on repart, à la suite des points déjà écrits. Android ne l'autorise que lorsque l'appli est à l'écran. */
+  private void reprendreTrace() {
+    if (Trace.vivant || !Trace.notes(this).getBoolean("actif", false) || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
+    try { Trace.demarrer(this, true); } catch (Exception e) { /* la page dira que l'enregistrement est coupé */ }
+  }
+
+  // ---- Pendant un enregistrement, page cachée : ses minuteries dorment. Sinon chaque réveil du GPS lui ferait refaire des calculs que personne ne voit
+  private boolean cachee = false; private final android.os.Handler minuterie = new android.os.Handler();
+  @Override protected void onStop() {
+    super.onStop(); cachee = true;
+    minuterie.postDelayed(new Runnable() { public void run() {      // 5 s de délai : la page finit d'abord de ranger ses affaires
+      if (cachee && demarree && !Telechargement.actif && Trace.notes(MainActivity.this).getBoolean("actif", false)) web.pauseTimers();
+    } }, 5000);
+  }
+  @Override protected void onStart() { super.onStart(); cachee = false; web.resumeTimers(); }
 
   @Override protected void onActivityResult(int code, int res, Intent d) {
     super.onActivityResult(code, res, d);

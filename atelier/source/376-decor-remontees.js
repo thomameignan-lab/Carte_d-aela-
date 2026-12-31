@@ -15,7 +15,7 @@ const REM_TYPES = {      // g : demi-écart des deux câbles (m) ; pas : mètres
   tapis: { auSol: .35 }, funiculaire: { auSol: .5 }, rail: { auSol: .7 },
 };
 const REM_COULEURS = [[140, 56, 50], [58, 80, 110], [62, 90, 78], [74, 79, 86], [104, 122, 140], [124, 127, 130]];
-const REM_MAILLE = 13, REM_ZOOM_SOL = 14, REM_PRES = { pylone: 420, siege: 240, cabine: 320 }, REM_LOIN = 3500;      // distances en mètres : modèle fin, et disparition des véhicules
+const REM_GARDE = "rem5-", LIGNES_GARDE = "elec2-", REM_MAILLE = 13, REM_ZOOM_SOL = 14, REM_PRES = { pylone: 420, siege: 240, cabine: 320 }, REM_LOIN = 3500;      // distances en mètres : modèle fin, et disparition des véhicules
 const REM = { gl: null, usagers: 0, lignes: new Map(), enCours: new Map(), sols: new Map(), sale: true, image: 0, vues: [], signe: -1, oeil: [1e9, 0, 0] };
 const remCode = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
 function remSouffle() { let t = performance.now(); return async () => { if (performance.now() - t > 8) { await new Promise(r => setTimeout(r)); await decor.calme(); t = performance.now(); } }; }      // rend la main au téléphone toutes les 8 ms
@@ -314,7 +314,7 @@ function remSansDouble(l) { const d = (p, q) => Math.hypot(...remMetres(p, q)) <
 decor.ajouter({
   nom: "remontees", maille: REM_MAILLE, rayon: 3500, rayonEco: 1200,
   async charger(c) {
-    const cle = "rem5-" + c.z + "-" + c.x + "-" + c.y, garde = await gardeDecor.lire(cle), souffle = remSouffle(), o = decor.o; let l = garde && (Date.now() - garde.quand < 60 * 86400000 || !navigator.onLine) ? garde.l : null;
+    const cle = REM_GARDE + c.z + "-" + c.x + "-" + c.y, garde = await gardeDecor.lire(cle), souffle = remSouffle(), o = decor.o; let l = garde && (Date.now() - garde.quand < 60 * 86400000 || !navigator.onLine) ? garde.l : null;
     if (!l) try { const f = (await remCablesBruts(c.z, c.x, c.y)).filter(f => f.geometry && !/projet|construction/i.test(f.properties.etat_de_l_objet || "")); let manque = false; l = []; for (const q of f) { if (c.arret.signal.aborted) throw new Error("arrêt"); try { const b = await remLire(q); if (b) l.push(b); } catch { manque = true; } await souffle(); } l = remSansDouble(l); await remBatiments(l, c.arret.signal).catch(() => { manque = true; }); for (const b of l) remPlacer(b); if (!manque) gardeDecor.ecrire(cle, { quand: Date.now(), l }); } catch (e) { if (!garde) throw e; l = garde.l; }
     const sortie = []; for (const b of l) { if (decor.o !== o) throw new Error("origine déplacée"); const deja = REM.lignes.get(b.id); sortie.push(deja?.o === o ? deja : remBatir(b)); await souffle(); } return sortie.length ? sortie : null;
   },
@@ -346,7 +346,7 @@ const remTension = kv => kv >= 380 ? { e: 8.5, r: [8.5, 10.5, 8], i: 3.6, d: tru
 decor.ajouter({
   nom: "lignes", maille: REM_MAILLE, rayon: 3500, rayonEco: 1200,
   async charger(c) {
-    const B = bornesCase(c.z, c.x, c.y), cle = "elec2-" + c.z + "-" + c.x + "-" + c.y, garde = await gardeDecor.lire(cle), o = decor.o, dedans = p => p[0] >= B[0] && p[0] < B[2] && p[1] >= B[1] && p[1] < B[3]; let d = garde && (Date.now() - garde.quand < 90 * 86400000 || !navigator.onLine) ? garde : null;
+    const B = bornesCase(c.z, c.x, c.y), cle = LIGNES_GARDE + c.z + "-" + c.x + "-" + c.y, garde = await gardeDecor.lire(cle), o = decor.o, dedans = p => p[0] >= B[0] && p[0] < B[2] && p[1] >= B[1] && p[1] < B[3]; let d = garde && (Date.now() - garde.quand < 90 * 86400000 || !navigator.onLine) ? garde : null;
     if (!d) try {      // on déborde de 1,5 km : il faut connaître le pylône suivant, dans la case voisine
       const L = await wfsDecor("BDTOPO_V3:ligne_electrique", B, c.arret.signal), M = [B[0] - .0195, B[1] - .0135, B[2] + .0195, B[3] + .0135], dans = p => p && p[0] > M[0] && p[0] < M[2] && p[1] > M[1] && p[1] < M[3], court = v => +v.toFixed(7); d = { quand: Date.now(), l: [], p: [] };
       if (L.length) {

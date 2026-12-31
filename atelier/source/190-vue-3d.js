@@ -20,7 +20,7 @@ async function morceauImage(url, zMin, zMax, z, x, y, secours, verifierVide) {
 }
 let melange3D = [];                                              // photo des couches affichées à l'ouverture de la vue 3D
 function preparerMelange() {
-  melange3D = ordre.filter(id => id !== "toponymes" && active(id) && carte.hasLayer(cartes[id].couche)).reverse().map(id => ({ def: COUCHES[id], couche: cartes[id].couche, fondu: cartes[id].curseur.value / 100, ombre: cartes[id].ombre ? cartes[id].ombre.value / 100 : 0, teinte: cartes[id].couche.options?.teinte }));
+  melange3D = ordre.filter(id => id !== "toponymes" && active(id) && carte.hasLayer(cartes[id].couche)).reverse().map(id => ({ def: COUCHES[id], couche: cartes[id].couche, fondu: id === "pentes" ? fonduPentes(cartes[id].curseur.value / 100) * (pentesALEncre() ? .55 : 1) : cartes[id].curseur.value / 100, encre: id === "pentes" && pentesALEncre(), ombre: cartes[id].ombre ? cartes[id].ombre.value / 100 : 0, teinte: cartes[id].couche.options?.teinte }));
   if (!active("soleil") && !active("photohiver") && !melange3D.some(m => m.def.ombrage)) {            // sans ombrage, le relief se devine à peine : on en ajoute un, juste au-dessus du fond de carte
     const id = surface === 2 ? "mnshd" : surface ? "mnthd" : "mnt", i = melange3D.findIndex(m => !m.def.fond); melange3D.splice(i < 0 ? melange3D.length : i, 0, { def: COUCHES[id], couche: cartes[id].couche, fondu: .6, ombre: cartes[id].ombre.value / 100 });
   }
@@ -28,16 +28,20 @@ function preparerMelange() {
 async function carreMelange(z, x, y, nu, arret) {                   // nu : laisse vide ce qui manque, pour le panorama ; arret : prévient quand le carré est sorti de l'écran
   const k = document.createElement("canvas"); k.width = k.height = 256; const g = k.getContext("2d"); g.fillStyle = "#e9eef2"; g.fillRect(0, 0, 256, 256);
   arret?.addEventListener("abort", () => equipeHiver.bientot(), { once: true }); const parts = await Promise.all(melange3D.map(async m => {
-    if (m.def.url) return [await morceauImage(m.def.url, m.def.zoomMin || 0, m.def.zoomMax, z, x, y, !m.def.osm, m.def.verifierVide).catch(() => null)];
-    if (m.def.neige) return Promise.all(m.couche.getLayers().map(c => carreHiver(c.options, z, x, y, arret && (() => !arret.aborted)).then(img => ({ img, sx: 0, sy: 0, s: 256 })).catch(() => null)));
+    if (suiteEnPlan(m.def) && z > m.def.zoomMax + 1) { const q = COUCHES[m.def.suite], p = await morceauImage(q.url, 0, q.zoomMax, z, x, y).catch(() => null); if (p) return [p]; }      // le relief demande un zoom de plus que la carte à plat
+    if (m.def.url) return [await morceauImage(m.def.url, m.def.zoomMin || 0, m.def.zoomMax, z, x, y, !m.def.osm, m.def.verifierVide).then(p => p && m.def.retouche ? retoucher(m.def.retouche, p, Math.min(z, m.def.zoomMax)) : p).catch(() => null)];
+    if (m.def.neige) return Promise.all(m.couche.getLayers().map(c => carreHiver(c.options, z, x, y, arret && (() => !arret.aborted), false, !nu).then(img => ({ img, sx: 0, sy: 0, s: 256 })).catch(() => null)));
     if (m.def.satellite) return Promise.all(m.couche.getLayers().map(c => morceauImage(c._url, 9, 14, z, x, y).catch(() => null)));
     if (m.def.sentiers) return [{ img: m.couche.createTile({ x, y, z }), sx: 0, sy: 0, s: 512 }];
     if (m.def.reseau && m.couche.image) return [{ img: m.couche.createTile({ x, y, z }), sx: 0, sy: 0, s: 256 }];
     return [];
   })); if (arret?.aborted) throw new DOMException("arrêt", "AbortError");
-  const fonds = melange3D.map((m, i) => m.def.fond ? parts[i] : null).filter(Boolean), absent = fonds.length > 0 && !fonds.some(l => l.some(Boolean)); if (absent) { noterManque("carte", z, x, y); if (!nu) { g.strokeStyle = "#c3ced8"; g.lineWidth = 12; for (let i = -256; i < 256; i += 32) { g.beginPath(); g.moveTo(i, 256); g.lineTo(i + 256, 0); g.stroke(); } } }
+  const fonds = melange3D.map((m, i) => m.def.fond ? parts[i] : null).filter(Boolean), absent = fonds.length > 0 && !fonds.some(l => l.some(Boolean)); if (absent) { if (!nu) { noterManque("carte", z, x, y);      // les jumelles le disent elles-mêmes
+      g.strokeStyle = "#c3ced8"; g.lineWidth = 12; for (let i = -256; i < 256; i += 32) { g.beginPath(); g.moveTo(i, 256); g.lineTo(i + 256, 0); g.stroke(); } } }
+  if (!absent && !nu) { carresPoses3D.add([z, x, y].join("/")); if (carresPoses3D.size > 3000) carresPoses3D.clear(); if (!$("manque3D").hidden) bientotManque3D(); }
+  if (!absent && !nu && manques3D.length) { const n = manques3D.length; manques3D = manques3D.filter(m => m.cle !== [z, x, y].join("/")); if (n !== manques3D.length) bientotManque3D(); }      // ce carré manquait : le voilà
   if (absent && nu) return null;
-  parts.forEach((l, i) => { g.globalAlpha = melange3D[i].fondu; g.globalCompositeOperation = melange3D[i].def.ombrage ? "multiply" : "source-over"; for (const p of l) if (p) { let q = p; if (melange3D[i].ombre || melange3D[i].teinte) { const t = document.createElement("canvas"); t.width = t.height = 256; const h = t.getContext("2d", { willReadFrequently: true }); h.drawImage(p.img, p.sx, p.sy, p.s, p.s, 0, 0, 256, 256); adoucirOmbres(h, 256, 256, melange3D[i].ombre); teinter(h, 256, 256, melange3D[i].teinte); q = { img: t, sx: 0, sy: 0, s: 256 }; } g.drawImage(q.img, q.sx, q.sy, q.s, q.s, 0, 0, 256, 256); } });
+  parts.forEach((l, i) => { g.globalAlpha = melange3D[i].fondu; g.globalCompositeOperation = melange3D[i].def.ombrage ? "multiply" : melange3D[i].encre ? "darken" : "source-over"; for (const p of l) if (p) { let q = p; if (melange3D[i].ombre || melange3D[i].teinte) { const t = document.createElement("canvas"); t.width = t.height = 256; const h = t.getContext("2d", { willReadFrequently: true }); h.drawImage(p.img, p.sx, p.sy, p.s, p.s, 0, 0, 256, 256); adoucirOmbres(h, 256, 256, melange3D[i].ombre); teinter(h, 256, 256, melange3D[i].teinte); q = { img: t, sx: 0, sy: 0, s: 256 }; } g.drawImage(q.img, q.sx, q.sy, q.s, q.s, 0, 0, 256, 256); } });
   return createImageBitmap(k);
 }
 const lire3D = url => chercherBlob(url).then(b => b.arrayBuffer());
@@ -154,7 +158,7 @@ function coderRelief(alt) {
 const adresseRelief = () => ["relief://" + surface + "/{z}/{x}/{y}"];
 function annoncerRelief() {
   manques3D = []; $("manque3D").hidden = true; const m = carte3D; carte3D.off("moveend", bientotManque3D); carte3D.on("moveend", bientotManque3D); carte3D.once("idle", () => { if (m !== carte3D) return; if (!$("manque3D").hidden) { $("etat3D").textContent = ""; return; }
-    $("etat3D").textContent = (!surface || (!comptes3D.lidar && !comptes3D.trous && !comptes3D.sol && !comptes3D.mns) ? "Relief IGN" : surface === 2 && comptes3D.sol ? (!comptes3D.mns ? "MNS indisponible ici : sol nu" : "MNS, complété par le sol nu") : surface === 2 ? "MNS LiDAR HD, avec arbres et bâtiments" : !comptes3D.lidar ? "LiDAR HD indisponible ici : relief IGN" : comptes3D.trous ? "Relief LiDAR HD, complété par endroits" : "Relief LiDAR HD") + ". " + (MOBILE.matches ? "Deux doigts pour incliner et tourner." : "Clic droit et glisser pour incliner et tourner.");
+    $("etat3D").textContent = (!surface || (!comptes3D.lidar && !comptes3D.trous && !comptes3D.sol && !comptes3D.mns) ? "Relief IGN" : surface === 2 && comptes3D.sol ? (!comptes3D.mns ? "Arbres non mesurés ici (pas de MNS) : terrain nu (MNT)" : "Terrain et arbres (MNS), complété par le terrain nu (MNT)") : surface === 2 ? "Terrain, arbres et bâtiments (MNS LiDAR HD)" : !comptes3D.lidar ? "LiDAR HD indisponible ici : relief IGN" : comptes3D.trous ? "Relief LiDAR HD, complété par endroits" : "Relief LiDAR HD") + ". " + (MOBILE.matches ? "Deux doigts pour incliner et tourner." : "Clic droit et glisser pour incliner et tourner.");
     setTimeout(() => { if (m === carte3D) $("etat3D").textContent = ""; }, 5000); });
 }
 function chargerMoteur3D() {
@@ -165,25 +169,28 @@ function chargerMoteur3D() {
   maplibregl.addProtocol("relief", async p => { const c = p.url.slice(9).split("/").map(Number); try { const d = await reliefRapide(...c); if (!d) throw new Error("relief"); return { data: d }; } catch (e) { noterManque("relief", ...c); throw e; } });
 }
 /* DONNÉES NON CHARGÉES : on le dit clairement, à plat comme en 3D. Un morceau rayé est un morceau absent, pas un terrain sans relief. */
-const sansReseau = () => !navigator.onLine; let minuterieManque;
+const sansReseau = () => !navigator.onLine; var minuterieManque;
 const couchesATuiles = id => { const l = [], voir = c => { if (c instanceof L.GridLayer) l.push(c); else c?.eachLayer?.(voir); }; voir(cartes[id].couche); return l; };
 function verifierManque() {
-  let fond = 0, fondTotal = 0; const autres = [], vue = carte.getPixelBounds(); for (const id of ordre) { if (!active(id) || !carte.hasLayer(cartes[id].couche) || COUCHES[id].sentiers || COUCHES[id].soleil || COUCHES[id].reseau) continue; let rate = 0, total = 0;
-    for (const c of couchesATuiles(id)) for (const k in c._tiles || {}) { const t = c._tiles[k], e = 2 ** (carte.getZoom() - t.coords.z) * 256; if (!t.current || (t.coords.x + 1) * e < vue.min.x || t.coords.x * e > vue.max.x || (t.coords.y + 1) * e < vue.min.y || t.coords.y * e > vue.max.y) continue; total++; if (t.el._absent) rate++; }
+  let fond = 0, fondTotal = 0, satellite = "", attend = 0; const autres = [], vue = carte.getPixelBounds(); for (const id of ordre) { if (!active(id) || !carte.hasLayer(cartes[id].couche) || COUCHES[id].sentiers || COUCHES[id].soleil || COUCHES[id].reseau) continue; let rate = 0, total = 0;
+    for (const c of couchesATuiles(id)) for (const k in c._tiles || {}) { const t = c._tiles[k], e = 2 ** (carte.getZoom() - t.coords.z) * 256; if (!t.current || (t.coords.x + 1) * e < vue.min.x || t.coords.x * e > vue.max.x || (t.coords.y + 1) * e < vue.min.y || t.coords.y * e > vue.max.y) continue; total++; if (t.el._absent) rate++; if (t.el._attend) attend++; }
+    if (COUCHES[id].satellite && (cartes[id].couche.panne || rate && rate >= total / 3)) { satellite = COUCHES[id].nom; if (!total) fond = fondTotal = 1; }
     if (COUCHES[id].fond) { fond += rate; fondTotal += total; } else if (rate && rate >= total / 3) autres.push(COUCHES[id].nom); }
-  const b = $("manque"), cause = sansReseau() ? "Pas de réseau : " : "Le serveur ne répond pas : ", quoi = fond ? "carte non chargée " + (fond >= fondTotal * .8 ? "ici" : "par endroits") : autres.length ? autres.slice(0, 2).join(" et ") + (autres.length > 1 ? " non chargées ici" : " non chargé ici") : ""; b.hidden = !quoi; b.textContent = cause + quoi + (sansReseau() ? "" : ". Toucher pour réessayer"); document.body.classList.toggle("manque", fond > 0);
+  const b = $("manque"), cause = sansReseau() ? "Pas de réseau : " : satellite ? "Le satellite ne répond pas : " : "Le serveur ne répond pas : ", quoi = satellite ? "« " + satellite + " » ne s'affiche pas ici" : fond ? "carte non chargée " + (fond >= fondTotal * .8 ? "ici" : "par endroits") : autres.length ? autres.slice(0, 2).join(" et ") + (autres.length > 1 ? " non chargées ici" : " non chargé ici") : ""; b.hidden = !quoi && !attend; b.textContent = quoi ? cause + quoi + (sansReseau() ? "" : ". Toucher pour réessayer") : attend ? "Carte d'hiver en préparation : les hachures attendent la neige du satellite" : ""; document.body.classList.toggle("manque", fond > 0);
 }
-const bientotManque = () => { clearTimeout(minuterieManque); minuterieManque = setTimeout(verifierManque, 500); };
+function bientotManque() { clearTimeout(minuterieManque); minuterieManque = setTimeout(() => verifierManque(), 500); }      // fonction, et non constante : la carte d'hiver peut l'appeler dès l'ouverture
 const surveillees = new WeakSet(), surveiller = c => { if (!(c instanceof L.GridLayer) || surveillees.has(c)) return; surveillees.add(c); c.on("tileerror", e => { e.tile._absent = true; bientotManque(); }).on("tileload", e => { e.tile._absent = false; bientotManque(); }); };
 carte.on("layeradd", e => surveiller(e.layer)); carte.eachLayer(surveiller); carte.on("moveend layerremove", bientotManque);
-const reessayerCartes = () => { for (const id of ordre) if (active(id)) for (const c of couchesATuiles(id)) if (Object.values(c._tiles || {}).some(t => t.el._absent)) c.redraw(); bientotManque(); };
+const reessayerCartes = () => { for (const id of ordre) if (active(id) && cartes[id].couche.panne) cartes[id].couche.verifier?.(); for (const id of ordre) if (active(id)) for (const c of couchesATuiles(id)) if (Object.values(c._tiles || {}).some(t => t.el._absent)) c.redraw(); bientotManque(); };
 $("manque").onclick = () => { if (!sansReseau()) reessayerCartes(); };
-let manques3D = []; const noterManque = (genre, z, x, y) => { manques3D.push({ genre, p: carte.unproject([(x + .5) * 256, (y + .5) * 256], z), r: 40075016 / 2 ** z }); if (manques3D.length > 400) manques3D.splice(0, 200); bientotManque3D(); };
+let manques3D = []; const noterManque = (genre, z, x, y) => { manques3D.push({ genre, cle: genre === "carte" ? [z, x, y].join("/") : "", p: carte.unproject([(x + .5) * 256, (y + .5) * 256], z), r: 40075016 / 2 ** z }); if (manques3D.length > 400) manques3D.splice(0, 200); bientotManque3D(); };
+const carresPoses3D = new Set();      // un grand carré manque, mais un plus fin est posé au centre de la vue : rien ne manque à l'écran
+const plusFinPose3D = (c, z0) => { for (let z = z0 + 1; z <= 18; z++) { const p = carte.project([c.lat, c.lng], z); if (carresPoses3D.has([z, Math.floor(p.x / 256), Math.floor(p.y / 256)].join("/"))) return true; } return false; };
 let minuterieManque3D; const bientotManque3D = () => { clearTimeout(minuterieManque3D); minuterieManque3D = setTimeout(() => {
-  if (!carte3D) return; const c = carte3D.getCenter(), pres = manques3D.filter(m => carte.distance(m.p, c) < m.r * .9), g = new Set(pres.map(m => m.genre)), b = $("manque3D"); b.hidden = !g.size;
-  b.textContent = (sansReseau() ? "Pas de réseau : " : "Le serveur ne répond pas : ") + (g.has("carte") && g.has("relief") ? "carte et relief non chargés ici" : g.has("relief") ? "relief non chargé ici, le terrain semble plat" : "carte non chargée ici") + (sansReseau() ? "" : ". Toucher pour réessayer");
+  if (!carte3D) return; const c = carte3D.getCenter(), pres = manques3D.filter(m => carte.distance(m.p, c) < m.r * .9 && !(m.cle && plusFinPose3D(c, +m.cle.split("/")[0]))), g = new Set(pres.map(m => m.genre)), b = $("manque3D"), attend = !g.size && hiverAttendu3D(); b.hidden = !g.size && !attend; if (attend) { b.textContent = "Carte d'hiver en préparation : elle attend la neige du satellite"; return; }
+  b.textContent = !sansReseau() && g.has("carte") && hiverMuet3D() ? "Le satellite ne répond pas : « Carte d'hiver » ne s'affiche pas ici. Toucher pour réessayer" : (sansReseau() ? "Pas de réseau : " : "Le serveur ne répond pas : ") + (g.has("carte") && g.has("relief") ? "carte et relief non chargés ici" : g.has("relief") ? "relief non chargé ici, le terrain semble plat" : "carte non chargée ici") + (sansReseau() ? "" : ". Toucher pour réessayer");
 }, 500); };
-const reessayer3D = () => { if (!carte3D) return; manques3D = []; $("manque3D").hidden = true; rhabiller3D(); lacherCamera(); carte3D.getSource("relief").setTiles(adresseRelief()); };
+const reessayer3D = () => { if (!carte3D) return; manques3D = []; hiver3D.muet = 0; $("manque3D").hidden = true; for (const id of ordre) if (active(id) && cartes[id].couche.panne) cartes[id].couche.verifier?.().then?.(() => carte3D && rhabiller3D()); rhabiller3D(); lacherCamera(); carte3D.getSource("relief").setTiles(adresseRelief()); };
 $("manque3D").onclick = () => { if (!sansReseau()) reessayer3D(); };
 addEventListener("online", () => setTimeout(() => { reessayerCartes(); if (manques3D.length) reessayer3D(); }, 1500)); addEventListener("offline", () => { bientotManque(); bientotManque3D(); });
 const ligne3D = (id, pts, couleur, largeur) => ({ id, type: "line", source: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts.map(p => [p[1], p[0]]) } } }, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": couleur, "line-width": largeur } });
@@ -192,7 +199,7 @@ function traces3D(enCours) {                                         // toutes l
   const traits = [], blancs = [], forme = pts => ({ type: "LineString", coordinates: pts.map(p => [p[1], p[0]]) }), trait = (pts, c) => traits.push({ type: "Feature", properties: { c }, geometry: forme(pts) });
   for (const t of traces) {
     const pts = t === ouverte ? enCours || points : t.points; if (!t.visible || pts.length < 2) continue; const g = geometrie(pts); blancs.push({ type: "Feature", properties: {}, geometry: forme(g) });
-    if (t === ouverte && !enCours && colorer() && profil.length > 1) morceauxColores(profil).forEach(m => trait(m.pts.map(p => [p.lat, p.lon]), m.c.couleur)); else trait(g, t.couleur);
+    if (t === ouverte && !enCours && colorer() && profil.length > 1) parCouleur(morceauxColores(profil)).forEach(m => traits.push({ type: "Feature", properties: { c: m.c.couleur }, geometry: { type: "MultiLineString", coordinates: m.morceaux.map(l => l.map(p => [p.lon, p.lat])) } })); else trait(g, t.couleur);
   }
   return { traits, blancs };
 }
@@ -216,6 +223,7 @@ function toucher3D(x, y) {                                           // l'endroi
 }
 const MAX_POIGNEES_3D = 60;
 function poserPoignees3D() {
+  const points = pointsTirables();      // trace longue : voir 165
   for (const m of poignees3D) m.remove(); poignees3D = []; if (!carte3D || !enDessin) return;
   const poser = (p, classe, t, tirable) => { const e = el("div"); e.append(pastille(classe, t).createIcon().firstElementChild); if (!tirable) e.style.pointerEvents = "none"; const m = new maplibregl.Marker({ element: e, draggable: tirable, anchor: "center" }).setLngLat([p[1], p[0]]).addTo(carte3D); poignees3D.push(m); return m; };
   const nature = i => i === 0 ? " debut" : i === points.length - 1 ? " fin" : "";
@@ -260,7 +268,7 @@ function habillerDessin3D() {
   });
 }
 function couches3D() {                                               // du dessous vers le dessus : une image de carte, les traces, les refuges
-  preparerMelange(); numeroMelange++;
+  preparerMelange(); numeroMelange++; carresPoses3D.clear();
   const { traits, blancs } = traces3D();
   const refuges = carte.hasLayer(groupeRefuges) ? groupeRefuges.getLayers().map(m => { const q = m.getLatLng(); return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [q.lng, q.lat] } }; }) : [];
   const donnees = f => ({ type: "geojson", data: { type: "FeatureCollection", features: f } }), rond = { "line-cap": "round", "line-join": "round" };
@@ -282,7 +290,7 @@ function couches3D() {                                               // du desso
       { id: "traits", type: "line", source: "traits", layout: rond, paint: { "line-color": ["get", "c"], "line-width": 5 } },
       { id: "suiviBlanc", type: "line", source: "suivi", layout: rond, paint: { "line-color": "#fff", "line-width": 8 } }, { id: "suivi", type: "line", source: "suivi", layout: rond, paint: { "line-color": SUIVI.couleur, "line-width": 5 } },
       { id: "refuges", type: "circle", source: "refuges", paint: { "circle-radius": 6, "circle-color": "#7a4a1e", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } },
-      { id: "noms", type: "symbol", source: "noms", filter: FILTRE_NOMS, layout: { "text-field": ["get", "t"], "text-font": ["Roboto, sans-serif"], "text-size": 13.5, "text-line-height": 1.15, "text-anchor": "bottom", "text-offset": [0, -.35], "text-padding": 5, "symbol-sort-key": ["get", "k"], "text-max-width": 11, visibility: noms3D ? "visible" : "none" }, paint: { "text-color": ["match", ["get", "g"], "village", "#7a3300", "col", "#0a4a7a", "#142033"], "text-halo-color": "#fff", "text-halo-width": 2 } },
+      { id: "noms", type: "symbol", source: "noms", filter: FILTRE_NOMS, layout: { "text-field": ["get", "t"], "text-font": ["Roboto, sans-serif"], "text-size": 13.5, "text-line-height": 1.15, "text-anchor": "bottom", "text-offset": [0, -.35], "text-padding": 5, "symbol-sort-key": ["get", "k"], "text-max-width": 11 }, paint: { "text-color": ["match", ["get", "g"], "village", "#7a3300", "col", "#0a4a7a", "#142033"], "text-halo-color": "#fff", "text-halo-width": 2 } },
     ],
     terrain: { source: "relief", exaggeration: relief }, sky: { "sky-color": "#7fb2e0", "horizon-color": "#dfeaf5", "fog-color": "#dfeaf5", "sky-horizon-blend": .6, "horizon-fog-blend": .5, "fog-ground-blend": .8 } };
 }
@@ -304,12 +312,12 @@ function ouvrir3D() {
   reliefsDefinitifs.clear(); aRemplacer = []; $("etat3D").textContent = ""; comptes3D = { lidar: 0, trous: 0 };
   try {
     chargerMoteur3D(); const c = carte.getCenter(), plat = Math.min(18, Math.max(8, carte.getZoom() - 1)), loin = Math.min(14.5, Math.max(9, carte.getZoom() - 1)), viseTopo = apercuTopo && carte.getBounds().pad(.3).intersects(apercuTopo.bornes);
-    carte3D = new maplibregl.Map({ container: "carte3D", style: couches3D(), center: [c.lng, c.lat], zoom: plat, pitch: 0, maxPitch: 75, minZoom: 8, maxZoom: 18, attributionControl: { compact: true }, pixelRatio: Math.min(2, devicePixelRatio), fadeDuration: 0, maxTileCacheSize: 120, refreshExpiredTiles: false });
+    carte3D = new maplibregl.Map({ container: "carte3D", style: couches3D(), center: [c.lng, c.lat], zoom: plat, pitch: 0, maxPitch: 75, minZoom: 8, maxZoom: ZOOM_MAXI - 1, attributionControl: { compact: true }, pixelRatio: Math.min(2, devicePixelRatio), fadeDuration: 0, maxTileCacheSize: 120, refreshExpiredTiles: false });
     signature3D = signer3D();
     carte3D.once("load", () => carte3D && carte3D.setSourceTileLodParams(6, 1.5));   // moins de détail au loin
     carte3D.once("load", () => carte3D && elargirAltitudes(Object.getPrototypeOf(carte3D.terrain)));
     carte3D.on("moveend", tenirCamera); carte3D.once("idle", tenirCamera); carte3D.once("load", bientotNoms3D); carte3D.once("load", poserAlpin3D); carte3D.once("load", placerMoi3D); carte3D.once("load", habillerDessin3D); carte3D.once("load", poserDecor); carte3D.on("moveend", bientotNoms3D);
-    carte3D.once("load", () => { $("vue3D").append(barreSoleil); habillerSoleil3D(); }); carte3D.on("moveend", () => { if (active("soleil")) { ecrireSoleil(); calculerCentre(); } });
+    carte3D.once("load", () => { $("vue3D").append(barreSoleil); habillerSoleil3D(); }); suivreSoleil3D(carte3D);
     carte3D.on("error", () => {});              // une image manquante n'arrête pas la vue
     brancherMenus3D(carte3D); arriver3D(geste, plat, loin, viseTopo);
     annoncerRelief();
@@ -317,12 +325,13 @@ function ouvrir3D() {
 }
 function arriver3D(geste, plat, loin, viseTopo) {
   const m = carte3D, v = $("vue3D"), a = arrivee3D = { m, geste, plat, montree: false, annulee: false }; let style = false, repos = false;
-  m.once("style.load", () => { style = true; if (viseTopo) habiller3DTopo(!geste); });      // topo ouvert : la trace est posée ; la caméra ne le vise que si l'on arrive par le bouton m.once("idle", () => { repos = true; });
+  m.once("style.load", () => { style = true; if (viseTopo) habiller3DTopo(!geste); });      // topo ouvert : la trace est posée ; la caméra ne le vise que si l'on arrive par le bouton
+  m.once("idle", () => { repos = true; });
   const prete = () => { try { return style && m.isSourceLoaded("cartes") === true; } catch { return false; } }, voir = () => { if (prete()) requestAnimationFrame(a.montrer); };
   a.montrer = () => {
     if (a.montree || a.annulee || m !== carte3D) return; a.montree = true; m.off("render", voir);
     if (!geste && !viseTopo) { const c = carte.getCenter(); m.jumpTo({ center: [c.lng, c.lat], zoom: Math.min(18, Math.max(8, carte.getZoom() - 1)) }); }      // la carte a pu bouger pendant la préparation
-    v.classList.add("fondu3D"); v.classList.remove("bascule"); marquer3D(true);
+    v.classList.add("fondu3D"); v.classList.remove("bascule"); marquer3D(true); bientotReperes3D();
     for (const d of [0, 600]) setTimeout(() => { const s = m === carte3D && v.querySelector(".maplibregl-ctrl-attrib"); if (s) { s.classList.remove("maplibregl-compact-show"); s.removeAttribute("open"); } }, d);      // les sources : repliées sous le petit « i », comme après un premier geste
     setTimeout(() => { v.classList.remove("fondu3D"); if (m === carte3D) redresser2D(true); }, 200);
     if (!geste && !viseTopo) { m.easeTo({ pitch: 55, zoom: loin, duration: 900 }); m.once("moveend", () => { if (m === carte3D) lacherCamera(); }); }      // elle s'incline toute seule ; la caméra suit le sol tant que le relief arrive
@@ -347,8 +356,8 @@ carte.on("moveend", () => {
   carte3D.easeTo({ center: [c.lng, c.lat], zoom: meme ? z3 : Math.max(8, z - 1), duration: 600 });
 });
 function brancherMenus3D(m) {
-  let minuterie;
-  m.on("click", e => { if (enDessin || viseur || !arrivee3D?.montree) return; caler2D(); carte.fire("click", { latlng: L.latLng(e.lngLat.lat, e.lngLat.lng) }); });      // toucher la carte : comme à plat (fermer la feuille, météo ici…)
+  let minuterie; brancherReperes3D(m);      // nos repères et nos bulles : voir 195
+  m.on("click", e => { if (enDessin || viseur || !arrivee3D?.montree) return; caler2D(); carte.fire("preclick"); if (toucherObjet3D(e)) return; carte.fire("click", { latlng: L.latLng(e.lngLat.lat, e.lngLat.lng) }); });      // toucher la carte : comme à plat (fermer la feuille, météo ici…)
   m.on("dragstart", e => { if (e.originalEvent) carte.fire("dragstart"); });                     // on déplace la vue : elle ne suit plus la position
   m.on("moveend", () => { clearTimeout(minuterie); minuterie = setTimeout(() => { if (m === carte3D && ($("panneau").classList.contains("ouvert") || bande.ouverte || !MOBILE.matches)) caler2D(); }, 400); });
   m.on("pitchend", e => { if (e.originalEvent && m === carte3D && arrivee3D?.montree && !viseur && !enDessin && m.getPitch() < 6) fermer3D(); });      // remise à plat avec deux doigts : retour à la carte
@@ -357,7 +366,7 @@ function brancherMenus3D(m) {
 const signer3D = () => JSON.stringify([surface, active("soleil"), ordre.filter(id => id !== "toponymes" && active(id) && cartes[id]?.couche && carte.hasLayer(cartes[id].couche)).map(id => [id, cartes[id].curseur?.value, cartes[id].ombre?.value, cartes[id].couche.options?.teinte])]);
 function bientotRhabiller3D() {
   if (!carte3D) return; clearTimeout(minuterieHabit); minuterieHabit = setTimeout(async () => {
-    if (!carte3D || viseur) return; const s = signer3D(); if (s === signature3D) return; habillerSoleil3D(); rhabiller3D();
+    if (!carte3D || viseur) return; accorderNoms3D(); const s = signer3D(); if (s === signature3D) return; habillerSoleil3D(); rhabiller3D();
     const lentes = ordre.filter(id => active(id) && COUCHES[id].satellite).map(id => cartes[id].couche); if (!lentes.length) return;      // images satellite : il faut d'abord la liste des passages
     await Promise.race([Promise.all(lentes.map(l => l.verifier())), pause(12000)]).catch(() => {}); if (carte3D && s === signature3D) rhabiller3D();
   }, 350);
@@ -379,7 +388,7 @@ let reperes3D = []; function habiller3DTopo(viser) {
 function fermer3D(net) {                                             // net : tout de suite ; sinon la vue se remet à plat, face au nord, et la carte reprend sa place sans à-coup
   const m = carte3D, v = $("vue3D");
   if (net !== true && m && arrivee3D?.montree && !viseur) {
-    if (fermeture3D) return; fermeture3D = true; caler2D();           // la carte à plat charge déjà ses images dessous
+    if (fermeture3D) return; fermeture3D = true; caler2D(); reveiller2D();           // la carte à plat charge déjà ses images dessous
     const finir = () => { if (m !== carte3D || !fermeture3D) return; v.classList.add("fondu3D", "bascule"); setTimeout(() => { if (m === carte3D) fermer3D(true); }, 180); };
     m.easeTo({ pitch: 0, bearing: 0, zoom: Math.round(m.getZoom() + 1) - 1, duration: 450 }); m.once("moveend", finir); setTimeout(finir, 900); return;
   }
@@ -388,7 +397,7 @@ function fermer3D(net) {                                             // net : to
   for (const m of reperes3D) m.remove(); reperes3D = []; for (const m of poignees3D) m.remove(); poignees3D = []; trait3D = null; moi3D?.remove(); moi3D = null;
   if (carte3D) { const c = carte3D.getCenter(), z = Math.round(carte3D.getZoom() + 1); carte3D.remove(); carte3D = null; if (!jamaisVue) carte.setView([c.lat, c.lng], z, { animate: false }); }   // libère la mémoire et garde l'endroit
   reglerDessin3D(); if (enDessin) { rafraichir(); chargerItineraires(); }
-  v.classList.remove("bascule", "fondu3D"); redresser2D(true); v.hidden = true; $("barre").before(v); marquer3D(false);
+  reveiller2D(); v.classList.remove("bascule", "fondu3D"); redresser2D(true); v.hidden = true; $("barre").before(v); marquer3D(false);
   $("zoneCarte").append(barreSoleil); if (soleilDepuis3D) { soleilDepuis3D = false; activer("soleil", false); } if (active("soleil")) rafraichirSoleil();
 }
 $("b3D").onclick = () => carte3D ? fermer3D() : ouvrir3D(); $("bFermer3D").onclick = () => fermer3D();
@@ -428,7 +437,7 @@ function redresser2D(net) {                                          // remet la
     g.image ||= requestAnimationFrame(() => { g.image = 0; suivre(g); });
   }, { passive: true, capture: true });
   for (const f of ["touchend", "touchcancel"]) $("carte").addEventListener(f, finGeste, { passive: true, capture: true }); }
-const rhabiller3D = () => { preparerMelange(); numeroMelange++; signature3D = signer3D(); carte3D.getSource("cartes").setTiles(["melange://" + numeroMelange + "/{z}/{x}/{y}"]); };       // redessine les cartes posées sur le relief
+const rhabiller3D = () => { preparerMelange(); numeroMelange++; carresPoses3D.clear(); signature3D = signer3D(); carte3D.getSource("cartes").setTiles(["melange://" + numeroMelange + "/{z}/{x}/{y}"]); };       // redessine les cartes posées sur le relief
 $("surface3D").onchange = () => {
   surface = +$("surface3D").value; garderReglage("surface3D", surface); if (!carte3D) return; viserDecor(); rhabiller3D(); aRemplacer = []; lacherCamera();
   comptes3D = { lidar: 0, trous: 0 }; $("etat3D").textContent = "Chargement du relief…"; carte3D.getSource("relief").setTiles(adresseRelief()); annoncerRelief();

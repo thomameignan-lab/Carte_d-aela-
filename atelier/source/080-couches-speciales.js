@@ -3,7 +3,7 @@
 const ZOOM_SENTIERS = 13, sentiersAffiches = new Set();              // en dessous de ce zoom, il y aurait trop de lignes à charger
 const typeLigne = n => /sentier|escalier|^(path|footway|steps|bridleway)$/i.test(n || "") ? "sentier" : /chemin|empierr|^track$/i.test(n || "") ? "chemin" : /piste cyclable|^cycleway$/i.test(n || "") ? "chemin" : "route";
 const CoucheSentiers = L.GridLayer.extend({
-  options: { updateWhenIdle: false, keepBuffer: 2, maxZoom: 18 },
+  options: { updateWhenIdle: false, keepBuffer: 2, maxZoom: ZOOM_MAXI },
   initialize(options, etat, res) { L.setOptions(this, options); this.etat = etat; this.res = res; },
   onAdd(c) { L.GridLayer.prototype.onAdd.call(this, c); sentiersAffiches.add(this); c.on("moveend", this.bientot, this); this.bientot(null, 0); },
   onRemove(c) { c.off("moveend", this.bientot, this); clearTimeout(this.minuterie); this.numero = (this.numero || 0) + 1; sentiersAffiches.delete(this); L.GridLayer.prototype.onRemove.call(this, c); },
@@ -14,11 +14,11 @@ const CoucheSentiers = L.GridLayer.extend({
     const n = this.numero = (this.numero || 0) + 1, vue = carte.getBounds(), r = RESEAUX[this.res];
     await injecterLignes(vue); if (n !== this.numero || !this._map) return;
     if (r.zones.some(q => q.contains(vue))) return this.dire("");
-    if (!navigator.onLine) return this.dire(r.zones.some(q => q.intersects(vue)) ? "" : "hors ligne");
+    if (!navigator.onLine) return this.dire(r.zones.some(q => q.intersects(vue)) ? "" : "pas de réseau");
     if (carte.getZoom() < ZOOM_SENTIERS) return this.dire("zoome pour charger");
     this.dire("chargement…");
     try { const complet = await chargerReseau(this.res, vue); if (n === this.numero) this.dire(complet ? "" : "liste partielle, zoome"); }
-    catch { if (n === this.numero) this.dire("ne répond pas", true); }
+    catch { if (n === this.numero) this.dire(souciReseau(), true); }
   },
   createTile(c) { const t = document.createElement("canvas"); t.width = t.height = 512; this.peindre(t, c); return t; },
   repeindre() { for (const k in this._tiles || {}) this.peindre(this._tiles[k].el, this._tiles[k].coords); },
@@ -42,21 +42,26 @@ const repeindreSentiers = () => sentiersAffiches.forEach(c => c.repeindre());
 
 /* Soleil et ombres : dessin de la couche (le calcul est en partie 10b). Un carré de 512 points à l'écran = un morceau de relief. */
 const CoucheSoleil = L.GridLayer.extend({
-  options: { tileSize: 512, minZoom: 11, maxZoom: 18, updateWhenIdle: true, keepBuffer: 1 },
+  options: { tileSize: 512, minZoom: 11, maxZoom: ZOOM_MAXI, updateWhenIdle: true, keepBuffer: 1 },
   initialize(options, etat) { L.setOptions(this, options); this.etat = etat; },
   onAdd(c) { L.GridLayer.prototype.onAdd.call(this, c); c.on("zoomend", this.verifier, this); setTimeout(() => { if (this._map) { this.pret = true; montrerBarreSoleil(true); this.verifier(); this.repeindre(); } }); },
   onRemove(c) { c.off("zoomend", this.verifier, this); L.GridLayer.prototype.onRemove.call(this, c); setTimeout(() => { if (!this._map) montrerBarreSoleil(false); }); },
   verifier() { this.dire(carte.getZoom() < 11 ? "zoome pour voir" : ""); },
   dire(t, ko) { if (this._map) { this.etat.textContent = t; this.etat.classList.toggle("ko", !!ko); } },
-  createTile(c, fini) { const t = document.createElement("canvas"); t.width = t.height = 256; if (this.pret) this.peindre(t, c).then(() => fini(null, t)); else setTimeout(() => fini(null, t)); return t; },
+  createTile(c, fini) { const t = document.createElement("canvas"); t.width = t.height = 512; if (this.pret) this.peindre(t, c).then(() => fini(null, t)); else setTimeout(() => fini(null, t)); return t; },
   async peindre(t, { x, y, z }) {
-    const Z = z - 1, e = Math.max(0, Z - ZOOM_SOLEIL), n = 2 ** e, a = [Z - e, x >> e, y >> e], tour = t._tour = (t._tour || 0) + 1, poser = k => { if (!k || tour !== t._tour) return; const g = t.getContext("2d"); g.clearRect(0, 0, 256, 256); g.drawImage(k, (x % n) * 256 / n, (y % n) * 256 / n, 256 / n, 256 / n, 0, 0, 256, 256); return true; };
+    const Z = z - 1, e = Math.max(0, Z - ZOOM_SOLEIL), n = 2 ** e, a = [Z - e, x >> e, y >> e], tour = t._tour = (t._tour || 0) + 1, poser = k => { if (!k || tour !== t._tour) return; poserSoleil(t, k, x % n, y % n, n); return true; };
     const fin = carreSoleil(...a, "fin").then(k => { poser(k); return true; }, () => false), arrive = await Promise.race([fin, pause(300)]); if (arrive) return;
     if (tour === t._tour) { const k = await carreSoleil(...a, "vite").catch(() => null); if (!(await Promise.race([fin, pause(0)]))) poser(k); }
     fin.then(ok => { if (!ok) this.dire("relief indisponible", true); });
   },
-  async repeindre() { for (const t of Object.values(this._tiles || {})) if (t.current) await this.peindre(t.el, t.coords); },
+  async repeindre() {                                                // en mouvement : les carrés à l'écran seulement, posés tous ensemble ; au repos : tous, et nets
+    const v = carte.getPixelBounds(), tous = Object.values(this._tiles || {}).filter(t => t.current), visible = ({ coords: c }) => (c.x + 1) * 512 > v.min.x && c.x * 512 < v.max.x && (c.y + 1) * 512 > v.min.y && c.y * 512 < v.max.y, l = tous.filter(visible);
+    if (allureSoleil !== "vif") { for (const t of [...l, ...tous.filter(t => !l.includes(t))]) { if (allureSoleil === "vif") return; await this.peindre(t.el, t.coords); } return; }
+    const pret = await Promise.all(l.map(async t => { const { x, y, z } = t.coords, Z = z - 1, e = Math.max(0, Z - ZOOM_SOLEIL), n = 2 ** e; t.el._tour = (t.el._tour || 0) + 1; return [t.el, await carreSoleil(Z - e, x >> e, y >> e, "pret", "vif").catch(() => null), x % n, y % n, n]; })); for (const q of pret) if (q[1]) poserSoleil(...q);
+  },
 });
+function poserSoleil(t, k, i, j, n) { const g = t.getContext("2d"), c = k.width / n; g.imageSmoothingQuality = "high"; g.clearRect(0, 0, 512, 512); g.drawImage(k, i * c, j * c, c, c, 0, 0, 512, 512); }      // n : de plus près que le dernier zoom calculé, on n'agrandit qu'une partie
 
 /* Réseau mobile : une image par opérateur, préparée par preparer_reseau.py et importée une fois. Elle reste dans le téléphone et marche sans réseau. */
 const boiteReseau = { lire: () => reserve.lire("fichiers", "reseau"), ecrire: v => reserve.ecrire("fichiers", "reseau", v) };

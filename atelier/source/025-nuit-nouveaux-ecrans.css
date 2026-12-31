@@ -1,0 +1,34 @@
+/* ===== THÈME SOMBRE, suite : les écrans ajoutés après « Nuit alpine » (base et variables à la fin de 020). Tout commence par html.sombre : rien ne change en clair.
+   Dans les .js, « var(--nom,#couleur) » : #couleur sert en clair, la valeur d'ici sert en sombre. Un nouvel écran se règle dans ce fichier. ===== */
+html.sombre{--traitTemp:#ff9a5c;--traitVent:#6ea8ff;--traitPluie:#7393ff;--traitNeige:#2fc7b5;--traitIso:#c79bff;--grilleProfil:#3a4b65;--zeroProfil:#8496ad;--placeVues:#51698f}
+/* Partout : texte d'aide des champs, liens, bulles qui se détachent du fond */
+html.sombre ::placeholder{color:var(--mute);opacity:1}
+html.sombre :where(.page,.leaflet-popup-content,.maplibregl-popup-content) a:where(:not(.sortieLigne,.ouvrirSortie,.bouton)),html.sombre #secoursBra a,html.sombre #bra a{color:#9cc3ff}
+html.sombre #bulle,html.sombre #annonceMaj{border:1px solid #4a5f80}
+html.sombre :is(.partsZone,#listeZone,#barreSoleil) input[type=checkbox]:not(:checked){appearance:none;-webkit-appearance:none;background:var(--soft);border:2px solid #7488a3;border-radius:5px}
+/* Sur la carte, les repères gardent leurs couleurs du jour ; la fenêtre du logo aussi */
+html.sombre :is(.pt,.mi,.epingle){--trace:#0a3fd0;--stop:#c0182b;--ink:#14202e}
+html.sombre #blague{color-scheme:light;--bg:#fff;--ink:#14202e;--soft:#eef3f8;--line:#cdd8e3;--mute:#506072;--trace:#0a3fd0;--stop:#c0182b;--surAccent:#fff}
+/* Météo heure par heure : le jour a la couleur du panneau, la nuit est plus foncée */
+html.sombre #heuresPrev .heures{background:var(--bg)} html.sombre #heuresPrev .nuit{fill:#0b111a}
+html.sombre #heuresPrev text{fill:var(--ink)} html.sombre #heuresPrev :is(.echelle,.heures) text{stroke:var(--bg)}
+html.sombre #heuresPrev .grille{stroke:#34445d} html.sombre #heuresPrev :is(.zero,.minuit,.moi,.fleche){stroke:#c3d0e0}
+html.sombre .cumul u{background:var(--traitNeige)} html.sombre .cumul i{background:#2a3950}
+html.sombre #bBera i,html.sombre #bBraBande i[style]{color:#14202e}
+/* Profil, bilan de sortie, montées et descentes */
+html.sombre .parties li{border-left-color:var(--trace)} html.sombre .parties .monte{border-left-color:#ff5c9a}
+html.sombre #profil [stroke="#a50f15"]{stroke:#e5484d} html.sombre #profil [fill="#a50f15"]{fill:#e5484d} html.sombre #legendeTrace i[style*="165, 15, 21"]{background:#e5484d!important}
+html.sombre #profil [stroke="#5b6b7a"]{stroke:#8fa1b5} html.sombre #profil [fill="#5b6b7a"]{fill:#8fa1b5} html.sombre #legendeTrace i[style*="91, 107, 122"]{background:#8fa1b5!important}
+/* Mes traces, tracé, couper et coller : une couleur foncée choisie pour une trace reste visible */
+html.sombre .oeil svg{color:color-mix(in srgb,var(--c) 62%,#fff)} html.sombre #liste li.cachee .ouvrir{opacity:.8}
+html.sombre .couleurs .rond::after,html.sombre #voletTrace .partie i,html.sombre .resultat i{box-shadow:0 0 0 1px #ffffff59}
+html.sombre #sources [aria-pressed=true]{color:color-mix(in srgb,var(--c) 45%,#fff);border-color:color-mix(in srgb,var(--c) 60%,#fff)}
+html.sombre #voletTrace .alerteVolet{background:#3a2c12;color:#ffe2a8}
+/* Où aller : pastilles de note un peu plus foncées sous le texte blanc, bouton de la bulle */
+html.sombre :is(.pastille,.groupeSorties.seule){background-image:linear-gradient(#0000001f,#0000001f)!important}
+html.sombre .leaflet-container a.ouvrirSortie{color:var(--surAccent)}
+/* Zones hors ligne */
+html.sombre .zoneVue{background:var(--bg);opacity:1!important;box-shadow:0 0 0 1px #4a5f80,0 1px 4px #0006} html.sombre .etatZone.etatZone:not(.vieux,.manque,.cours)::before{background:#45b873}
+html.sombre #listeZone label:not(:has(:checked)):not(.fin)>:is(span,em){opacity:.8}
+/* Photo avec les noms, vue 3D */
+html.sombre .maplibregl-ctrl-attrib-button{filter:invert(1)}

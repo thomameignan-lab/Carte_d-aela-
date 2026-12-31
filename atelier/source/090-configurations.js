@@ -10,14 +10,15 @@ function actualiserCouches() {                                       // remet la
   ordre.forEach((id, i) => {
     const c = cartes[id], def = COUCHES[id], oui = active(id);
     c.couche.setZIndex(ordre.length - i); c.vignette.setAttribute("aria-pressed", oui);
-    if (oui && !cachee) { if (!carte.hasLayer(c.couche)) c.couche.addTo(carte); if (c.etat.textContent === "cachée dessous") c.etat.textContent = ""; }
+    if (oui && def.refusee) { c.couche.remove(); c.etat.classList.remove("ko"); c.etat.textContent = "indisponible pour l'instant"; }      // voir « Courbes refusées », partie 3b
+    else if (oui && !cachee) { if (!carte.hasLayer(c.couche)) c.couche.addTo(carte); if (c.etat.textContent === "cachée dessous") c.etat.textContent = ""; }
     else { c.couche.remove(); c.etat.classList.remove("ko"); c.etat.textContent = oui ? "cachée dessous" : ""; }
     if (oui && def.plein && +c.curseur.value === 100) cachee = true;
   });
   // On ne touche à la liste que si elle a changé : déplacer un curseur pendant qu'on le tient fait perdre le doigt au téléphone
   const voulus = ordre.filter(active).map(id => cartes[id].bloc), pile = $("pile");
   if (voulus.length !== pile.children.length || voulus.some((b, i) => pile.children[i] !== b)) pile.replaceChildren(...voulus);
-  $("pileVide").hidden = voulus.length > 0; listerDispositions();
+  $("pileVide").hidden = voulus.length > 0; accorderPentes(); listerDispositions();
 }
 function garderOrdre() { garderReglage("ordre", ordre); actualiserCouches(); }
 function activer(id, oui) {
@@ -25,6 +26,7 @@ function activer(id, oui) {
     const i = ordre.indexOf(id), j = ordre.findIndex(x => x !== id && active(x) && COUCHES[x].fond);
     if (j >= 0 && i > j) { ordre.splice(i, 1); ordre.splice(j, 0, id); }
   }
+  if (oui && COUCHES[id].refusee) redemanderCourbes();
   garderReglage(id, oui); garderOrdre();
 }
 function regler(id, v) { const c = cartes[id]; c.curseur.value = v; c.valeur.textContent = v + " %"; c.couche.setOpacity(v / 100); garderReglage("op-" + id, +v); }
@@ -56,9 +58,9 @@ const ICONES_CONFIG = {
   lac: ["Lac", '<path d="m3 12 5-7 3 4 2-2 5 5"/><path d="M3 16c2 0 2.5 1.5 4.5 1.5S10 16 12 16s2.5 1.5 4.5 1.5S19 16 21 16M3 20c2 0 2.5 1.5 4.5 1.5S10 20 12 20s2.5 1.5 4.5 1.5S19 20 21 20"/>'],
   antenne: ["Réseau", '<circle cx="12" cy="9" r="1.5"/><path d="M12 11v10M9 21h6"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.5 3a9 9 0 0 0 0 12M18.5 3a9 9 0 0 1 0 12"/>'],
 };
-const ICONE_MELANGE = { "Ski de rando": "rando", "Carte IGN": "carte", "Neige récente": "flocon", "Photo d'été": "sommet", "Carte d'hiver": "sapin", "Randonnée d'été": "marche", "Soleil et ombres": "soleil", "Réseau mobile": "antenne" };
+const ICONE_MELANGE = { "Ski de rando": "rando", "Carte IGN": "carte", "Neige récente": "flocon", "Photo d'été": "sommet", "Carte d'hiver": "sapin", "Randonnée d'été": "marche", "Photo et courbes": "sommet", "Soleil et ombres": "soleil", "Réseau mobile": "antenne" };
 const MELANGES_DEPART = ["Ski de rando", "Carte IGN", "Neige récente", "Photo d'été", "Carte d'hiver"];   // celles que chacun a au départ ; les autres attendent dans les suggestions
-const MELANGES_NOUVEAUX = ["Randonnée d'été", "Soleil et ombres", "Réseau mobile"];                       // marquées « nouvelle » dans les suggestions
+const MELANGES_NOUVEAUX = ["Photo et courbes", "Randonnée d'été", "Soleil et ombres", "Réseau mobile"];                       // marquées « nouvelle » dans les suggestions
 let configsBase = memoire.lire("configsBase", MELANGES_DEPART).filter(n => MELANGES[n]);                  // les toutes prêtes ajoutées, dans l'ordre
 let looksBase = memoire.lire("looksBase", {});
 let suggestionsRetirees = memoire.lire("suggestionsRetirees", []);                                       // suggestions qu'on ne veut plus voir (restent dans Mes configurations si ajoutées)
@@ -224,7 +226,7 @@ const INFOS = {
   relief: ["Relief", "Les altitudes mesurées par l'IGN. Elles servent à la vue 3D, aux dénivelés et au profil de tes traces sans réseau."],
   finesse: ["Finesse", "Fine : tu peux zoomer de très près. Légère : il manque le dernier niveau de zoom, et la zone est environ trois fois moins lourde."],
   photohiver: ["Carte d'hiver", "Une carte dessinée par ton téléphone : la neige vue par le satellite Sentinel-2 en janvier et février 2026, posée sur le relief et la photo de l'IGN. C'est la même image tout l'hiver."],
-  hiver: ["Neige récente", "La vraie photo prise par le satellite Sentinel-2 (Copernicus), à la date affichée. Il passe tous les 2 à 5 jours ; les jours trop nuageux ne sont pas proposés."],
+  hiver: ["Neige récente", "La vraie photo prise par le satellite Sentinel-2 (Copernicus), à la date affichée. Il passe tous les 2 à 5 jours. L'appli propose le dernier passage dégagé à l'écran ; les flèches montrent celui d'avant ou d'après. Un point de l'image mesure 10 m sur le terrain. Les nuages sont comptés par Copernicus, qui peut les confondre avec la neige. Les jours très nuageux ne sont pas dans la liste."],
   photo: ["Photo d'été", "La photo aérienne de l'IGN, prise en été. C'est la plus précise."],
   toponymes: ["Noms des lieux", "Les noms de l'IGN : villages, sommets, cols, rivières. À poser sur la photo ou la carte d'hiver, qui n'ont aucun texte."],
   routes: ["Routes", "Les routes et les chemins de l'IGN, sans fond de carte. À poser sur la photo ou la carte d'hiver."],
@@ -235,19 +237,21 @@ const INFOS = {
   mnt: ["Relief IGN", "L'ancien relief de l'IGN, moins fin que le LiDAR HD, mais présent partout."],
   scan25: ["Carte IGN", "La carte de randonnée au 1:25 000, celle des cartes papier."],
   reseau: ["Réseau mobile", "La couverture calculée par les opérateurs et publiée par l'Arcep."],
-  soleil: ["Soleil et ombres", "Les ombres des montagnes à l'heure que tu choisis, calculées sur le relief."],
+  soleil: ["Soleil et ombres", "Les ombres des montagnes à l'heure que tu choisis, calculées sur le relief, sans les nuages. Touche la carte pour y poser le cercle : il montre la course du soleil, et l'appli fait la moyenne du soleil sur tout ce qu'il entoure (91 points, et une paroi compte pour sa surface réelle). Sa taille se règle dans les détails. Le bouton rond le cache : tu as alors les heures exactes de l'endroit visé. Touche l'heure pour les détails et pour choisir « Le point » ou « Tout le cercle ». Ces heures tiennent compte du relief, pas des arbres."],
   cign: ["Sentiers IGN", "Les sentiers et les chemins de l'IGN. Pointillé : sentier. Trait plein : chemin carrossable."],
   cosm: ["Sentiers OSM", "Les sentiers d'OpenStreetMap, dessinés par les contributeurs. Pointillé : sentier. Trait plein : chemin carrossable."],
-  alpin: ["Stations", "Les remontées mécaniques viennent de l'IGN, les pistes de ski alpin d'OpenStreetMap. Pistes : trait plein vert, bleu, rouge ou noir. Remontées : trait gris avec des barreaux ; en 3D, le câble et ses pylônes sont à leur vraie hauteur. Les pistes de ski de fond sont dans « Plus d'informations », en tirets fins bordés de blanc. Touche une ligne pour voir son nom."],
+  infosCarte: ["Informations sur la carte", "Touche une case pour afficher ou cacher. Stations : remontées de l'IGN, pistes d'OpenStreetMap ; les étiquettes carrées donnent les remontées ouvertes d'après le bulletin de la station, « ? » veut dire pas de relevé. Ski de fond : domaines et pistes ouvertes de Nordic France, tracé d'OpenStreetMap. BRA : le risque d'avalanche publié par Météo-France pour chaque massif, et les limites des massifs. Sorties récentes : Camptocamp, et Skitour avec ta clé. Relais radio : réseau de secours en montagne de l'Isère. Refuges : refuges.info."],
+  alpin: ["Stations", "Les remontées mécaniques viennent de l'IGN, les pistes de ski alpin d'OpenStreetMap. Pistes : trait plein vert, bleu, rouge ou noir. Remontées : trait gris avec des barreaux ; en 3D, le câble et ses pylônes sont à leur vraie hauteur. Les pistes de ski de fond ont leur propre case, en tirets fins bordés de blanc. Touche une ligne pour voir son nom. Étiquettes carrées : remontées ouvertes sur le total, d'après le bulletin de la station, relevé trois fois par jour. « ? » : pas de relevé, touche pour avoir le lien."],
   fond: ["Ski de fond", "Les domaines viennent de Nordic France, avec le nombre de pistes ouvertes. Le tracé des pistes vient d'OpenStreetMap : tirets fins bordés de blanc, verts, bleus, rouges ou noirs selon la difficulté, violets quand elle n'est pas indiquée."],
   configs: ["Mes configurations", "Une configuration retient les cartes affichées, leur ordre et leur transparence. Touche-la pour tout retrouver d'un coup. « Ajouter une configuration » en propose des toutes prêtes, ou garde ce que tu as à l'écran. « Modifier » change son nom et son icône. Appui long : la retirer."],
   zones: ["Hors ligne", "Une zone téléchargée marche sans réseau et en mode avion. « Modifier » ajoute ou enlève des cartes : seul ce qui manque est téléchargé."],
-  decor: ["Décor", "En 3D, dessine les arbres, les bâtiments, les remontées, les lignes électriques, les lacs et la roche. Leur place et leur hauteur viennent de l'IGN (BD TOPO, BD Forêt, LiDAR HD). Leur aspect est imaginé : fenêtres, matières, branches et fissures ne sont pas des relevés. Sur données mobiles, seul le plus proche est chargé. Éteins-le si la 3D n'est pas fluide."],
+  decor: ["Décor", "En 3D, dessine les arbres, les bâtiments, les remontées, les lignes électriques et les lacs. Leur place et leur hauteur viennent de l'IGN (BD TOPO, BD Forêt, LiDAR HD). Leur aspect est imaginé : fenêtres, matières et branches ne sont pas des relevés. Sur données mobiles, seul le plus proche est chargé. Éteins-le si la 3D n'est pas fluide. La roche des parois reste affichée, Décor allumé ou éteint : prise d'en haut, la photo s'y étire en coulures. La forme de la paroi et la teinte sont vraies ; fissures, dalles et grain sont imaginés."],
   place: ["Images déjà vues", "L'appli garde les cartes que tu regardes, pour les réafficher plus vite. Tu peux les vider sans perdre tes zones ni tes traces."],
   skitour: ["Skitour", "Ta clé permet d'afficher les topos et les sorties de Skitour. Elle reste dans ton téléphone."],
+  bilan: ["Montées et descentes", "Calculées avec l'altitude lissée. Une bosse de moins de 40 m n'a pas sa ligne, elle compte seulement dans le D+ si elle dépasse le flou des mesures. La durée et la vitesse sont sans les arrêts. Un arrêt de moins de 4 à 6 minutes n'est pas toujours vu, et des conversions très lentes peuvent être prises pour un arrêt. La trace, elle, garde tous ses points."],
   temps: ["Calcul du temps", "Le temps vient de ces trois vitesses, du dénivelé et de la distance. Il ne compte pas les pauses. Règle-les selon ton rythme."],
   cumul: ["Neige et pluie tombées", "La quantité calculée par les modèles de Météo-France sur la période choisie, posée sur la carte."],
-  viseur: ["Jumelles", "L'appli calcule la ligne des crêtes depuis ta position et la pose sur l'image. « Caler sur la crête » cherche la limite entre la montagne et le ciel, et corrige la boussole. Ensuite, écarte deux doigts pour zoomer."],
+  viseur: ["Jumelles", "L'appli calcule la ligne des crêtes depuis ta position et la pose sur l'image. « Caler sur la crête » cherche la limite entre la montagne et le ciel, et corrige la boussole. Un nom est décalé ? Glisse-le sur son sommet : tout suit. « Figer » garde l'image : tu peux baisser le téléphone, zoomer et te déplacer dedans ; « Reprendre » relance l'appareil photo. + et −, deux doigts ou un double appui zooment : à chaque cran, plus de noms. Une fois zoomé, glisse le doigt pour te déplacer ; le cadre jaune montre où tu regardes. Dans « Options » : les autres vues et les réglages. « Masquer les boutons » enlève tous les boutons, un toucher les ramène. « Sommets cachés » ajoute les sommets juste derrière une crête : nom en italique, trait pointillé vers leur vraie place. Touche un nom pour sa fiche. Noms : IGN."],
 };
 function boutonInfo(cle) { const b = el("button", "i", "info"); b.type = "button"; b.setAttribute("aria-label", "À quoi ça sert : " + INFOS[cle][0]); b.onclick = e => { e.preventDefault(); e.stopPropagation(); montrerInfo(cle, b); }; b.onpointerdown = e => e.stopPropagation(); return b; }
 let infoOuverte = null; const fermerInfo = () => { $("bulle").hidden = true; infoOuverte = null; };
@@ -290,7 +294,7 @@ for (const [id, def] of Object.entries(COUCHES)) {
   }
   let dates, choixDetail, ombre;
   if (def.satellite && !def.neige) { dates = el("select"); dates.id = "dateHiver"; dates.disabled = true; dates.setAttribute("aria-label", "Date de l'image satellite"); dates.append(el("option", "Date de l'image")); const d = el("div", null, "dates"); d.append(dates); bloc.append(d); }
-  const couche = def.neige ? new CouchePhotoHiver({ opacity: curseur.value / 100 }, etat) : def.satellite ? new CoucheHiver({ opacity: curseur.value / 100 }, etat, dates) : def.soleil ? new CoucheSoleil({ opacity: curseur.value / 100, attribution: "" }, etat) : def.sentiers ? new CoucheSentiers({ opacity: curseur.value / 100, attribution: "" }, etat, def.sentiers) : def.reseau ? new CoucheReseau({ opacity: curseur.value / 100, maxZoom: 18 }) : creerCouche(def, { opacity: curseur.value / 100, className: def.ombrage ? "ombrage" : "", ombrage: def.ombrage, ombre: (reglages["ombre-" + id] ?? OMBRE_DEPART) / 100, teinte: def.teintable && reglages["teinte-" + id] || "" }, etat);
+  const couche = def.neige ? new CouchePhotoHiver({ opacity: curseur.value / 100 }, etat) : def.satellite ? new CoucheNeigeRecente({ opacity: curseur.value / 100 }, etat, dates) : def.soleil ? new CoucheSoleil({ opacity: curseur.value / 100, attribution: "" }, etat) : def.sentiers ? new CoucheSentiers({ opacity: curseur.value / 100, attribution: "" }, etat, def.sentiers) : def.reseau ? new CoucheReseau({ opacity: curseur.value / 100, maxZoom: ZOOM_MAXI }) : creerCouche(def, { opacity: curseur.value / 100, className: def.ombrage ? "ombrage" : "", ombrage: def.ombrage, ombre: (reglages["ombre-" + id] ?? OMBRE_DEPART) / 100, teinte: def.teintable && reglages["teinte-" + id] || "" }, etat);
 
   if (def.ombrage) {                                               // second curseur : adoucir seulement les versants à l'ombre
     const d = el("label", null, "fondu ombres"), c = ombre = el("input"), v = el("output"); c.type = "range"; c.min = 0; c.max = 100; c.step = 5; c.id = "ombre-" + id; c.value = reglages["ombre-" + id] ?? OMBRE_DEPART; v.textContent = c.value + " %";
@@ -299,7 +303,7 @@ for (const [id, def] of Object.entries(COUCHES)) {
   }
   if (def.neige) {
     const l = el("label", null, "choix"), c = el("input"); c.type = "checkbox"; c.id = "comblerNeige"; c.checked = reglages.comblerNeige !== false; c.onchange = () => { garderReglage("comblerNeige", c.checked); couche.eachLayer(t => t.redraw()); };
-    l.append(c, el("span", "Combler les zones sans neige entourées de neige")); bloc.append(l, el("p", "Toujours la neige de " + TEXTE_NEIGE + ", quand elle est descendue bas, pas celle d'aujourd'hui. Pour l'enneigement récent, regarde Copernicus.", "note"));
+    l.append(c, el("span", "Combler les zones sans neige entourées de neige")); bloc.append(l, ...(ESSAI_3D ? [boutonNeigeForet()] : []), el("p", "Toujours la neige de " + TEXTE_NEIGE + ", quand elle est descendue bas, pas celle d'aujourd'hui. Pour l'enneigement récent, regarde Copernicus.", "note"));
   }
   if (def.teintable) bloc.append(choixCouleur(couche.options.teinte, c => { garderReglage("teinte-" + id, c); couche.reglerTeinte(c); }, true));
   if (def.sentiers) bloc.append(el("small", "Pointillé : sentier. Trait plein : chemin. Trait fin : route.", "source"));
@@ -310,6 +314,8 @@ for (const [id, def] of Object.entries(COUCHES)) {
     choix.value = reglages["detail-" + id] || 0; couche.options.detail = +choix.value;
     choix.onchange = () => { garderReglage("detail-" + id, +choix.value); couche.options.detail = +choix.value; if (couche._map) couche.redraw(); listerDispositions(); };
     d.append(choix); bloc.append(d);
+    const l = el("label", null, "choix"), s = el("input"); s.type = "checkbox"; s.id = "suitePlan"; s.checked = reglages.suitePlan === true; s.onchange = () => { garderReglage("suitePlan", s.checked); if (couche._map) { couche._resetView?.(); couche.redraw(); } };
+    l.append(s, el("span", "De très près, passer au Plan IGN (plus net)")); bloc.append(l);
   }
 
   const vignette = el("button", null, "vignette"), image = el("span", null, "image" + (def.satellite ? " neige" : def.soleil ? " solaire" : def.reseau ? " ondes" : def.sentiers ? " sentes " + def.sentiers : "")); vignette.id = "vignette-" + id;
@@ -321,7 +327,7 @@ for (const [id, def] of Object.entries(COUCHES)) {
   cartes[id] = { couche, bloc, vignette, image, curseur, valeur, etat, choixDetail, ombre, mini: mini.firstChild, options };
 }
 /* Ordre des cartes à ajouter et noms plus parlants. Pour changer l'ordre à l'écran, déplacer un nom dans cette liste. */
-const ORDRE_GALERIE = ["scan25", "toponymes", "routes", "pentes", "mnthd", "ski", "cign", "cosm", "photohiver", "photo", "plan", "topo", "osm", "hiver", "soleil", "reseau", "mnshd", "mnt"], NOMS_OUTILS = { mnthd: "Ombrage du relief", mnshd: "Ombrage avec arbres", mnt: "Ombrage IGN" };
+const ORDRE_GALERIE = ["scan25", "toponymes", "routes", "pentes", "mnthd", "ski", "cign", "cosm", "photohiver", "photo", "courbes", "plan", "topo", "osm", "hiver", "soleil", "reseau", "mnshd", "mnt"], NOMS_OUTILS = { mnthd: "Ombrage du relief", mnshd: "Ombrage avec arbres", mnt: "Ombrage IGN" };
 for (const id of [...ORDRE_GALERIE, ...Object.keys(COUCHES).filter(x => !ORDRE_GALERIE.includes(x))]) $("galerie").append(cartes[id].vignette);
 for (const id in NOMS_OUTILS) { cartes[id].bloc.querySelector("b").textContent = cartes[id].vignette.lastChild.textContent = NOMS_OUTILS[id]; if (INFOS[id]) cartes[id].bloc.querySelector("b").append(boutonInfo(id)); }
 actualiserCouches();

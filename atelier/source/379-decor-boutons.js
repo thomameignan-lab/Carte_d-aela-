@@ -1,7 +1,7 @@
 /* Boutons de la vue 3D : le décor, et les mesures de la version d'essai */
 { const b = $("bDecor3D"), montrer = () => b.setAttribute("aria-pressed", decor.actif); montrer(); b.append(boutonInfo("decor"));
-  b.onclick = () => { decor.allumer(!decor.actif); montrer(); if (carte3D) carte3D.triggerRepaint(); };
-  const m = $("bMesures3D"), f = $("mesures3D"); m.hidden = !ESSAI_3D; let minuterie, suite = "", occupe = false; const fermer = () => { clearInterval(minuterie); f.hidden = true; };
+  b.onclick = () => { decor.allumer(!decor.actif); montrer(); if (carte3D && active("photohiver")) rhabiller3D(); else if (carte3D) carte3D.triggerRepaint(); };
+  const m = $("bMesures3D"), f = $("mesures3D"); m.hidden = !ESSAI_3D; if (ESSAI_3D) { const n = boutonNeigeForet(); n.id = "bNeigeForet3D"; $("outils3D").append(n); } let minuterie, suite = "", occupe = false; const fermer = () => { clearInterval(minuterie); f.hidden = true; };
   m.onclick = () => { if (!f.hidden || occupe) return; const t = el("span"), l = el("div"), c = el("button", "Copier"), x = el("button", "Fermer"), g = el("button", "Recommencer"); const lire = () => { if (!carte3D) return fermer(); if (!occupe) t.textContent = bilanFluidite() + suite; }; x.onclick = fermer;
     c.onclick = async () => { const z = el("textarea", t.textContent); f.append(z); z.select(); let ok = document.execCommand("copy"); z.remove(); if (!ok) ok = await navigator.clipboard?.writeText(t.textContent).then(() => true, () => false); c.textContent = ok ? "Copié" : "Fais une capture d'écran"; setTimeout(() => { c.textContent = "Copier"; }, 2000); };
     g.onclick = async () => { if (occupe) return; occupe = true; l.hidden = true; try { const r = await comparerDecor(q => { t.textContent = q; }); suite = r ? "\n\n" + r : ""; } catch (e) { suite = "\n\nComparaison interrompue : " + e.message; } occupe = false; l.hidden = false; lire(); };

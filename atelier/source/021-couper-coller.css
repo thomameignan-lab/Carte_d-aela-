@@ -1,0 +1,9 @@
+/* Inverser, couper, coller : volet du bas. Pendant le geste, les autres boutons s'effacent pour laisser la carte libre. */
+#voletTrace{position:absolute;z-index:1250;left:0;right:0;bottom:0;max-width:460px;margin:auto;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -2px 14px #0006;padding:12px 14px calc(10px + env(safe-area-inset-bottom))} #voletTrace[hidden],.dessine #voletTrace{display:none}
+#voletTrace p{margin:4px 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere} #voletTrace .rang{margin:8px 0 0} #voletTrace .rang>button{flex:1 1 0;min-height:48px;padding:4px 8px} .titreVolet{display:block;font-size:17px}
+#voletTrace .partie i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px} #voletTrace .alerteVolet{background:#fff1d6;color:#3d2a00;border-left:5px solid #e08a00;border-radius:8px;padding:8px 10px}
+.choixColler{max-height:min(34vh,300px);overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line);margin-top:6px} .choixColler button{display:block;width:100%;min-height:56px;border:0;border-radius:0;text-align:left;padding:6px 4px;overflow-wrap:anywhere} .choixColler button+button{border-top:1px solid var(--line)} .choixColler small{display:block;color:var(--mute);font-size:14px}
+.pt.coupe{background:#14202e;border-color:#fff;box-shadow:0 0 0 2px #14202e} .flecheSens{display:block}
+.outilTrace :is(#recherche,#barre,#groupeTerrain,#bGps,#bViser,#bTraceVite,#bReglages,#b3D,#bTracerMobile,#outils,#barreSoleil,#mireSoleil,#annonceMaj,#manque,#pastilleSuivi){display:none!important} .outilTrace #panneau{pointer-events:none;opacity:.45}
+@media (max-width:760px),(max-height:500px){ #voletTrace{position:fixed} #voletTrace.fait{z-index:1140;bottom:64px} }
+@media (max-height:500px){ #voletTrace{max-width:none} }      /* téléphone couché : le volet couvre toute la largeur, sinon une bande blanche reste à la place de la barre du bas */

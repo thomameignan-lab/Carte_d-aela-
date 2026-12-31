@@ -55,7 +55,9 @@ const TEXTES = {
 const CHANTIER_VICTOR = [2026, 4];                       // début des travaux du poêle : année, mois
 const auHasard = {}, tirer = cle => { const l = TEXTES[cle]; let i; do i = Math.floor(Math.random() * l.length); while (l.length > 1 && i === auHasard[cle]); auHasard[cle] = i; return l[i]; };
 const occupe = () => enDessin || gps.actif || $("blague");
-function plusieursFois(e, n, faire) { let c = 0, m; e.addEventListener("pointerdown", () => { clearTimeout(m); m = setTimeout(() => c = 0, 4000); if (++c >= n) { c = 0; if (!occupe()) setTimeout(faire, 120); } }); }
+// Une surprise demandée au mauvais moment : on dit pourquoi, au lieu de ne rien faire
+const refuser = () => { if (!occupe()) return false; if (!$("blague")) dire(gps.actif ? "Pas pendant le suivi GPS. Touche le bouton de ta position pour l'arrêter, puis réessaie." : "Pas pendant un tracé. Termine-le, puis réessaie."); return true; };
+function plusieursFois(e, n, faire) { let c = 0, m; e.addEventListener("pointerdown", () => { clearTimeout(m); m = setTimeout(() => c = 0, 4000); if (++c >= n) { c = 0; if (!refuser()) setTimeout(faire, 120); } }); }
 // Jeu de piste : une phrase d'indice en bas de Couches ; la toucher ouvre la liste, qui se coche au fil des trouvailles (gardées sur le téléphone)
 const PISTE = [
   ["aela", "Aëla", "Elle a donné son nom à la carte. Cherche-la."],
@@ -76,7 +78,7 @@ function trouver(id) {
 }
 function ecrireIndice() { const l = restantes(), n = Math.floor(Date.now() / 86400000); $("bIndice").textContent = l.length ? "« " + l[n % l.length][2] + " »  " + trouvees.length + "/" + PISTE.length : "Toute la bande est là. " + PISTE.length + "/" + PISTE.length; }      // un indice différent chaque jour
 $("bIndice").onclick = () => {
-  if (occupe()) return; const { p, rang } = blague("Jeu de piste : " + (PISTE.length - restantes().length) + " sur " + PISTE.length, "", "", 0), u = el("ul");
+  if (refuser()) return; const { p, rang } = blague("Jeu de piste : " + (PISTE.length - restantes().length) + " sur " + PISTE.length, "", "", 0), u = el("ul");
   for (const [id, nom, indice] of PISTE) { const ok = trouvees.includes(id); u.append(el("li", ok ? "✓ " + nom : indice, ok ? "trouve" : "cherche")); } p.replaceWith(u);
   if (trouvees.length) rang.append(deuxAppuis("Recommencer", () => { trouvees = []; memoire.ecrire("piste", trouvees); ecrireIndice(); fermerBlague(); }));
 };
@@ -135,7 +137,7 @@ const lireSecret = t => t.replace(/[a-z]/gi, c => { const b = c < "a" ? 65 : 97;
 const sceneDessin = (titre, valeur, couleur, fond, corps) => '<svg class="scene" viewBox="0 0 340 170"><rect width="340" height="170" fill="' + fond + '"/>' + corps + '<rect width="340" height="27" fill="' + couleur + '"/><text x="12" y="19" font-size="14" font-weight="700" fill="#fff">' + titre + '</text><text x="328" y="19" font-size="14" font-weight="700" text-anchor="end" fill="#fff">' + valeur + "</text></svg>";
 // Aëla : elle arrête les blocs, puis les dresse. Se cherche dans la barre de recherche
 function blagueAela() {
-  trouver("aela"); if (occupe()) return; $("q").blur();
+  if (refuser()) return; trouver("aela"); $("q").blur();
   const bloc = (x, y, k, tete) => '<g transform="translate(' + x + " " + y + ") scale(" + k + ')"><path d="M-24 0L-20-22-4-34 16-30 26-8 22 0Z" fill="#7d858d"/><path d="M-4-34L16-30 26-8 22 0H6L-2-16Z" fill="#646c75"/>' + (tete || "") + "</g>";
   const yeux = (bouche, dx = 0) => '<g fill="#fff"><circle cx="-8" cy="-17" r="5.5"/><circle cx="7" cy="-17" r="5.5"/></g><g fill="#14202e"><circle cx="' + (-8 + dx) + '" cy="-16" r="2.4"/><circle cx="' + (7 + dx) + '" cy="-16" r="2.4"/></g><path d="' + bouche + '" fill="none" stroke="#14202e" stroke-width="2.4" stroke-linecap="round"/>', mechant = yeux("M-6-5q6-4 12 0") + '<path d="M-15-26L-3-21M14-26L3-21" stroke="#14202e" stroke-width="3" stroke-linecap="round"/>', peur = yeux("M-4-5q3-4 7 0", -2), sage = yeux("M-6-7q6 6 12 0");
   // Aëla : casque blanc de chantier, veste rouge, cheveux longs
@@ -150,8 +152,7 @@ function blagueAela() {
   surprise("confettis"); return d;
 }
 function blagueSecrete() {
-  trouver("thoma");
-  if (occupe()) return; $("q").blur();
+    if (refuser()) return; trouver("thoma"); $("q").blur();
   // Skieur en montée, posé sur la pente (42°) : veste, bonnet, taille
   const grimpeur = (veste, bonnet, tour) => '<g transform="rotate(-42)"><path d="M-13 1H13q4 0 5-3" fill="none" stroke="#5a6068" stroke-width="2.6" stroke-linecap="round"/></g><g class="' + tour + '"><path d="M-5 3L-1-9 6-6" fill="none" stroke="#14202e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-1-10L4-22" stroke="' + veste + '" stroke-width="8" stroke-linecap="round"/><path d="M4-19L13-14 15-7" fill="none" stroke="#5a6068" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="-31" r="6" fill="#f0c39a"/><path d="M0-32q7-10 13 0Z" fill="' + bonnet + '"/></g>';
   const lent = (x, v, c, t) => '<g transform="translate(' + x + " " + (50 + (170 - x) * .911) + ')"><g class="lent">' + grimpeur(v, c, "pas lentement") + '<path class="goutte" style="animation-delay:' + t + 's" d="M-6-36q-4 6 0 7t0-7Z" fill="#2f8fd0"/></g></g>', nom = '<text y="-46" font-size="13" font-weight="700" text-anchor="middle" fill="#0a3fd0">' + lireSecret("Wkrpd") + "</text>";

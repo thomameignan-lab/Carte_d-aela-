@@ -3,7 +3,9 @@
    ====================================================================== */
 const reglages = memoire.lire("reglages", {});
 const vue = memoire.lire("vue", { c: [45.28, 5.93], z: 13 });
-const carte = L.map("carte", { maxZoom: 18, minZoom: 6, fadeAnimation: false }).setView(vue.c, vue.z);
+// Zoom le plus fort. Aucune carte n'a d'image plus fine que 18 (19 pour la photo) : au-delà, la dernière image est agrandie, donc floue, mais on peut continuer à s'approcher
+const ZOOM_MAXI = 21;
+const carte = L.map("carte", { maxZoom: ZOOM_MAXI, minZoom: 6, fadeAnimation: false }).setView(vue.c, vue.z);
 carte.attributionControl.setPrefix(false);
 L.control.scale({ imperial: false }).addTo(carte);
 carte.on("moveend", () => { const c = carte.getCenter(); memoire.ecrire("vue", { c: [c.lat, c.lng], z: carte.getZoom() }); });
@@ -43,7 +45,7 @@ const ATTENTES_ESSAIS = [600, 1500, 3500, 8000];
 async function demanderImage(url, signal, insister = true) {
   for (let essai = 0; ; essai++) {
     let souci;
-    try { const rep = await fetch(url, { signal }); if (rep.ok) return await rep.blob(); souci = new Error(rep.status); }
+    try { const rep = await fetch(url, { signal }); noterCourbes(url, rep.status); if (rep.ok) return await rep.blob(); souci = new Error(rep.status); }
     catch (e) { souci = e; }
     const definitif = /^4\d\d$/.test(souci.message) && !/^(408|425|429)$/.test(souci.message);       // l'image n'existe pas : inutile d'insister
     if (signal?.aborted || definitif || !insister || !navigator.onLine || essai >= ATTENTES_ESSAIS.length) throw souci;
@@ -83,6 +85,7 @@ function peindreContour(k, e) {
   g.clearRect(0, 0, k.width, k.height); for (let a = 0; a < 16; a++) g.drawImage(s, Math.cos(a * Math.PI / 4) * e, Math.sin(a * Math.PI / 4) * e); g.drawImage(k._img, 0, 0);
 }
 function peindreToile(k, o) {
+  if (o.retouche) return peindreRetouche(k, o);      // voir 065
   if (o.contour) return peindreContour(k, o.contour); const g = k.getContext("2d", { willReadFrequently: true }); g.clearRect(0, 0, k.width, k.height); g.drawImage(k._img, 0, 0); if (o.ombrage) adoucirOmbres(g, k.width, k.height, o.ombre); teinter(g, k.width, k.height, o.teinte); }
 /* Autre couleur pour des lignes en image : le blanc reste blanc, tout le reste passe à la couleur choisie, avec la même force. */
 function teinter(g, l, h, couleur) {
@@ -104,15 +107,16 @@ async function imageDuDessus(url, zMin, z, x, y, pleine) {
 const CoucheRapide = L.TileLayer.extend({
   options: { updateWhenIdle: false, updateWhenZooming: false, updateInterval: 120, keepBuffer: 3 },
   createTile(coords, fini) {
-    const img = document.createElement("img"), url = this.getTileUrl(coords), stop = new AbortController(), o = this.options; img.alt = ""; img._stop = stop;
+    const img = document.createElement("img"), url = this.adresse(coords), stop = new AbortController(), o = this.options; img.alt = ""; img._stop = stop;
     const auDessus = pleine => o.sansAvance ? Promise.resolve(null) : imageDuDessus(this._url, o.minNativeZoom, coords.z, coords.x, coords.y, pleine).then(p => p && uneToile(p).k.toDataURL());
     const chercher = async () => {
-      let src; try { src = await chercherImage(url, stop.signal); } catch (e) { const haut = !stop.signal.aborted && await auDessus().catch(() => null); if (haut) return haut; throw e; }
+      let src; if (garderLarge(this, coords)) { src = await auDessus().catch(() => null); if (src) return src; }
+      try { src = await chercherImage(url, stop.signal); } catch (e) { const haut = !stop.signal.aborted && await auDessus().catch(() => null); if (haut) return haut; throw e; }
       if (!o.verifierVide || coords.z < 16 || stop.signal.aborted) return src;
       try { const b = await createImageBitmap(await (await fetch(src)).blob()); if (toileVide(uneToile({ img: b, sx: 0, sy: 0, s: b.width }).g)) return await auDessus(true) || src; } catch { } return src;
     };
-    if (this.options.ombrage || this.options.teinte || this.options.contour) {      // relief ombré ou lignes recolorées : dessinés sur une toile, pour retoucher les teintes
-      const k = document.createElement("canvas"); k.width = k.height = 256; k._stop = stop; k._img = img; k.naturalWidth = 0; img.onerror = e => fini(e, k);
+    if (o.ombrage || o.teinte || o.contour || o.retouche) {      // relief ombré ou lignes recolorées : dessinés sur une toile, pour retoucher les teintes
+      const k = document.createElement("canvas"); k.width = k.height = 256; k._stop = stop; k._img = img; k._z = coords.z; k.naturalWidth = 0; img.onerror = e => fini(e, k);
       img.onload = () => { k.width = img.naturalWidth; k.height = img.naturalHeight; k.naturalWidth = k.width; peindreToile(k, this.options); fini(null, k); };
       chercher().then(src => { if (!stop.signal.aborted) img.src = src; }).catch(e => { if (!stop.signal.aborted) fini(e, k); }); return k;
     }
@@ -125,7 +129,8 @@ const CoucheRapide = L.TileLayer.extend({
   reglerTeinte(c) { this.options.teinte = c; if (this._map) this.redraw(); },
   // Détail gardé : en dézoomant de 1 ou 2 crans, on continue d'afficher les images du niveau choisi, en plus petit.
   // Au-delà, il faudrait 64 fois plus d'images et le dessin serait illisible : on revient au dessin normal.
-  _clampZoom(z) { const d = this.options.detail; return d && z < d && z >= d - 2 ? d : L.TileLayer.prototype._clampZoom.call(this, z); },
+  _clampZoom(z) { const d = this.options.detail; return d && z < d && z >= d - 2 ? d : suiteEnPlan(this.options) && z > this.options.maxNativeZoom ? Math.min(z, COUCHES[this.options.suite].zoomMax) : L.TileLayer.prototype._clampZoom.call(this, zoomFin(this.options, z)); },
+  adresse(c) { const o = this.options; return suiteEnPlan(o) && c.z > o.maxNativeZoom ? L.Util.template(COUCHES[o.suite].url, c) : this.getTileUrl(c); },      // Plan IGN à la suite du SCAN 25 : voir 065
   _abortLoading() {
     for (const k in this._tiles) { const t = this._tiles[k]; if (t.coords.z === this._tileZoom || t.loaded) continue;
       t.el._stop.abort(); t.el.remove(); delete this._tiles[k]; this.fire("tileabort", { tile: t.el, coords: t.coords }); }
@@ -133,7 +138,7 @@ const CoucheRapide = L.TileLayer.extend({
   preparer() {                                     // zoom d'avant (vue entière) et zoom d'après (centre de la vue)
     const z = carte.getZoom(), o = this.options; if (o.sansAvance || !this._map || navigator.connection?.saveData) return;
     for (const [zz, part] of [[z - 1, 1], [z + 1, .5]]) {
-      if (zz < o.minNativeZoom || zz > o.maxNativeZoom || zz > carte.getMaxZoom()) continue;
+      if (zz < o.minNativeZoom || zz < o.minZoom || zz > o.maxNativeZoom || zz > carte.getMaxZoom()) continue;
       if (this._clampZoom(zz) !== zz) continue;     // détail gardé : mêmes images qu'à présent
       const c = carte.project(carte.getCenter(), zz), t = carte.getSize().multiplyBy(part / 2 * (zz < z ? 1 : 1));
       const a = c.subtract(t).divideBy(256).floor(), b = c.add(t).divideBy(256).floor();
@@ -149,13 +154,13 @@ function avancerPreparation() {                    // 4 images d'avance à la fo
 carte.on("movestart zoomstart", () => { clearTimeout(minuteriePrep); aPreparer = []; });
 
 function creerCouche(def, options, etat) {
-  const c = new CoucheRapide(def.url, { maxZoom: 18, maxNativeZoom: def.zoomMax, minNativeZoom: def.zoomMin || 0, attribution: def.osm ? (def.nom === "OpenTopoMap" ? "© OpenTopoMap (CC-BY-SA), SRTM" : "© Contributeurs OpenStreetMap") : "", sansAvance: def.osm, verifierVide: def.verifierVide, contour: def.contour, ...options });
+  const c = new CoucheRapide(def.url, { maxZoom: ZOOM_MAXI, maxNativeZoom: def.zoomMax, minNativeZoom: def.zoomMin || 0, attribution: def.osm ? (def.nom === "OpenTopoMap" ? "© OpenTopoMap (CC-BY-SA), SRTM" : "© Contributeurs OpenStreetMap") : "", sansAvance: def.osm, verifierVide: def.verifierVide, contour: def.contour, retouche: def.retouche, zoomFin: def.zoomFin, suite: def.suite, minZoom: def.dePres ? def.zoomMin : 0, ...options });
   let bonnes = 0, ratees = 0;
   c.on("loading", () => { bonnes = ratees = 0; });
   c.on("tileload", () => bonnes++);
   c.on("tileerror", () => ratees++);
   // Aucune image reçue : on le dit, plutôt que de laisser croire qu'il n'y a rien à cet endroit
-  c.on("load", () => { const ko = ratees > 0 && !bonnes; etat.textContent = ko ? "ne répond pas" : ""; etat.classList.toggle("ko", ko); });
+  c.on("load", () => { const ko = ratees > 0 && !bonnes; etat.textContent = ko ? souciReseau() : ""; etat.classList.toggle("ko", ko); });
   c.on("load", preparerZooms);
   c.on("remove", () => { etat.textContent = ""; });
   return c;

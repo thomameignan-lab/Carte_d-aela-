@@ -1,5 +1,5 @@
 /* ======================================================================
-   14c. ENREGISTRER SA SORTIE : la coquille Android note un point par minute, même écran éteint (Trace.java)
+   14c. ENREGISTRER SA SORTIE : la coquille Android note les points, même écran éteint (Trace.java, rythme dans Rythme.java)
    La page ne fait que relire ses points quand elle est à l'écran. Rien ne passe par le réseau.
    ====================================================================== */
 const SUIVI = { couleur: "#d6246e", points: [], debut: 0, ligne: L.polyline([], { color: "#d6246e", weight: 5, opacity: .95, interactive: false }), bord: L.polyline([], { color: "#fff", weight: 9, opacity: .9, interactive: false }) }; let minuterieSuivi;
@@ -14,10 +14,11 @@ const longueurSuivi = () => SUIVI.points.reduce((s, p, i, l) => i ? s + carte.di
 function suivreTrace() {                                             // appelée aussi par la coquille, dès que l'enregistrement a commencé
   if (!suiviPossible()) return; const oui = suiviActif(), avant = SUIVI.points.length; clearTimeout(minuterieSuivi); SUIVI.points = lireSuivi(); const pts = SUIVI.points; tracerSuivi();
   $("blocSuivi").classList.toggle("actif", oui || pts.length > 0); const km = (longueurSuivi() / 1000).toFixed(1).replace(".", ",") + " km", depuis = pts[0] ? new Date(pts[0].t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+  const bil = bilanSuivi(), kmBil = bil ? nb1(bil.distance / 1000) + " km" : km; montrerSuivi(bil);
   $("bTraceVite").classList.toggle("actif", oui || pts.length > 0); $("bTraceVite").setAttribute("aria-label", oui || pts.length ? "Terminer et garder la trace" : "Enregistrer ma sortie");
   $("bSuivi").lastChild.textContent = oui || pts.length ? "Terminer et garder la trace" : "Enregistrer ma sortie";
-  $("etatSuivi").textContent = oui ? pts.length ? "En cours depuis " + depuis + " : " + km + ", " + pts.length + (pts.length > 1 ? " points." : " point.") : "En attente du premier point GPS. Dehors, compte une à deux minutes." : pts.length ? "Enregistrement arrêté par le téléphone : " + km + " gardés." : "Un point par minute, même écran éteint et en mode avion. Pour te repérer, en consommant peu.";
-  $("pastilleSuivi").hidden = !oui; $("pastilleSuivi").lastChild.textContent = pts.length ? km : "Trace"; if (carte3D && pts.length !== avant) poserSuivi3D();
+  $("etatSuivi").textContent = oui ? pts.length ? "En cours depuis " + depuis + " : " + kmBil + ", " + pts.length + (pts.length > 1 ? " points." : " point.") + silenceSuivi(bil) : "En attente du premier point GPS. Dehors, compte une à deux minutes." : pts.length ? "Enregistrement arrêté par le téléphone : " + km + " gardés." : phraseRythme();
+  direCoupure(oui); $("pastilleSuivi").hidden = !oui; $("pastilleSuivi").lastChild.textContent = pts.length ? kmBil + (bil?.altitudes ? ", D+ " + metres(bil.plus) : "") : "Trace"; if (carte3D && pts.length !== avant) poserSuivi3D();
   if (oui && !document.hidden) minuterieSuivi = setTimeout(suivreTrace, 20000);
 }
 const traitSuivi = () => ({ type: "FeatureCollection", features: SUIVI.points.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: SUIVI.points.map(p => [p.lon, p.lat]) } }] : [] }), poserSuivi3D = () => carte3D.getSource("suivi")?.setData(traitSuivi());
@@ -29,7 +30,8 @@ async function terminerSuivi() {
     if (suiviActif()) Android.tracer(false); let pts = lireSuivi(); const brut = pts.length;
     if (brut > 1) {
       let sol = null; if (brut > 9) { const l = pts.map(p => ({ lat: p.lat, lon: p.lon })); let trop = false; await Promise.race([remplirAltitudes(l, () => trop).catch(() => {}), pause(5000)]); trop = true; if (l.some(p => p.z != null)) sol = l.map(p => p.z ?? null); }
-      pts = ecarterDecales(pts, sol); const t = creerTrace("Sortie du " + new Date(pts[0].t).toLocaleDateString("fr-FR"), pts.map(p => [p.lat, p.lon])); t.couleur = SUIVI.couleur; t.enregistree = true; t.sortie = pts.map(p => [p.lat, p.lon, Math.round(p.z), p.t]); dessinerAutres(); garderTraces(); listerTraces(); const n = brut - pts.length; dire("Trace gardée dans Mes traces." + (n ? n > 1 ? " " + n + " points décalés écartés." : " Un point décalé écarté." : ""));
+      pts = ecarterDecales(pts, sol); const n = brut - pts.length; pts = allegerSortie(pts); const t = creerTrace("Sortie du " + new Date(pts[0].t).toLocaleDateString("fr-FR"), pts.map(p => [p.lat, p.lon])); t.couleur = SUIVI.couleur; t.enregistree = true; t.sortie = pts.map(p => [p.lat, p.lon, Math.round(p.z), p.t]); dessinerAutres(); garderTraces(); listerTraces(); if (!enDessin && !viseur && !cadrage) ouvrirTrace(t);      // le bilan de la sortie s'ouvre tout de suite
+      dire("Trace gardée dans Mes traces." + (n ? n > 1 ? " " + n + " points décalés écartés." : " Un point décalé écarté." : ""));
     } else dire("Aucune trace à garder : pas assez de points.");
   } finally { finEnCours = false; setTimeout(() => { Android.traceEffacer(); suivreTrace(); }, 600); }
 }

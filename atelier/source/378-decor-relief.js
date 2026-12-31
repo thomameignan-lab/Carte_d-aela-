@@ -15,7 +15,7 @@ function tailleMaille(id) {
 function allegerRelief() {
   const T = carte3D?.terrain, F = carte3D?.painter?.drawFunctions; if (!T || !F) return; const P = Object.getPrototypeOf(T);
   if (P.getTerrainMesh && !P.getTerrainMesh.allege) { const origine = P.getTerrainMesh; P.getTerrainMesh = function (id) {
-    if (!FINESSE.actif || !decor.actif || this !== carte3D?.terrain) return origine.call(this, id); let n = 128; try { n = tailleMaille(id); } catch (e) { FINESSE.actif = false; console.warn("maille du relief", e.message); }
+    if (!FINESSE.actif || this !== carte3D?.terrain) return origine.call(this, id); let n = 128; try { n = tailleMaille(id); } catch (e) { FINESSE.actif = false; console.warn("maille du relief", e.message); }
     if (n === 128) return origine.call(this, id); const caches = this._mailles ||= {}, avant = this._meshCache, taille = this.meshSize; this._meshCache = caches[n] ||= {}; this.meshSize = n; try { return origine.call(this, id); } finally { this._meshCache = avant; this.meshSize = taille; } }; P.getTerrainMesh.allege = true;
     const fin = P.destroy; if (fin) P.destroy = function () { for (const c of Object.values(this._mailles || {})) for (const g of Object.values(c)) g.destroy?.(); this._mailles = null; return fin.apply(this, arguments); }; }
   if (F.terrainDepth && !F.terrainDepth.allege) { const origine = F.terrainDepth, g = function () { FINESSE.profondeur = true; try { return origine.apply(this, arguments); } finally { FINESSE.profondeur = false; } }; g.allege = true; try { F.terrainDepth = g; } catch { /* moteur figé : la profondeur garde sa maille */ } }

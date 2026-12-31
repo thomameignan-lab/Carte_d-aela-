@@ -2,7 +2,7 @@
    5b. TRACÉ : poser, déplacer, insérer, supprimer, annuler
    Un point du tracé = [lat, lon, via] ; via = points intermédiaires suivis depuis le point précédent (ligne IGN)
    ====================================================================== */
-const versionAvant = memoire.lire("version", ""), tracesPerdues = !Array.isArray(memoire.lire("traces", null)); let traces = tracesPerdues ? null : memoire.lire("traces", null);   // [{ id, nom, couleur, visible, points, stats }]
+const versionAvant = memoire.lire("version", ""), tracesPerdues = !Array.isArray(memoire.lire("traces", null)); pliageRetenu = !tracesPerdues && versionAvant !== VERSION; let traces = tracesPerdues ? null : memoire.lire("traces", null);   // [{ id, nom, couleur, visible, points, stats }]
 if (!traces) {                                // première ouverture après la version à trace unique : on reprend tout
   traces = memoire.lire("sorties", []).map((t, i) => ({ id: i + 1, nom: t.nom, couleur: COULEURS_TRACES[i % COULEURS_TRACES.length], visible: false, points: t.points }));
   const e = memoire.lire("encours", null);
@@ -23,20 +23,13 @@ const contour = L.polyline([], { color: "#fff", weight: 9, opacity: .9, interact
 const ligne = L.polyline([], { color: "#0a3fd0", weight: 5, interactive: false }).addTo(carte);
 const traceColoree = L.layerGroup().addTo(carte);
 const poignees = L.layerGroup().addTo(carte);
-const geometrie = pts => pts.flatMap((p, i) => i && p[2] ? [...p[2], [p[0], p[1]]] : [[p[0], p[1]]]);   // tous les sommets de la ligne
+const geometrie = pts => pts.flatMap((p, i) => { const q = p[3] == null ? [p[0], p[1]] : [p[0], p[1], p[3]]; return i && p[2] ? [...p[2], q] : [q]; });   // tous les sommets de la ligne
 
 function modifier(nouveaux) {           // TOUTE modification du tracé passe par ici
   historique.push(points); if (historique.length > 100) historique.shift();
   points = nouveaux; rafraichir();
 }
-function relier(pts, ...rangs) {        // recalcule la liaison qui arrive à chacun de ces points
-  return pts.map((p, i) => {
-    if (!rangs.includes(i)) return p;
-    const via = i && mode === "suivre" ? chemin(pts[i - 1], p) : null;
-    if (i && mode === "suivre" && !via && plusProche(p[0], p[1], 3) && plusProche(pts[i - 1][0], pts[i - 1][1], 3)) dire("Pas de liaison entre ces deux points : ligne droite.");
-    return via ? [p[0], p[1], via] : [p[0], p[1]];
-  });
-}
+// relier(points, rangs) recalcule les liaisons : voir 125-accrochage.js
 let fileAppuis = Promise.resolve();     // les appuis sont traités dans l'ordre, une fois les itinéraires chargés
 function ajouterPoint(pos) {
   fileAppuis = fileAppuis.then(async () => {
@@ -52,6 +45,7 @@ const pastille = (classe, t) => L.divIcon({ className: "", iconSize: [PRISE, PRI
 
 function dessinerLigne(pts) { const g = geometrie(pts); contour.setLatLngs(g); ligne.setLatLngs(g); ligne.setStyle({ opacity: 1 }); traceColoree.clearLayers(); peindreTraces3D(pts); }
 function rafraichirPoignees() {
+  const points = pointsTirables();      // trace longue : 300 poignées au plus (voir 165)
   poignees.clearLayers(); if (carte3D) return poserPoignees3D();
   if (enDessin && mode === "libre") for (const [p, c] of [[points[0], "#12924a"], [points.length > 1 && points[points.length - 1], "#c0182b"]])
     if (p) L.circleMarker([p[0], p[1]], { radius: 7, color: "#0a3fd0", weight: 3, fillColor: c, fillOpacity: 1, interactive: false }).addTo(poignees);
@@ -129,14 +123,19 @@ addEventListener("pointerdown", e => { if (!$("choixTracer").hidden && !e.target
 $("bTracer").onclick = () => {
   if (!enDessin) return demanderTracer($("bTracer"));
   const fini = enDessin; basculerDessin(!enDessin);
-  if (fini && points.length > 1 && MOBILE.matches && !carte3D) ouvrirFeuille("pTrace");
+  if (fini && points.length > 1 && MOBILE.matches) { ouvrirFeuille("pTrace"); const t = ouverte; setTimeout(() => ouverte === t && cadrerSous(t), 300); }      // la trace entière, au-dessus de sa fiche
 };
 for (const id of ["bTracerMobile", "bTracer3D"]) $(id).onclick = () => demanderTracer($(id));
 function annuler() { if (historique.length) { points = historique.pop(); rafraichir(); } }
 $("bAnnuler").onclick = annuler;
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "z" && e.target.tagName !== "INPUT") { e.preventDefault(); annuler(); } });
-const inverse = pts => pts.map((_, j) => { const i = pts.length - 1 - j, p = pts[i], via = j && pts[i + 1][2]; return via ? [p[0], p[1], [...via].reverse()] : [p[0], p[1]]; });
-$("bInverser").onclick = () => modifier(inverse(points));
+const inverse = pts => pts.map((_, j) => { const i = pts.length - 1 - j, p = pts[i], via = j && pts[i + 1][2]; return avecAltitude(p, via && [...via].reverse()); });
+// « Inverser », « Couper » et « Coller » : voir 175-couper-coller.js
 $("bRetour").onclick = () => modifier([...points, ...inverse(points).slice(1)]);
-$("bEffacer").onclick = () => { modifier([]); basculerDessin(false); dire("Tracé effacé. Touche « Tracer » puis « Annuler » pour le retrouver."); };
+/* Effacer : deux appuis, comme « Supprimer ». Juste avant, la trace est rangée dans les copies de sécurité : elle se retrouve même après avoir fermé l'appli. */
+function effacerTrace() {
+  const t = ouverte, avant = points; copierTraces(VERSION, false, true); modifier([]); basculerDessin(false); fermerFeuille(); const vide = points;
+  ouvrirVolet({ genre: "fait", trace: t, points: vide }, el("p", "Tracé de « " + (t.nom || "Sans nom") + " » effacé. Une copie reste dans ⚙ Réglages, « Copies de sécurité »."), rangBoutons(bouton("Annuler", () => { fermerOutilTrace(); if (ouverte === t && points === vide) annuler(); else if (!traces.includes(t) || !t.points.length) { t.points = avant; if (!traces.includes(t)) traces.unshift(t); activerTrace(t); } dire("Annulé."); }), boutonFort("OK", fermerOutilTrace)));
+}
+{ const b = $("bEffacer"); let sur = 0; b.onclick = () => { clearTimeout(sur); if (b.classList.toggle("danger")) { b.textContent = "Confirmer"; sur = setTimeout(() => { b.classList.remove("danger"); b.textContent = "Effacer"; }, 3000); return; } b.textContent = "Effacer"; effacerTrace(); }; }
 

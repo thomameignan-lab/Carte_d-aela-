@@ -4,12 +4,22 @@ function retour() {
   if ($("blague")) { fermerBlague(); return true; }
   if (dessinSorties) { annulerZoneSorties(); return true; }
   if (cadrage) { $("bZoneNon").click(); return true; }
+  if (outilTrace && outilTrace.genre !== "fait") { fermerOutilTrace(); return true; }
+  if (viseur?.fiche) { fermerFicheSommet(); return true; }
+  if (viseur && boutonsMasques()) { masquerBoutons(false); return true; }
+  if (viseur && optionsOuvertes()) { ouvrirOptions(false); return true; }
   if (viseur) { quitterViseur(); return true; }
   if (!$("detailTopo").hidden && !$("pSorties").hidden && $("panneau").classList.contains("ouvert")) { fermerTopo(); return true; }
   if ($("panneau").classList.contains("ouvert") && !$("bRetourTitre").hidden) { $("bRetourTitre").click(); return true; }
   if (bande.ouverte) { fermerBande(); return true; }
   if ($("panneau").classList.contains("ouvert")) { fermerOuBande(); return true; }
   if (document.querySelector(".leaflet-popup")) { carte.closePopup(); return true; }
+  if (legendeVisible()) { basculerLegende(false); return true; }
+  if (fermerListeNeige()) return true;
+  if (retourCarteOu()) return true;
+  if (attenteViseur) { abandonnerViseur(); return true; }
+  if (revenirFicheCarte()) return true;
+  if (retourSorties()) return true;
   if (!$("vue3D").hidden) { if (carte3D && enDessin) basculerDessin(false); else fermer3D(); return true; }
   if (enDessin) { basculerDessin(false); return true; }
   return false;
@@ -32,7 +42,7 @@ async function chercherMaj() {
   try {
     const v = await (await fetch((versionWeb ? "" : SITE_MAJ) + "version.json?" + majVue, { cache: "no-store" })).json(); if (!(v.code > CODE_VERSION)) { $("etatMaj").hidden = false; $("etatMaj").textContent = "À jour. Vérifié à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "."; return; }
     const rep = await fetch(versionWeb ? "./?maj=" + v.code : SITE_MAJ + "Preparation_ski_rando.html?" + v.code, { cache: "no-store" }); if (!rep.ok) return; const page = await rep.text();
-    if (page.length > 2e7 || !page.slice(-2000).includes("<!--maj:" + v.code + ":") && !(versionWeb && page.includes("CODE_VERSION = " + v.code + ";"))) return; majPrete = { page, code: v.code, version: v.version, quoi: String(v.quoi || "").slice(0, 600).split("|").map(x => x.trim()).filter(Boolean).slice(0, 6) };      // la coquille vérifie ensuite la signature : un fichier étranger est refusé
+    if (page.length > 2e7 || !page.slice(-2000).includes("<!--maj:" + v.code + ":") && !(versionWeb && page.includes("CODE_VERSION = " + v.code + ";"))) return; majPrete = { page, code: v.code, version: v.version, quoi: String(v.quoi || "").slice(0, 600).split("|").map(x => x.trim()).filter(Boolean).slice(0, 8) };      // la coquille vérifie ensuite la signature : un fichier étranger est refusé
     $("blocMaj").hidden = $("etatMaj").hidden = false; $("etatMaj").textContent = "Version " + v.version + " disponible. " + majPrete.quoi.join(" "); $("bMaj").textContent = "Installer la version " + v.version; $("bMaj").onclick = installerMaj; annoncerMaj();
   } catch { majVue = 0; }                                          // pas de réseau ou site en panne : on réessaiera, l'appli marche comme avant
 }

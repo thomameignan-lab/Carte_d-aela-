@@ -7,7 +7,7 @@ const MARGE_SORTIES = 4000, MAX_SORTIES_LISTE = 100;                 // mètres 
 const NOTES = { 5: ["Excellente", "#1b7837"], 4: ["Bonne", "#4d8a2f"], 3: ["Moyenne", "#b56a00"], 2: ["Mauvaise", "#c0182b"], 1: ["Très mauvaise", "#7a0019"] }, SANS_NOTE = ["Sans note", "#5b6773"];
 const NOTE_C2C = { excellent: 5, good: 4, average: 3, poor: 2, awful: 1 }, noteDe = x => NOTES[x.note] || SANS_NOTE;
 const groupeSorties = L.layerGroup(), rSorties = ligneCouche("sorties", "Sorties récentes sur la carte", oui => { oui ? groupeSorties.addTo(carte) : groupeSorties.remove(); }); if (rSorties.coche.checked) groupeSorties.addTo(carte);
-let toutesSorties = [], infoSorties = "", numeroSorties = 0, formeSorties = null;
+let toutesSorties = [], numeroSorties = 0, formeSorties = null;
 { // massifs dans la liste, par région
   const regions = [["Alpes du Nord", c => c <= 12 || c === 14 || c === 15], ["Alpes du Sud", c => c === 13 || c >= 16 && c <= 23], ["Corse", c => c === 40 || c === 41], ["Pyrénées", c => c >= 64]];
   for (const [nom, f] of regions) { const g = el("optgroup"); g.label = nom; MASSIFS.filter(m => f(m[0])).sort((a, b) => a[1].localeCompare(b[1])).forEach(m => g.append(new Option(m[1], m[0]))); $("lieuSorties").append(g); }
@@ -15,7 +15,7 @@ let toutesSorties = [], infoSorties = "", numeroSorties = 0, formeSorties = null
   let att, faite = c.value; const essayer = () => { clearTimeout(att); const v = reglages.cleSkitour; if (v && v !== faite) { faite = v; chercherSorties(); } };
   c.oninput = () => { garderReglage("cleSkitour", c.value.replace(/\s/g, "")); clearTimeout(att); att = setTimeout(essayer, 1200); }; c.onchange = () => { c.oninput(); essayer(); };       // gardée dès la frappe, puis essayée aussitôt
   n.textContent = "Skitour demande une clé gratuite : connecte-toi sur skitour.fr, ouvre la modification de ton profil, copie la clé et colle-la ici. Elle reste sur cet appareil et n'est envoyée qu'à Skitour. Camptocamp marche sans clé."; l.append(c); const t = el("button", "Tester Skitour"), z = el("div"); t.style.width = "100%"; t.id = "bTestSkitour"; t.onclick = () => testerSkitour(); z.id = "testSkitour"; z.hidden = true; $("blocCle").append(l, t, z, n);
-  for (const id of ["joursSorties", "noteSorties", "skiSorties", "triSorties"]) { const defaut = id === "joursSorties" ? "15" : $(id).value; $(id).value = reglages[id] ?? defaut; $(id).onchange = () => { garderReglage(id, $(id).value); id === "joursSorties" ? toutesSorties.length && chercherSorties() : montrerSorties(); }; }
+  for (const id of ["joursSorties", "noteSorties", "skiSorties", "triSorties", "denivMin", "denivMax"]) { const defaut = id === "joursSorties" ? "15" : $(id).value; $(id).value = reglages[id] ?? defaut; $(id).onchange = () => { garderReglage(id, $(id).value); id === "joursSorties" ? changerAnciennete() : id === "triSorties" ? changerTri() : id.startsWith("deniv") ? changerDeniv(id) : montrerSorties(); }; }
 }
 const jourIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), cadreSorties = L.polygon([], { color: "#14202e", weight: 2, dashArray: "6 6", fill: false, interactive: false });
 function dansContour(p, contour) { let d = false; for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) { const [y1, x1] = contour[i], [y2, x2] = contour[j]; if (y1 > p.lat !== y2 > p.lat && p.lng < (x2 - x1) * (p.lat - y1) / (y2 - y1) + x1) d = !d; } return d; }
@@ -39,11 +39,11 @@ async function sortiesCamptocamp(lieu, jours) {
     const d = (await rep.json()).documents || []; for (const o of d) { const g = JSON.parse(o.geometry?.geom || "null"), t = o.locales?.[0]; if (g) l.push({ site: "Camptocamp", lettre: "C", id: o.document_id, lien: "https://www.camptocamp.org/outings/" + (+o.document_id), titre: t?.title || "Sortie", date: new Date(o.date_end + "T12:00"), auteur: o.author?.name, plus: o.height_diff_up, note: NOTE_C2C[o.condition_rating], ski: niveauSki(o.ski_rating), pos: M.unproject(L.point(g.coordinates)) }); }
     if (d.length < 100) break;
   }
-  return l;
+  noterSortiesOu(l); return l;      // carte neige et vent (333)
 }
 const reponsesSkitour = new Map();                                  // gardées 10 min : changer de filtre ou revenir sur un massif ne redemande rien
 async function demanderSkitour(chemin, objet) {
-  const cle = reglages.cleSkitour, k = cle + chemin, connue = reponsesSkitour.get(k); if (connue && Date.now() - connue.quand < 600000) return connue.j;
+  const cle = reglages.cleSkitour, k = cle + chemin, connue = reponsesSkitour.get(k); if (connue && Date.now() - connue.quand < 600000) { if (chemin.startsWith("sorties")) vieilleReponse = Math.min(vieilleReponse, connue.quand); return connue.j; }
   // Android bloque les en-têtes ajoutés par une page : la coquille retire la clé de l'adresse et la met elle-même en en-tête
   const url = "https://skitour.fr/api/" + chemin, rep = await (window.Android ? fetch(url + "&cle=" + encodeURIComponent(cle)) : fetch(window.IPhone ? window.IPhone.skitour + chemin : url, { headers: { cle } }).catch(() => { throw new Error(window.IPhone ? "la demande est bloquée" : "le navigateur du PC bloque la demande, essaie dans l'appli Android"); }));
   const j = await rep.json().catch(() => null); if (j?.ERROR) throw new Error("demande refusée (« " + j.ERROR + " »), vérifie ta clé"); if (rep.status === 401 || rep.status === 403) throw new Error("clé refusée (erreur " + rep.status + ")"); if (!rep.ok) throw Object.assign(new Error("ne répond pas (erreur " + rep.status + ")"), { panne: rep.status }); if (objet ? !j?.id : !Array.isArray(j)) throw Object.assign(new Error("réponse illisible"), { panne: 1 });
@@ -71,7 +71,7 @@ function massifsSkitour(liste, lieu) {
 const saisonSkitour = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 8 ? 1 : 0); };
 const ECRITURES = [["nombre et jours", (q, j) => "sorties?c=1&l=500&j=" + j + q], ["jours", (q, j) => "sorties?c=1&j=" + j + q], ["saison", q => "sorties?c=1&a=" + saisonSkitour() + q]]; let ecriture = 0;
 async function listeSkitour(q, jours) {
-  let erreur; for (let k = 0; k < ECRITURES.length; k++) { const e = (ecriture + k) % ECRITURES.length; try { const l = await demanderSkitour(ECRITURES[e][1](q, jours)); ecriture = e; return l; } catch (x) { erreur = x; if (!x.panne) throw x; } } throw erreur;
+  let erreur; for (let k = 0; k < ECRITURES.length; k++) { const e = (ecriture + k) % ECRITURES.length; try { const l = await demanderSkitour(ECRITURES[e][1](q, jours)); ecriture = e; noterSkitourOu(l); return l; } catch (x) { erreur = x; if (!x.panne) throw x; } } throw erreur;
 }
 async function sortiesSkitour(lieu, periode) {
   const jours = Math.max(8, periode + 1);                           // au moins 8 jours : passer de 7 à 1, 2 ou 3 jours ne redemande rien
@@ -109,36 +109,7 @@ async function testerSkitour() {
   const k = await essai("notes", "conditions?m=" + id); if (k) ecrire("dont notées : " + k.filter(x => +x.skiabilite).length); ecrire("Test fini. Envoie une capture de cette liste.");
 }
 function cadrerMassif(lieu) { const bas = MOBILE.matches && $("panneau").classList.contains("ouvert") ? Math.max(10, carte.getContainer().getBoundingClientRect().bottom - $("panneau").getBoundingClientRect().top) : 10, z = Math.min(12, Math.max(9, carte.getBoundsZoom(lieu.bornes, false, L.point(20, Math.min(74 + bas, carte.getSize().y - 60))))); carte.setView(carte.unproject(carte.project(lieu.bornes.getCenter(), z).add([0, (bas - 64) / 2]), z), z); }      // cadré au-dessus de la feuille, sans trop dézoomer
-async function chercherSorties() {
-  if (enTopos()) return chercherTopos();
-  const lieu = lieuChoisi(), etat = $("etatSorties"); if (!lieu) return dessinerZoneSorties(); const n = ++numeroSorties, jours = +$("joursSorties").value;
-  if (lieu.bornes.getNorth() - lieu.bornes.getSouth() > 2.5) { toutesSorties = []; montrerSorties(); etat.textContent = "Zone trop grande : zoome ou choisis un massif."; return; }
-  toutesSorties = []; montrerSorties(); etat.textContent = "Recherche " + lieu.nom + "…"; cadreSorties.remove(); if (lieu.contours) cadreSorties.setLatLngs(lieu.contours.map(c => [c])).addTo(carte);
-  if (lieu.massif) cadrerMassif(lieu);
-  const sites = [["Camptocamp", sortiesCamptocamp], ...(reglages.cleSkitour ? [["Skitour", sortiesSkitour]] : [])], res = await Promise.allSettled(sites.map(([, f]) => f(lieu, jours))); if (n !== numeroSorties) return;
-  const debut = debutPeriode(jours).getTime(); toutesSorties = res.flatMap(x => x.value || []).filter(x => (x.garder || x.pos && estDans(lieu, x.pos)) && !(x.date.getTime() < debut));
-  const soucis = !navigator.onLine ? ["Il faut du réseau"] : sites.flatMap(([q], i) => res[i].status === "rejected" ? [q + " : " + (res[i].reason instanceof TypeError ? "ne répond pas" : res[i].reason.message)] : res[i].value.alerte ? [res[i].value.alerte] : []); if (!reglages.cleSkitour) soucis.push("Pour Skitour, colle ta clé dans ⚙ Réglages");
-  infoSorties = [lieu.nom + " depuis le " + debutPeriode(jours).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }).replace(/\.$/, "") + (sites.length > 1 ? " (" + sites.map(([q]) => q + " " + toutesSorties.filter(x => x.site === q).length).join(", ") + ")" : ""), ...soucis].join(". "); montrerSorties(true);
-  if (toutesSorties.length && !rSorties.coche.checked) rSorties.coche.click();             // on montre ce qu'on vient de trouver
-}
-function montrerSorties(fini = toutesSorties.length > 0) {           // applique les filtres, sans rien redemander
-  if (enTopos()) return montrerTopos();
-  const note = +$("noteSorties").value, ski = +$("skiSorties").value, parNote = $("triSorties").value === "note";
-  const okNote = x => !note || x.note && (note > 0 ? x.note >= note : x.note <= 2), okSki = x => ski === 9 || x.ski && x.ski.n <= ski, l = toutesSorties.filter(x => okNote(x) && okSki(x)).sort((a, b) => (parNote ? (b.note || 0) - (a.note || 0) : 0) || (+b.date || 0) - (+a.date || 0));
-  $("sorties").replaceChildren(...l.slice(0, MAX_SORTIES_LISTE).map(x => { const li = el("li"); li.append(ligneSortie(x)); return li; })); groupeSorties.clearLayers();
-  if (fini) {
-    const compte = [5, 4, 3, 2, 1].map(k => [NOTES[k][0].toLowerCase(), l.filter(x => x.note === k).length]).filter(x => x[1]).map(([t, k]) => k + " " + t + (k > 1 ? "s" : "")).join(", "), sans = l.filter(x => !x.note).length, ecartees = toutesSorties.filter(x => note && !x.note || ski !== 9 && !x.ski).length;
-    $("etatSorties").textContent = (l.length ? l.length + (l.length > 1 ? " sorties " : " sortie ") : "Aucune sortie ") + (l.length < toutesSorties.length ? "sur " + toutesSorties.length + " " : "") + infoSorties + "." + (compte ? " Notes : " + compte + (sans ? ", " + sans + " sans note" : "") + "." : "") + (l.some(x => !x.pos) ? " Sans point sur la carte : " + l.filter(x => !x.pos).length + "." : "") + (ecartees ? " Masquées faute de note ou de niveau : " + ecartees + "." : "") + (l.length > MAX_SORTIES_LISTE ? " Liste limitée aux " + MAX_SORTIES_LISTE + " premières." : "");
-  }
-  // plusieurs sorties au même endroit : une seule pastille, avec leur nombre et la couleur de la plus récente
-  const lieux = new Map(); for (const x of l) { if (!x.pos) continue; const k = x.pos.lat.toFixed(4) + "," + x.pos.lng.toFixed(4); if (!lieux.has(k)) lieux.set(k, []); lieux.get(k).push(x); }
-  for (const t of lieux.values()) { t.sort((a, b) => b.date - a.date); const i = L.divIcon({ className: "", iconSize: [24, 24], html: '<div class="sortie" style="background:' + noteDe(t[0])[1] + '">' + (t.length > 1 ? t.length : t[0].lettre) + "</div>" });
-    L.marker(t[0].pos, { icon: i, title: t[0].titre, autoPanOnFocus: false }).bindPopup(() => { const d = el("div"); t.slice(0, 4).forEach(x => d.append(ligneSortie(x))); if (t.length > 4) d.append(el("small", "et " + (t.length - 4) + " autres dans la liste")); return d; }, { minWidth: 240, autoPanPaddingTopLeft: [10, 64], autoPanPaddingBottomRight: [10, 84] }).addTo(groupeSorties); }
-}
-function ligneSortie(x) {
-  const a = el("a", null, "sortieLigne"), d = el("div"), p = el("span", noteDe(x)[0], "pastille"); a.href = x.lien; a.target = "_blank"; a.rel = "noopener"; p.style.background = noteDe(x)[1];
-  d.append(el("b", x.titre), el("small", [isNaN(x.date) ? "date inconnue" : x.date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }), x.ski ? "ski " + x.ski.texte : "", x.plus ? "D+ " + metres(x.plus) : ""].filter(Boolean).join(", ")), el("small", [x.auteur, x.site].filter(Boolean).join(", "))); a.append(d, p); return a;
-}
+// chercherSorties, montrerSorties et ligneSortie sont dans 301-sorties-tri-carte.js
 /* Topos de Skitour : liste par massif et fiche de chaque topo, gardées dans le téléphone (30 jours) pour rester lisibles sans réseau.
    Textes sous licence CC BY-SA 4.0 : l'auteur et le lien vers skitour.fr sont toujours affichés. */
 const enTopos = () => reglages.genreSorties === "topos", DUREE_TOPOS = 30 * 86400000, VERSANTS = { SW: "SO", W: "O", NW: "NO" }; let tousTopos = [], infoTopos = "";
@@ -203,7 +174,7 @@ function fermerTopo() { numeroTopo++; $("detailTopo").hidden = true; $("blocSort
 async function ouvrirTopo(t) {
   if (enDessin) return; carte.closePopup(); MOBILE.matches ? ouvrirFeuille("pSorties") : montrer("pSorties"); const n = ++numeroTopo, d = $("detailTopo"), rang = el("div", null, "rang"), dl = el("dl"), corps = el("div"), lien = "https://skitour.fr/topos/" + (+t.id); $("blocSorties").hidden = true; d.hidden = false; $("pSorties").scrollTop = 0;
   const ret = el("button", "‹ Liste des topos"); ret.onclick = fermerTopo; const fiche = (k, v) => v && dl.append(el("dt", k), el("dd", String(v))); fiche("Ski", t.ski && t.ski.texte + (t.expo ? ", exposition E" + t.expo : "")); fiche("Dénivelé", t.plus && metres(t.plus)); fiche("Versant", VERSANTS[t.versant] || t.versant); fiche("Départ", t.depart);
-  const rep = [...(t.pos ? [{ genre: "depart", nom: t.depart || "Départ", pos: t.pos }] : []), ...(t.som ? [{ genre: "sommet", nom: t.som.nom, pos: L.latLng(t.som.lat, t.som.lng) }] : [])], b3 = el("button", "Voir en 3D", "fort"), bc = el("button", "Voir sur la carte"); b3.onclick = () => { fermerFeuille(); cadrerApercu(); ouvrir3D(); }; bc.onclick = () => { fermerFeuille(); cadrerApercu(); };
+  const rep = [...(t.pos ? [{ genre: "depart", nom: t.depart || "Départ", pos: t.pos }] : []), ...(t.som ? [{ genre: "sommet", nom: t.som.nom, pos: L.latLng(t.som.lat, t.som.lng) }] : [])], b3 = el("button", "Voir en 3D", "fort"), bc = el("button", "Voir sur la carte"); b3.onclick = () => { fermerFeuille(); cadrerApercu(); ouvrir3D(); }; bc.onclick = () => ficheSurCarte(t.titre, cadrerApercu);
   montrerApercu(t.id, rep, []); cadrerApercu(true); b3.disabled = bc.disabled = !apercuTopo; rang.append(b3, bc); corps.append(el("p", "Chargement du topo…")); d.replaceChildren(ret, el("h2", t.titre), dl, rang, corps);
   const source = q => { const p = el("p", null, "note"), a = el("a", "Voir sur skitour.fr"); a.href = lien; a.target = "_blank"; a.rel = "noopener"; p.append("Topo" + (q?.auteur?.pseudo ? " de " + q.auteur.pseudo : "") + ", skitour.fr, licence CC BY-SA 4.0. ", a); return p; };
   try {
@@ -228,10 +199,10 @@ async function ouvrirTopo(t) {
     for (const v of enListe(q.variantes)) { const f = el("details"); f.append(el("summary", "Variante : " + (v.nom || "sans nom") + (v.ski ? ", ski " + v.ski : "")), el("p", texteSimple(v.description))); corps.append(f); } corps.append(source(q));
   } catch (e) { if (n === numeroTopo) corps.replaceChildren(el("p", !navigator.onLine ? "Sans réseau, et ce topo n'a pas encore été ouvert." : "Skitour ne répond pas pour ce topo."), source()); }
 }
-function reglerGenre() { $("pSorties").classList.toggle("topos", enTopos()); $("pSorties").classList.toggle("fond", enFond()); for (const b of $("genreSorties").children) b.setAttribute("aria-pressed", b.dataset.genre === (enFond() ? "fond" : enTopos() ? "topos" : "sorties")); }
-for (const b of $("genreSorties").children) b.onclick = () => { effacerApercu(); garderReglage("genreSorties", b.dataset.genre); reglerGenre(); numeroSorties++; if (enFond()) { if (!rFond.coche.checked) rFond.coche.click(); else chargerFond(); return; } if (enTopos() ? tousTopos.length : toutesSorties.length) montrerSorties(); else { $("sorties").replaceChildren(); groupeSorties.clearLayers(); $("etatSorties").textContent = "Choisis un massif ou une zone, puis « Chercher »."; } };
+function reglerGenre() { $("pSorties").classList.toggle("topos", enTopos()); $("pSorties").classList.toggle("fond", enFond()); $("pSorties").classList.toggle("massifs", enMassifs()); for (const b of $("genreSorties").children) b.setAttribute("aria-pressed", b.dataset.genre === (enMassifs() ? "massifs" : enFond() ? "fond" : enTopos() ? "topos" : "sorties")); }
+for (const b of $("genreSorties").children) b.onclick = () => { effacerApercu(); garderReglage("genreSorties", b.dataset.genre); reglerGenre(); numeroSorties++; if (enMassifs()) return; if (enFond()) { if (!rFond.coche.checked) rFond.coche.click(); else chargerFond(); return; } if (enTopos() ? tousTopos.length : rechercheSorties) montrerSorties(); else { $("sorties").replaceChildren(); groupeSorties.clearLayers(); $("etatSorties").textContent = "Choisis un massif ou une zone, puis « Chercher »."; } };
 $("versantTopos").onchange = () => montrerTopos(); setTimeout(reglerGenre);
-$("bSorties").onclick = () => chercherSorties();
+$("bSorties").onclick = () => boutonSorties();
 $("lieuSorties").onchange = () => { const v = $("lieuSorties").value; formeSorties = null; cadreSorties.remove(); if (v === "trace" && points.length < 2) { $("lieuSorties").value = "ecran"; return dire("Ouvre d'abord une trace."); } chercherSorties(); };
 function dessinerZoneSorties() { if (enDessin) basculerDessin(false); if (cadrage) return dire("Termine d'abord la zone hors ligne."); fermerFeuille(); dessinSorties = true; gesteZone(); dire("Entoure la zone avec un doigt. Deux doigts déplacent la carte."); }
 function finZoneSorties() { dessinSorties = false; montrerContour(null); gesteZone(); MOBILE.matches ? ouvrirFeuille("pSorties") : montrer("pSorties"); }

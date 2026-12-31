@@ -10,15 +10,15 @@ function dessinerProfil(c) {
   const dMax = profil[profil.length - 1].d, ecart = Math.max(50, c.zMax - c.zMin), pas = [20, 50, 100, 200, 500, 1000, 2000].find(p => ecart / p <= 4) || 2000;
   const bas = Math.floor(c.zMin / pas) * pas, haut = Math.max(bas + pas, Math.ceil(c.zMax / pas) * pas);
   const X = d => G + d / dMax * (l - G - D), Y = z => h - B - (z - bas) / (haut - bas) * (h - H - B);
-  for (let z = bas; z <= haut; z += pas) { creer("line", { x1: G, x2: l - D, y1: Y(z), y2: Y(z), stroke: "#dbe3eb" }); creer("text", { x: G - 6, y: Y(z) + 4, "text-anchor": "end", "font-size": 12, fill: "#506072" }, z); }
-  for (const m of colorer() ? morceauxColores(profil) : [{ c: { couleur: "#0a3fd0" }, pts: profil }]) {
-    const d = m.pts.map((p, i) => (i ? "L" : "M") + X(p.d).toFixed(1) + " " + Y(p.z).toFixed(1)).join("");
-    creer("path", { d: d + `L${X(m.pts[m.pts.length - 1].d)} ${h - B}L${X(m.pts[0].d)} ${h - B}Z`, fill: m.c.couleur, "fill-opacity": colorer() ? .3 : .14 });
+  for (let z = bas; z <= haut; z += pas) { creer("line", { x1: G, x2: l - D, y1: Y(z), y2: Y(z), stroke: "var(--grilleProfil,#dbe3eb)" }); creer("text", { x: G - 6, y: Y(z) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--mute)" }, z); }
+  for (const m of parCouleur(colorer() ? morceauxColores(profil) : [{ c: { couleur: "var(--trace)" }, pts: profil }])) {
+    const trace = l => l.map((p, i) => (i ? "L" : "M") + X(p.d).toFixed(1) + " " + Y(p.z).toFixed(1)).join(""), d = m.morceaux.map(trace).join("");
+    creer("path", { d: m.morceaux.map(l => trace(l) + `L${X(l[l.length - 1].d).toFixed(1)} ${h - B}L${X(l[0].d).toFixed(1)} ${h - B}Z`).join(""), fill: m.c.couleur, "fill-opacity": colorer() ? .3 : .14 });
     creer("path", { d, fill: "none", stroke: m.c.couleur, "stroke-width": 2.5 });
   }
-  creer("text", { x: G, y: h - 5, "font-size": 12, fill: "#506072" }, "0");
-  creer("text", { x: l - D, y: h - 5, "text-anchor": "end", "font-size": 12, fill: "#506072" }, (dMax / 1000).toFixed(1).replace(".", ",") + " km");
-  const trait = creer("line", { y1: H, y2: h - B, stroke: "#c0182b", "stroke-width": 1.5, visibility: "hidden" });
+  creer("text", { x: G, y: h - 5, "font-size": 12, fill: "var(--mute)" }, "0");
+  creer("text", { x: l - D, y: h - 5, "text-anchor": "end", "font-size": 12, fill: "var(--mute)" }, (dMax / 1000).toFixed(1).replace(".", ",") + " km");
+  const trait = creer("line", { y1: H, y2: h - B, stroke: "var(--stop)", "stroke-width": 1.5, visibility: "hidden" });
   svg.onpointermove = svg.onpointerdown = e => {
     if (!profil.length) return;
     const d = (e.clientX - svg.getBoundingClientRect().left - G) / (l - G - D) * dMax;

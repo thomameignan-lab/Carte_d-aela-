@@ -58,11 +58,11 @@ function ajouterLigne(res, { id, coords, type, delicat }) {
 // Point le plus proche d'une position sur les réseaux demandés, à moins de maxi mètres
 function plusProche(lat, lon, maxi, accepte = res => RESEAUX[res].actif) {
   const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 111200, m = v => Math.floor(v / MAILLE); let mieux = null, dMin = maxi;
-  for (let x = m(lon - maxi / kx); x <= m(lon + maxi / kx); x++) for (let y = m(lat - maxi / ky); y <= m(lat + maxi / ky); y++) for (const [a, b] of grille.get(x + "," + y) || []) {
-    if (!accepte(a.res)) continue;
+  for (let x = m(lon - maxi / kx); x <= m(lon + maxi / kx); x++) for (let y = m(lat - maxi / ky); y <= m(lat + maxi / ky); y++) for (const ar of grille.get(x + "," + y) || []) {
+    const [a, b] = ar; if (!accepte(a.res)) continue;
     const ax = (a.lon - lon) * kx, ay = (a.lat - lat) * ky, dx = (b.lon - lon) * kx - ax, dy = (b.lat - lat) * ky - ay;
     const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(ax + t * dx, ay + t * dy);
-    if (d <= dMin) { dMin = d; mieux = { a, b, lat: a.lat + t * (b.lat - a.lat), lon: a.lon + t * (b.lon - a.lon) }; }
+    if (d <= dMin) { dMin = d; mieux = { a, b, ar, lat: a.lat + t * (b.lat - a.lat), lon: a.lon + t * (b.lon - a.lon) }; }
   }
   return mieux;
 }
@@ -71,8 +71,9 @@ function raccorder() {                                // relie les réseaux entr
     if (de === "osm" && n.voisins.size === 2) continue;       // OpenStreetMap : bouts et croisements seulement
     n.lies ??= new Set();
     for (const v of vers) { if (n.lies.has(v)) continue; const p = plusProche(n.lat, n.lon, RACCORD, res => res === v); if (!p) continue;
-      const j = { cle: "j" + v + n.cle, res: v, lat: p.lat, lon: p.lon, voisins: new Map() }; noeuds.set(j.cle, j); lier(j, p.a); lier(j, p.b); lier(j, n, COUT_RACCORD); n.lies.add(v); }
+      const j = { cle: "j" + v + n.cle, res: v, lat: p.lat, lon: p.lon, voisins: new Map() }; noeuds.set(j.cle, j); lier(j, p.a); lier(j, p.b); for (const k of p.ar.jonctions ||= []) lier(j, k); p.ar.jonctions.push(j); lier(j, n, COUT_RACCORD); n.lies.add(v); }
   }
+  for (const id in RESEAUX) raccorderBouts(id);       // après les autres sources : seulement les bouts restés seuls (voir 125)
 }
 let aRelier = false;                                  // des lignes neuves restent à raccorder aux autres réseaux (fait au moment de tracer)
 function chargerReseau(id, vue) {                     // charge un réseau autour de la vue ; suivi et couche de carte partagent la même demande
@@ -107,7 +108,7 @@ async function chargerItineraires() {                 // charge les lignes de la
   if (aCharger.length) direSuivi("Chargement des lignes…");
   const travail = Promise.all(aCharger.map(async ([id, r]) => {
     try { if (!await chargerReseau(id, vue)) soucis.push(r.nom + " incomplet, zoome"); }
-    catch { soucis.push(r.nom + " ne répond pas"); }
+    catch { soucis.push(r.nom + (navigator.onLine ? " ne répond pas" : " : pas de réseau")); }
   })).then(() => { if (aRelier) { aRelier = false; raccorder(); } });
   chargement = travail; await travail; if (n !== numeroSuivi) return; peindreLignes3D();
   const enAttente = actifs.filter(([, r]) => zoom < r.zoom).map(([, r]) => r.nom);
@@ -118,35 +119,4 @@ let minuterieIti;
 carte.on("zoomend", () => { if (enDessin && mode !== "libre") rafraichirPoignees(); });
 carte.on("moveend", () => { clearTimeout(minuterieIti); minuterieIti = setTimeout(chargerItineraires, 400); });
 
-function accrocher(pos) {                             // colle la position du doigt à la ligne voisine
-  if (mode !== "suivre") return [pos.lat, pos.lng];
-  if (carte3D) { const p = plusProche(pos.lat, pos.lng, Math.min(ACCROCHE_METRES, ACCROCHE_PIXELS * metresParPixel3D(pos))); return p ? [p.lat, p.lon] : [pos.lat, pos.lng]; }
-  const q = carte.containerPointToLatLng(carte.latLngToContainerPoint(pos).add([ACCROCHE_PIXELS, 0]));
-  const p = plusProche(pos.lat, pos.lng, Math.min(ACCROCHE_METRES, carte.distance(pos, q)));
-  return p ? [p.lat, p.lon] : [pos.lat, pos.lng];
-}
-/* Chemin le long des réseaux entre deux points. Renvoie les points intermédiaires, ou null s'il vaut mieux une ligne droite.
-   - les deux points sont sur une ligne : on suit les lignes de l'un à l'autre ;
-   - un seul est sur une ligne (on vient d'un tracé en ligne droite ou à main levée, ou on quitte l'itinéraire) : on suit la ligne,
-     et on rejoint l'autre point tout droit depuis l'endroit le plus pratique. */
-const COUT_HORS_LIGNE = 2;          // 100 m hors des lignes « coûtent » autant que 200 m en les suivant
-function chemin(p, q) {
-  let A = plusProche(p[0], p[1], 3), B = plusProche(q[0], q[1], 3); if (!A && !B) return null;
-  const envers = !A; if (envers) { [A, B] = [B, A]; [p, q] = [q, p]; }                // on part toujours d'un point posé sur une ligne
-  const dist = (n, x) => carte.distance([n.lat, n.lon], [x[0], x[1]]), direct = carte.distance([p[0], p[1]], [q[0], q[1]]);
-  if (B && A.a === B.a && A.b === B.b) return [];
-  const couts = new Map(), avant = new Map(), faits = new Set(), tas = [];
-  const pousser = (c, n) => { tas.push([c, n]); let i = tas.length - 1; while (i) { const j = (i - 1) >> 1; if (tas[j][0] <= tas[i][0]) break; [tas[i], tas[j]] = [tas[j], tas[i]]; i = j; } };
-  const tirer = () => { const haut = tas[0], fin = tas.pop(); if (tas.length) { tas[0] = fin; let i = 0; for (;;) { let m = i; for (const j of [2 * i + 1, 2 * i + 2]) if (j < tas.length && tas[j][0] < tas[m][0]) m = j; if (m === i) break; [tas[i], tas[m]] = [tas[m], tas[i]]; i = m; } } return haut; };
-  for (const n of [A.a, A.b]) { const c = dist(n, p); couts.set(n.cle, c); pousser(c, n); }
-  let fin = null, total = B ? direct * 5 + 1000 : direct * COUT_HORS_LIGNE;
-  while (tas.length) {
-    const [c, n] = tirer(); if (c >= total) break; if (faits.has(n.cle)) continue; faits.add(n.cle);
-    if (!B || n === B.a || n === B.b) { const t = c + dist(n, q) * (B ? 1 : COUT_HORS_LIGNE); if (t < total) { total = t; fin = n; } }
-    for (const [cle, d] of n.voisins) { const v = noeuds.get(cle); if (RESEAUX[v.res].actif && c + d < (couts.get(cle) ?? Infinity)) { couts.set(cle, c + d); avant.set(cle, n); pousser(c + d, v); } }
-  }
-  if (!fin) return null;
-  const via = []; for (let n = fin; n; n = avant.get(n.cle)) via.unshift([n.lat, n.lon]);
-  return envers ? via.reverse() : via;
-}
-
+// Coller le doigt aux lignes et trouver le chemin : voir 125-accrochage.js

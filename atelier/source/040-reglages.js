@@ -13,10 +13,10 @@ const tuiles = (couche, format, grille = "PM", prive = false) =>
 // Toutes les couches se superposent. L'ordre ci-dessous est l'ordre de départ : la première est au-dessus.
 // fond : carte complète. plein : à 100 %, elle cache tout ce qui est dessous (on évite alors de le charger).
 // opacite : fondu de départ en %. visible : affichée au premier lancement. ombrage : assombrit les cartes du dessous au lieu de les voiler.
-const VERSION = "1.11", CODE_VERSION = 76;                // les deux sont écrits par fabrique.sh
+const VERSION = "1.12", CODE_VERSION = 85;                // les deux sont écrits par fabrique.sh
 const SITE_MAJ = "https://thomameignan-lab.github.io/Carte_d-aela-/";                                        // adresse du site des mises à jour, avec / à la fin. Vide : pas de mise à jour automatique
 const ESSAI_3D = false;      // version d'essai : montre le bouton « Mesures » de la vue 3D (fluidité, mémoire, téléchargement). À mettre à false avant de publier.
-const NOUVEAUTES = "Thème clair : les courbes de niveau du fond sont plus discrètes.";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
+const NOUVEAUTES = "Où skier : massifs comparés, neige tombée, vent à quatre altitudes, prévision 48 h. | Jumelles : crêtes, zoom, noms des sommets, et « Figer » pour regarder tranquillement. | Parois en roche dessinée, en 3D et aux jumelles, à la place des photos étirées. | Carte d'hiver : forêts enneigées, plus de fond vert. | Neige récente avec sa date et ses nuages. Soleil : heure par heure, sur un point ou une zone. | Traces : coupe, colle, inverse. Montées et descentes séparées. | Légende, pentes plus lisibles, zoom plus fort. Recherche qui pardonne les fautes. | Sorties à trier et à voir sur la carte. Météo par heure. Zones hors ligne à jour.";      // montré quand l'appli propose cette version. Quelques points courts, séparés par « | ». À changer à chaque version : resté le même, il n'est pas montré.
 const COUCHES = {
   reseau: { nom: "Réseau mobile", reseau: true, opacite: 45 },
   soleil: { nom: "Soleil et ombres", soleil: true, opacite: 100 },
@@ -24,25 +24,26 @@ const COUCHES = {
   routes: { nom: "Routes", url: tuiles("TRANSPORTNETWORKS.ROADS", "image/png", "PM_6_18"), zoomMin: 6, zoomMax: 18, opacite: 70 },
   cign:   { nom: "Sentiers IGN", sentiers: "chemins", opacite: 90 },
   cosm:   { nom: "Sentiers OSM", sentiers: "osm", opacite: 90 },
+  courbes: { nom: "Courbes de niveau", url: tuiles("ELEVATION.CONTOUR.LINE", "image/png", "PM_6_18"), zoomMin: 15, zoomMax: 18, opacite: 75, retouche: "courbes", dePres: true },      // pour la photo ; cachées de loin, où elles la couvriraient
   ski:    { nom: "Traces de ski", url: tuiles("TRACES.RANDO.HIVERNALE", "image/png", "PM_6_16"), zoomMin: 6, zoomMax: 16, opacite: 90, visible: true, teintable: true },
-  pentes: { nom: "Pentes > 30°",  url: tuiles("GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN", "image/png"), zoomMax: 17, opacite: 45, visible: true, verifierVide: true },
+  pentes: { nom: "Pentes > 30°",  url: tuiles("GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN", "image/png"), zoomMax: 17, opacite: 85, visible: true, verifierVide: true, retouche: "pentes" },
   mnthd:  { nom: "Relief LiDAR HD",     url: tuiles("IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "image/png"), zoomMax: 18, opacite: 60, ombrage: true },
   mnshd:  { nom: "Surface LiDAR HD",    url: tuiles("IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "image/png"), zoomMax: 18, opacite: 60, ombrage: true },     // MNS : avec les arbres et les bâtiments
   mnt:    { nom: "Relief IGN",          url: tuiles("IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW", "image/png", "PM_6_17"), zoomMin: 6, zoomMax: 17, opacite: 60, ombrage: true },
-  scan25: { nom: "SCAN 25",                url: tuiles("GEOGRAPHICALGRIDSYSTEMS.MAPS", "image/jpeg", "PM", true), zoomMax: 16, opacite: 100, visible: true, fond: true, plein: true, details: { 0: "Dessin : automatique", 15: "Garder le 1:25 000 en dézoomant", 16: "Garder le 1:25 000, plus fin" } },
+  scan25: { nom: "SCAN 25",                url: tuiles("GEOGRAPHICALGRIDSYSTEMS.MAPS", "image/jpeg", "PM", true), zoomMax: 16, opacite: 100, visible: true, fond: true, plein: true, zoomFin: 16, suite: "plan", details: { 0: "Dessin : automatique", 15: "Garder le 1:25 000 en dézoomant", 16: "Garder le 1:25 000, plus fin" } },
   plan:   { nom: "Plan IGN",               url: tuiles("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png"), zoomMax: 18, opacite: 100, fond: true, plein: true },
   topo:   { nom: "OpenTopoMap",   url: "https://tile.opentopomap.org/{z}/{x}/{y}.png", zoomMax: 17, opacite: 100, fond: true, plein: true, osm: true },
   osm:    { nom: "OpenStreetMap", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", zoomMax: 18, opacite: 100, fond: true, plein: true, osm: true },
   hiver:  { nom: "Copernicus", satellite: true, fond: true, opacite: 100 },
-  photohiver: { nom: "Carte hiver", satellite: true, neige: true, fond: true, opacite: 100 },      // carte dessinée sur le relief, avec la neige de PERIODE_NEIGE
-  photo:  { nom: "Photo été", url: tuiles("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), zoomMax: 19, opacite: 100, fond: true, plein: true },
+  photohiver: { nom: "Carte d'hiver", satellite: true, neige: true, fond: true, opacite: 100 },      // carte dessinée sur le relief, avec la neige de PERIODE_NEIGE
+  photo:  { nom: "Photo d'été", url: tuiles("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), zoomMax: 19, opacite: 100, fond: true, plein: true },
 };
 // Réseau mobile 4G (Arcep) : couleur de chaque niveau. L'absence de réseau est colorée elle aussi, car c'est elle qui compte en montagne.
 const NIVEAUX_RESEAU = [["Aucun", [178, 24, 43]], ["Limité", [253, 200, 90]], ["Bon", [127, 191, 123]], ["Très bon", [27, 120, 55]]];
 // D'où vient chaque carte : affiché sous son nom
 const SOURCES_CARTES = {
   toponymes: "IGN, BD TOPO : villages, sommets, cols, rivières", routes: "IGN, BD TOPO",
-  soleil: "calculé sur le relief IGN et LiDAR HD, sans les nuages", photohiver: "carte dessinée : relief et arbres LiDAR HD, neige de janvier et février 2026 vue par Sentinel-2 (20 m), photo IGN sous la neige", reseau: "Arcep, simulation des opérateurs", cign: "IGN, BD TOPO", cosm: "Contributeurs OpenStreetMap", ski: "IGN", pentes: "IGN, calculé sur le relief sans neige", mnthd: "IGN, MNT LiDAR HD (sol nu)", mnshd: "IGN, MNS LiDAR HD (avec arbres et bâtiments)", mnt: "IGN", scan25: "IGN, carte 1:25 000", plan: "IGN",
+  soleil: "calculé sur le relief IGN et LiDAR HD, sans les nuages", photohiver: "carte dessinée : relief et arbres LiDAR HD, neige de janvier et février 2026 vue par Sentinel-2 (20 m), photo IGN sous la neige", reseau: "Arcep, simulation des opérateurs", cign: "IGN, BD TOPO", cosm: "Contributeurs OpenStreetMap", ski: "IGN", pentes: "IGN, calculé sur le relief sans neige", courbes: "IGN, dessinées en clair pour la photo, à partir du zoom 15", mnthd: "IGN, MNT LiDAR HD (sol nu)", mnshd: "IGN, MNS LiDAR HD (avec arbres et bâtiments)", mnt: "IGN", scan25: "IGN, carte 1:25 000", plan: "IGN",
   topo: "OpenTopoMap, données OpenStreetMap et SRTM", osm: "Contributeurs OpenStreetMap", hiver: "Copernicus Sentinel-2, 10 m, via Microsoft", photo: "IGN, photos aériennes",
 };
 const SOURCES_INFOS = [
@@ -51,12 +52,13 @@ const SOURCES_INFOS = [
 ];
 // Mélanges tout prêts : couche -> fondu en %, du dessus vers le dessous. Proposés dans « Ajouter une configuration » ; les 5 premiers sont déjà dans « Mes configurations » au départ (partie 9)
 const MELANGES = {
-  "Ski de rando": { mnthd: 75, ski: 100, pentes: 45, scan25: 100 },
+  "Ski de rando": { mnthd: 50, ski: 100, pentes: 85, scan25: 100 },
   "Carte IGN": { ski: 90, mnthd: 60, scan25: 100 },
   "Neige récente": { ski: 100, hiver: 85, mnthd: 75 },
   "Photo d'été": { toponymes: 100, routes: 70, photo: 100 },
   "Carte d'hiver": { toponymes: 100, routes: 70, ski: 90, photohiver: 100 },
   "Randonnée d'été": { cign: 90, mnthd: 60, scan25: 100 },
+  "Photo et courbes": { toponymes: 100, cign: 90, courbes: 75, photo: 100 },
   "Soleil et ombres": { soleil: 100, scan25: 100 },
   "Réseau mobile": { reseau: 45, scan25: 100 },
 };
@@ -69,7 +71,6 @@ const MOIS_HIVER = [12, 1, 2, 3, 4];  // mois proposés
 const RADAR = "https://api.rainviewer.com/public/weather-maps.json";
 const PREVISION = "https://api.open-meteo.com/v1/forecast";
 const ZOOM_RADAR_MAX = 13;            // le radar est trop grossier (environ 1 km) pour être montré de plus près
-const RAFALE_FORTE = 50, RAFALE_TRES_FORTE = 80;   // km/h
 const LEGENDE_PENTES = [["#f4e70f", "30-35°"], ["#f59b1c", "35-40°"], ["#e5352b", "40-45°"], ["#b48ac4", "> 45°"]];
 const TYPES_REFUGE = {                // numéros de type définis par refuges.info
   10: { nom: "Refuge gardé",       lettre: "R", couleur: "#a3122a" },
@@ -104,7 +105,7 @@ const SPORTS = {
   ski: { nom: "ski de rando", vMontee: 400, vDescente: 1500, vPlat: 4, glisse: 15 },
   fond: { nom: "ski de fond", vMontee: 500, vDescente: 2500, vPlat: 10, glisse: 20 },
 };
-const MAX_POINTS_GPX = 300;  // un GPX importé est allégé à ce nombre de points, pour rester modifiable
+// Import GPX : réglages dans 165-import-gpx.js
 
 const MOBILE = matchMedia("(max-width:760px),(max-height:500px)");   // même condition que dans les styles
 

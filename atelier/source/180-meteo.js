@@ -13,12 +13,12 @@ async function chargerRadar() {
     const i = $("instantRadar"), auBout = !imagesRadar.length || +i.value === imagesRadar.length - 1;
     couchesRadar.forEach(c => c && c.remove()); couchesRadar = []; imagesRadar = j.radar.past.map(p => ({ url: j.host + p.path, date: new Date(p.time * 1000) }));
     i.max = imagesRadar.length - 1; if (auBout) i.value = i.max; montrerRadar();
-  } catch { etatRadar("ne répond pas", true); }
+  } catch { etatRadar(navigator.onLine ? "Le radar ne répond pas. Je réessaie dans 5 minutes." : "Pas de réseau : radar indisponible.", true); }
   minuterieRadar = setTimeout(chargerRadar, 300000);        // nouvelle image toutes les 10 minutes environ
 }
 function coucheRadar(n) {                                   // images de 512 px : le zoom 8 de la carte correspond au zoom 7 du radar, son maximum
   return couchesRadar[n] ??= L.tileLayer(imagesRadar[n].url + "/512/{z}/{x}/{y}/2/1_1.png", { tileSize: 512, zoomOffset: -1, maxNativeZoom: 8, maxZoom: ZOOM_RADAR_MAX, opacity: 0, zIndex: 50, attribution: "Radar RainViewer" })
-    .on("tileerror", () => etatRadar("ne répond pas", true));
+    .on("tileerror", () => etatRadar(navigator.onLine ? "Le radar ne répond pas." : "Pas de réseau : radar indisponible.", true));
 }
 function montrerRadar() {
   if (!imagesRadar.length) return; const n = +$("instantRadar").value, im = imagesRadar[n];
@@ -28,7 +28,7 @@ function montrerRadar() {
 function dirigerRadar() {
   if (!$("cRadar").checked || !imagesRadar.length) return;
   const min = Math.round((Date.now() - imagesRadar[$("instantRadar").value].date) / 60000);
-  etatRadar(carte.getZoom() > ZOOM_RADAR_MAX ? "dézoome pour le voir" : "il y a " + (min < 60 ? min + " min" : Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0")));
+  etatRadar(carte.getZoom() > ZOOM_RADAR_MAX ? "Dézoome pour voir le radar." : "Image d'il y a " + (min < 60 ? min + " min" : Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0")));
 }
 carte.on("zoomend", dirigerRadar);
 function arreterLecture() { clearInterval(lecture); lecture = null; $("bLecture").textContent = "▶"; $("bLecture").setAttribute("aria-label", "Lire l'animation"); }
@@ -40,7 +40,7 @@ $("bLecture").onclick = () => {
 $("instantRadar").oninput = () => { arreterLecture(); montrerRadar(); };
 function basculerRadar() {
   const oui = $("cRadar").checked; garderReglage("radar", oui); $("reglagesRadar").hidden = !oui; arreterLecture();
-  if (oui) { etatRadar("chargement…"); chargerRadar(); } else { clearTimeout(minuterieRadar); couchesRadar.forEach(c => c && c.remove()); couchesRadar = []; imagesRadar = []; etatRadar(""); }
+  if (oui) { etatRadar("Chargement…"); chargerRadar(); } else { clearTimeout(minuterieRadar); couchesRadar.forEach(c => c && c.remove()); couchesRadar = []; imagesRadar = []; etatRadar(""); }
 }
 $("cRadar").checked = !!reglages.radar; $("cRadar").onchange = basculerRadar;
 if (reglages.radar) basculerRadar();
@@ -73,9 +73,9 @@ function ouvrirBande(pos) {
   if (pos) amenerSousMire(pos); suivreMire(0);
 }
 function fermerBande() { if (!bande.ouverte) return; bande.ouverte = false; clearTimeout(bande.attente); document.body.classList.remove("meteoOuverte"); $("mire").hidden = $("bandeMeteo").hidden = true; document.querySelector("[data-feuille=pMeteo]").setAttribute("aria-pressed", false); }
-function amenerSousMire(pos) { const d = carte.latLngToContainerPoint(pos).subtract(pointMire()); if (Math.hypot(d.x, d.y) > 2) carte.panBy(d, { animate: true, duration: .25 }); }
+function amenerSousMire(pos) { if (en3D()) { const m = pointMire(), t = carte.getSize(); carte3D.easeTo({ center: [pos.lng, pos.lat], offset: [m.x - t.x / 2, m.y - t.y / 2], duration: 400 }); return; } const d = carte.latLngToContainerPoint(pos).subtract(pointMire()); if (Math.hypot(d.x, d.y) > 2) carte.panBy(d, { animate: true, duration: .25 }); }
 function suivreMire(delai = 450) {
-  if (!bande.ouverte) return; clearTimeout(bande.attente); bande.attente = setTimeout(() => { if (!bande.ouverte) return; const p = carte.containerPointToLatLng(pointMire()); if (bande.demande && carte.distance(bande.demande, p) < 150) return; bande.demande = p; prevoir(p); nommerLieu(p); }, delai);
+  if (!bande.ouverte) return; clearTimeout(bande.attente); bande.attente = setTimeout(() => { if (!bande.ouverte) return; const m = pointMire(), p = en3D() ? toucher3D(m.x, m.y) || carte.getCenter() : carte.containerPointToLatLng(m); if (bande.demande && carte.distance(bande.demande, p) < 150) return; bande.demande = p; prevoir(p); nommerLieu(p); }, delai);
 }
 carte.on("movestart", () => { if (bande.ouverte) $("mireTexte").textContent = "Météo ici"; }); carte.on("moveend", () => suivreMire()); carte.on("resize", () => { if (bande.ouverte) placerMire(); });
 let lieuBande = "";
@@ -97,65 +97,7 @@ function degagerPoint() {                                   // sur téléphone, 
   if (MOBILE.matches && !bande.ouverte) requestAnimationFrame(() => { if (!lieuMeteo || !meteoOuverte()) return;
     const y = carte.latLngToContainerPoint(lieuMeteo).y, bas = $("panneau").getBoundingClientRect().top; if (y > bas - 24 || y < 70) carte.panBy([0, y - (70 + bas) / 2]); });
 }
-async function prevoir(pos) {
-  const n = ++numeroMeteo; lieuMeteo = pos; epingle.setLatLng(pos); if (!bande.ouverte) epingle.addTo(carte);
-  degagerPoint(); nommerBera();
-  $("lieuPrev").textContent = "Chargement de la prévision…"; attente(true);
-  let z = null; const p = { lat: pos.lat, lon: pos.lng };
-  try { await chercherAltitudes([p], () => false); z = altitudesConnues.get(cleAlt(p)) ?? null; } catch { /* sans l'altitude IGN, le service prend la sienne */ }
-  if (n !== numeroMeteo) return;
-  try {
-    const rep = await fetch(PREVISION + "?latitude=" + pos.lat.toFixed(4) + "&longitude=" + pos.lng.toFixed(4) + (z != null ? "&elevation=" + Math.round(z) : "") +
-      "&hourly=temperature_2m,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,freezing_level_height,is_day&models=meteofrance_seamless,best_match&timezone=Europe%2FParis&forecast_days=6");
-    if (!rep.ok) throw new Error(rep.status); const j = await rep.json(); if (n !== numeroMeteo) return;
-    const h = j.hourly, lire = (nom, i) => h[nom + "_meteofrance_seamless"]?.[i] ?? h[nom + "_best_match"]?.[i] ?? h[nom]?.[i] ?? null;   // Météo-France d'abord, sinon l'autre modèle
-    const debut = Date.now() - 3600000;
-    const heures = h.time.map((t, i) => ({ t, date: new Date(t), temp: lire("temperature_2m", i), eau: lire("precipitation", i), neige: lire("snowfall", i), code: lire("weather_code", i), vent: lire("wind_speed_10m", i), raf: lire("wind_gusts_10m", i), dir: lire("wind_direction_10m", i), iso: lire("freezing_level_height", i), jour: lire("is_day", i) }))
-      .filter(x => x.temp != null && x.date.getTime() > debut).slice(0, 120);
-    if (!heures.length) throw new Error("vide");
-    const alt = z ?? j.elevation; $("lieuPrev").textContent = "Point orange" + (alt != null ? " à " + metres(alt) : "") + ". Touche la carte pour changer."; $("notePrev").hidden = false;
-    memoire.ecrire("prevision", { pos: [pos.lat, pos.lng], alt, quand: Date.now(), heures }); altPrevision = alt;
-    dessinerPrevision(heures); attente(false); degagerPoint();
-
-  } catch {
-    if (n !== numeroMeteo) return; const vieille = memoire.lire("prevision", null), restent = vieille ? vieille.heures.map(x => ({ ...x, date: new Date(x.date) })).filter(x => x.date.getTime() > Date.now() - 3600000) : [];
-    if (restent.length && carte.distance(vieille.pos, pos) < 5000) {              // sans réseau : on remontre la dernière prévision reçue pour ce secteur
-      $("lieuPrev").textContent = "Sans réseau : prévision reçue " + new Date(vieille.quand).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ", à " + metres(vieille.alt) + "."; altPrevision = vieille.alt;
-      dessinerPrevision(restent); $("bandeNote").textContent = "Sans réseau : prévision reçue " + new Date(vieille.quand).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + "."; $("bandeNote").hidden = false; attente(false); degagerPoint(); return;
-    }
-    $("joursPrev").replaceChildren(); $("heuresPrev").replaceChildren(); $("notePrev").hidden = true; attente(false); $("lieuPrev").textContent = "La prévision ne répond pas. "; const b = el("button", "Réessayer"); b.onclick = () => prevoir(pos); $("lieuPrev").append(b); $("bandeJours").replaceChildren(); altPrevision = null; titrerBande(); { const c = el("button", "Réessayer"); c.onclick = () => prevoir(pos); $("bandeNote").replaceChildren(navigator.onLine ? "La prévision ne répond pas. " : "Pas de réseau, et pas de prévision gardée ici. ", c); $("bandeNote").hidden = false; }
-  }
-}
-let altPrevision = null;
-function dessinerPrevision(heures) {
-  const jours = [...new Set(heures.map(x => x.t.slice(0, 10)))].slice(0, 3), somme = (l, k) => l.reduce((s, x) => s + (x[k] || 0), 0), chiffre = v => v < 1 ? v.toFixed(1).replace(".", ",") : String(Math.round(v));
-  heures = heures.filter(x => jours.includes(x.t.slice(0, 10)));
-  const premieres = {}; heures.forEach((x, i) => premieres[x.t.slice(0, 10)] ??= i);
-  // tableau : une colonne par heure
-  const table = el("table"), lignes = [
-    ["", x => el("td", x.t.slice(11, 13) + " h")],
-    ["Ciel", x => { const td = el("td"), brut = ciel(x.code, x.neige), c = brut === "soleil" && x.jour === 0 ? "lune" : brut; td.innerHTML = `<svg viewBox="0 0 24 24" fill="none" role="img" aria-label="${NOMS_CIEL[c]}">${CIEL[c]}</svg>`; return td; }],
-    ["Temp. °C", x => el("td", Math.round(x.temp) + "°")],
-    ["Vent km/h", x => el("td", x.vent == null ? "–" : vientDe(x.dir || 0) + " " + Math.round(x.vent))],
-    ["Rafales", x => el("td", x.raf == null ? "–" : String(Math.round(x.raf)), x.raf >= RAFALE_TRES_FORTE ? "tresfort" : x.raf >= RAFALE_FORTE ? "fort" : "")],
-    ["Neige / pluie", x => x.neige > 0 ? el("td", chiffre(x.neige) + " cm", "neige") : x.eau > 0 ? el("td", chiffre(x.eau) + " mm", "pluie") : el("td", "")],
-    ["Iso 0 °C", x => el("td", x.iso == null ? "–" : String(Math.round(x.iso / 50) * 50))],
-  ];
-  const corps = el("tbody"), tete = el("thead");
-  lignes.forEach(([nom, f], k) => {
-    const tr = el("tr"), th = el("th", nom); th.scope = "row"; tr.append(th);
-    heures.forEach((x, i) => { const td = f(x); if (x.jour === 0) td.classList.add("nuit"); if (i && premieres[x.t.slice(0, 10)] === i) td.classList.add("jour"); tr.append(td); });
-    (k ? corps : tete).append(tr);
-  });
-  table.append(tete, corps); $("heuresPrev").replaceChildren(table); remplirBande(heures);
-  // résumé par jour ; un appui fait défiler jusqu'à ce jour
-  $("joursPrev").replaceChildren(...jours.map(j => {
-    const l = heures.filter(x => x.t.startsWith(j)), t = l.map(x => x.temp), neige = somme(l, "neige"), eau = somme(l, "eau"), raf = Math.max(...l.map(x => x.raf || 0)), b = el("button");
-b.append(el("b", new Date(j + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })), " " + Math.round(Math.min(...t)) + "/" + Math.round(Math.max(...t)) + "°", el("br"), (neige > 0 ? "neige " + chiffre(neige) + " cm" : eau > 0 ? "pluie " + chiffre(eau) + " mm" : "sec") + ", " + Math.round(raf) + " km/h");
-    b.onclick = () => { $("heureParHeure").open = true; const td = tete.rows[0].cells[premieres[j] + 1], th = tete.rows[0].cells[0]; $("heuresPrev").scrollTo({ left: td.offsetLeft - th.offsetWidth, behavior: "smooth" }); };
-    return b;
-  }));
-}
+/* La demande, le graphique et les cumuls : voir 185-meteo-heures.js */
 
 /* Appui long sur la carte : prévision à cet endroit */
 let appuiLong, departAppui, avaler = false;

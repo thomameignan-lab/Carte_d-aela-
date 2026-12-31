@@ -3,7 +3,7 @@
    La France est découpée en cases de 0,1 degré, chacune demandée une fois puis gardée dans le téléphone.
    L'IGN place ses noms à quelques dizaines de mètres près : on cherche le point le plus haut autour, ce qui donne aussi l'altitude.
    ====================================================================== */
-const FILTRE_NOMS = ["<=", ["get", "i"], ["step", ["zoom"], 2, 10.5, 3, 12, 4, 13.3, 6]], PAS_NOMS = .1, casesNoms = new Map(), groupeNoms = L.layerGroup(), PRECISION_NOMS = 45; let noms3D = reglages.noms3D !== false, minuterieNoms, minuterieNoms3D, tourAltitudes = 0;
+const FILTRE_NOMS = ["<=", ["get", "i"], ["step", ["zoom"], 2, 10.5, 3, 12, 4, 13.3, 6]], PAS_NOMS = .1, casesNoms = new Map(), groupeNoms = L.layerGroup(), PRECISION_NOMS = 45; let minuterieNoms, minuterieNoms3D, tourAltitudes = 0;
 const texteNom = p => p.nom + (p.z ? "\n" + p.z.toLocaleString("fr-FR") + " m" : ""), listeNoms = () => [...casesNoms.values()].filter(Array.isArray).flat();
 async function chargerCaseNoms(i, j) {                                     // liste de { nom, i (importance, 1 = majeur), lat, lon, z }
   const cle = "noms1-" + i + "-" + j; if (casesNoms.has(cle)) return casesNoms.get(cle);
@@ -28,7 +28,7 @@ async function altitudesNoms(l, fini) {                              // seulemen
 }
 const casesAutour = (lat, lon, km, max = 30) => { const a = km / 111, o = a / Math.cos(lat * Math.PI / 180), t = []; for (let i = Math.floor((lon - o) / PAS_NOMS); i <= Math.floor((lon + o) / PAS_NOMS); i++) for (let j = Math.floor((lat - a) / PAS_NOMS); j <= Math.floor((lat + a) / PAS_NOMS); j++) t.push([i, j, Math.hypot((i + .5) * PAS_NOMS - lon, (j + .5) * PAS_NOMS - lat)]); return t.sort((x, y) => x[2] - y[2]).slice(0, max); };
 // Carte à plat : les plus importants d'abord, un nom est sauté s'il en couvre un autre
-const rNoms = ligneCouche("noms", "Noms des sommets", oui => { if (oui) { groupeNoms.addTo(carte); chargerNoms(); } else groupeNoms.remove(); });
+const rNoms = ligneCouche("noms", "Noms des sommets", oui => { if (oui) { groupeNoms.addTo(carte); chargerNoms(); } else groupeNoms.remove(); accorderNoms3D(); });
 if (reglages.noms !== true) rNoms.coche.checked = false; else groupeNoms.addTo(carte);
 /* Villages, hameaux et cols : seulement en 3D, en étiquettes droites. i règle à partir de quel zoom le nom apparaît */
 const casesLieux = new Map();
@@ -46,7 +46,7 @@ const ombresLieux = () => { const vus = new Set(), l = []; for (const c of cases
 async function chargerNoms() {
   if (!carte.hasLayer(groupeNoms)) return; if (carte.getZoom() < 10) { groupeNoms.clearLayers(); rNoms.etat.textContent = "zoome pour afficher"; return; }
   const c = carte.getCenter(), km = Math.min(30, c.distanceTo(carte.getBounds().getNorthEast()) / 1000); rNoms.etat.textContent = ""; dessinerNoms();
-  const l = await Promise.allSettled(casesAutour(c.lat, c.lng, km).map(([i, j]) => chargerCaseNoms(i, j))); if (l.some(q => q.status === "rejected")) rNoms.etat.textContent = navigator.onLine ? "ne répond pas" : "hors ligne"; dessinerNoms(true);
+  const l = await Promise.allSettled(casesAutour(c.lat, c.lng, km).map(([i, j]) => chargerCaseNoms(i, j))); if (l.some(q => q.status === "rejected")) rNoms.etat.textContent = souciReseau(); dessinerNoms(true);
 }
 function dessinerNoms(altitudes) {
   if (!carte.hasLayer(groupeNoms)) return; const b = carte.getBounds(), max = [2, 3, 4, 5][Math.min(3, Math.max(0, Math.round(carte.getZoom()) - 10))] + (carte.getZoom() >= 14 ? 1 : 0), pris = [], vus = [];
@@ -55,14 +55,15 @@ function dessinerNoms(altitudes) {
   if (altitudes) altitudesNoms(vus, () => dessinerNoms());
 }
 carte.on("moveend", () => { clearTimeout(minuterieNoms); minuterieNoms = setTimeout(chargerNoms, 500); }); setTimeout(chargerNoms, 1500);
-// Vue 3D : étiquettes toujours face à l'écran, triées par le moteur
-const ombresNoms = () => [...ombresLieux(), ...listeNoms().map(p => ({ type: "Feature", properties: { t: texteNom(p), i: p.i, k: p.i * 10000 - p.z }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } }))];
+// Vue 3D : étiquettes toujours face à l'écran, triées par le moteur. Seulement ce qui est coché : « Sommets » pour les sommets, la couche « Noms des lieux » pour tout
+const lieux3D = () => active("toponymes"), sommets3D = () => rNoms.coche.checked || lieux3D(); let nomsChoisis3D = "";
+function accorderNoms3D() { if (!carte3D) return; const s = lieux3D() + "/" + sommets3D(); if (s === nomsChoisis3D) return; nomsChoisis3D = s; poserNoms3D(); bientotNoms3D(); }
+const ombresNoms = () => [...(lieux3D() ? ombresLieux() : []), ...(sommets3D() ? listeNoms() : []).map(p => ({ type: "Feature", properties: { t: texteNom(p), i: p.i, k: p.i * 10000 - p.z }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } }))];
 const poserNoms3D = () => carte3D?.getSource("noms")?.setData({ type: "FeatureCollection", features: ombresNoms() });
 async function chargerNoms3D() {
-  if (!carte3D || !noms3D || viseur) return; const c = carte3D.getCenter(), z = carte3D.getZoom(), km = z > 14 ? 9 : z > 12.5 ? 14 : 24, a = carte3D.getBearing() * Math.PI / 180, d = carte3D.getPitch() > 40 ? km * .5 / 111 : 0, lat = c.lat + d * Math.cos(a), lon = c.lng + d * Math.sin(a) / Math.cos(c.lat * Math.PI / 180); let fait = 0, dernier = 0;
-  await Promise.allSettled(casesAutour(lat, lon, km).flatMap(([i, j]) => [chargerCaseNoms(i, j), ...(z > 11 ? [chargerCaseLieux(i, j)] : [])]).map(q => q.then(() => { if (Date.now() - dernier > 600) { dernier = Date.now(); setTimeout(poserNoms3D); } }))); if (!carte3D) return; poserNoms3D();
+  if (!carte3D || !sommets3D() || viseur) return; const c = carte3D.getCenter(), z = carte3D.getZoom(), km = z > 14 ? 9 : z > 12.5 ? 14 : 24, a = carte3D.getBearing() * Math.PI / 180, d = carte3D.getPitch() > 40 ? km * .5 / 111 : 0, lat = c.lat + d * Math.cos(a), lon = c.lng + d * Math.sin(a) / Math.cos(c.lat * Math.PI / 180); let fait = 0, dernier = 0;
+  await Promise.allSettled(casesAutour(lat, lon, km).flatMap(([i, j]) => [chargerCaseNoms(i, j), ...(z > 11 && lieux3D() ? [chargerCaseLieux(i, j)] : [])]).map(q => q.then(() => { if (Date.now() - dernier > 600) { dernier = Date.now(); setTimeout(poserNoms3D); } }))); if (!carte3D) return; poserNoms3D();
   carte3D.once("idle", () => { if (!carte3D) return; const vus = new Set(carte3D.queryRenderedFeatures({ layers: ["noms"] }).map(f => f.properties.t)); altitudesNoms(listeNoms().filter(p => vus.has(texteNom(p))), poserNoms3D); });
 }
 const bientotNoms3D = () => { clearTimeout(minuterieNoms3D); minuterieNoms3D = setTimeout(chargerNoms3D, 400); };
-$("bNoms3D").setAttribute("aria-pressed", noms3D); $("bNoms3D").onclick = () => { noms3D = !noms3D; garderReglage("noms3D", noms3D); $("bNoms3D").setAttribute("aria-pressed", noms3D); if (!carte3D) return; carte3D.setLayoutProperty("noms", "visibility", noms3D ? "visible" : "none"); chargerNoms3D(); };
 

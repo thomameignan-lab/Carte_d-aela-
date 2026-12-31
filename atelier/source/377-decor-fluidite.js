@@ -10,7 +10,7 @@ const FLUI = {
   TRES_LENT: 45,                         // à qualité mini, au-delà de 45 ms (22 images par seconde) on éteint une partie
   LOT: 24,                               // nombre d'images par mesure
   PATIENCE: 8000,                        // durée totale de gestes à l'aise avant de remonter d'un cran
-  ETAPES: ["nettete", "falaises", "arbres", "arbres-loin"],      // dans cet ordre. Sans « arbres », la forêt reste dessinée par l'anneau lointain, plus simple.
+  ETAPES: ["nettete", "arbres", "arbres-loin", "falaises"],      // dans cet ordre : la roche en dernier, et déjà simplifiée à ce moment-là (qualité mini, voir u_fal_palier dans 372). Sans « arbres », la forêt reste dessinée par l'anneau lointain, plus simple.
 };
 decor.presence = { falaises: 1 };
 const fluidite = {
@@ -28,7 +28,8 @@ const fluidite = {
     this.puce = nom; return Math.round(Math.min(1, Math.max(FLUI.MINI, q)) * 20) / 20;
   },
   demarrer(gl) {
-    const appareil = this.signature = this.carteGraphique(gl).slice(0, 60) + "/" + screen.width + "x" + screen.height + "/2", vu = reglages.fluidite, bon = vu && vu.appareil === appareil, mem = navigator.deviceMemory || 4;
+    const debutNom = this.carteGraphique(gl).slice(0, 60) + "/" + screen.width + "x" + screen.height, appareil = this.signature = debutNom + "/3"; let vu = reglages.fluidite; if (vu?.appareil === debutNom + "/2") vu = { ...vu, appareil, etape: Math.min(1, vu.etape || 0) };      // réglage d'avant, quand la roche s'éteignait tôt : on garde la qualité apprise, pas la roche éteinte
+    const bon = vu && vu.appareil === appareil, mem = navigator.deviceMemory || 4;
     if (!this.fixe) { decor.qualite = this.image = bon ? vu.q : this.estimer(gl); this.etape = bon ? vu.etape || 0 : 0; this.plafond = bon && Date.now() - vu.quand < 14 * 86400000 ? vu.plafond ?? 1 : 1; if (bon && this.plafond === 1 && this.etape) this.etape--; }      // après deux semaines, on redonne une chance
     Object.assign(decor.limites, mem <= 2 ? { memoire: 36e6, charges: 2, octetsParImage: 1.2e6 } : mem <= 4 ? { memoire: 48e6, charges: 2, octetsParImage: 2e6 } : { memoire: 60e6, charges: 3, octetsParImage: 3e6 });
     decor.limites.rayon = .7 + .3 * decor.qualite; for (const p of decor.parties) p.eteinte = false; decor.presence.falaises = 1; this.appliquerEtapes(true); this.ouvert = performance.now(); this.n = 0; this.ecouter();
@@ -55,33 +56,36 @@ const fluidite = {
   },
   juger(milieu, haut, duree) {
     this.milieu = milieu; this.lots++; const q = decor.qualite;
-    if (this.avantEtape && this.etape) { if (milieu > this.avantEtape * .93) { this.sansGain = true; this.etape--; this.aChanger = true; } this.avantEtape = 0; }      // éteindre n'a rien changé : la lenteur vient d'ailleurs, on rallume et on n'insiste plus
+    if (this.avantEtape && this.etape) { if (milieu > this.avantEtape * .93) { this.sansGain = true; this.etape = this.voisine(-1); this.aChanger = true; } this.avantEtape = 0; }      // éteindre n'a rien changé : la lenteur vient d'ailleurs, on rallume et on n'insiste plus
     if (this.avantBaisse) { const [q0, ms] = this.avantBaisse; this.avantBaisse = null; if (milieu > ms * .9) { this.lentes = 0; this.inutile = performance.now(); return this.viser(q0); } }      // dessiner moins n'a pas accéléré : la lenteur vient d'ailleurs, on rend les arbres
     if (this.inutile && performance.now() - this.inutile < 120000) return;
     if (milieu > FLUI.LENT) {
       this.aise = 0; if (++this.lentes < 2 && milieu < 60) return; this.lentes = 0; if (this.essai) { this.plafond = Math.max(FLUI.MINI, q - .1); this.quandPlafond = Date.now(); this.essai = 0; }
       if (q > FLUI.MINI) { this.avantBaisse = [q, milieu]; return this.viser(Math.max(FLUI.MINI, q * Math.min(.85, Math.max(.5, 30 / milieu)))); }
-      if (milieu > FLUI.TRES_LENT && this.etape < FLUI.ETAPES.length && !this.sansGain && ++this.rame >= 3) { this.rame = 0; this.avantEtape = milieu; this.etape++; this.aChanger = true; }
+      if (milieu > FLUI.TRES_LENT && this.etape < FLUI.ETAPES.length && !this.sansGain && ++this.rame >= 3) { this.rame = 0; this.avantEtape = milieu; this.etape = this.voisine(1); this.aChanger = true; }
     } else { this.lentes = 0; this.rame = 0; if (milieu < FLUI.AISE && haut < FLUI.LENT) { this.aise += duree; if (this.essai && this.aise > FLUI.PATIENCE) this.essai = 0; if (this.aise > FLUI.PATIENCE * (1 + this.etape) && q < this.plafond - .01) { this.aise = 0; this.essai = 1; this.viser(Math.min(this.plafond, q + .1)); } } else this.aise = 0; }
   },
   lentes: 0, rame: 0,
+  // étape suivante ou précédente. Décor éteint, les arbres ne sont pas là : on saute ces étapes, sinon les éteindre « ne changerait rien » et le réglage s'arrêterait là
+  voisine(sens) { let e = this.etape + sens; const vide = n => !decor.actif && /^arbres/.test(FLUI.ETAPES[n - 1] || ""); while (vide(e)) e += sens; return Math.min(FLUI.ETAPES.length, Math.max(0, e)); },
   viser(q) { decor.qualite = Math.round(q * 20) / 20; decor.limites.rayon = .7 + .3 * decor.qualite; this.n = 0; },
 
   /* ---------- Application ---------- */
   // Qualité de l'image en cours : elle rejoint la qualité visée par pas de .05, un toutes les 0,1 s en baisse, 0,4 s en hausse, et seulement quand la carte bouge
   qualiteImage() {
-    const t = performance.now(), e = decor.qualite - this.image, P = decor.presence, veut = this.etape >= 2 ? 0 : 1;
+    const t = performance.now(), e = decor.qualite - this.image, P = decor.presence, veut = this.etape >= FLUI.ETAPES.length ? 0 : 1;
     if (this.fixe) this.image = decor.qualite; else if (e && decor.bouge() && t - this.dernierPas > (e < 0 ? 100 : 400)) { this.dernierPas = t; this.image = Math.abs(e) < .051 ? decor.qualite : this.image + Math.sign(e) * .05; }
     if (P.falaises !== veut && decor.bouge()) P.falaises = Math.min(1, Math.max(0, P.falaises + (veut ? .04 : -.04))); return this.image;
   },
   changerEtape() { if (this.aChanger) { this.aChanger = false; this.appliquerEtapes(false); } },
   appliquerEtapes(ouverture) {
-    const net = this.etape >= 1 ? 1.4 : 2, m = carte3D; if (m?.setPixelRatio && (this.etape >= 1 || this.netteteBaissee)) { this.netteteBaissee = this.etape >= 1; m.setPixelRatio(Math.min(net, devicePixelRatio)); } if (ouverture && this.etape >= 2) decor.presence.falaises = 0;
+    const net = this.etape >= 1 ? 1.4 : 2, m = carte3D; if (m?.setPixelRatio && (this.etape >= 1 || this.netteteBaissee)) { this.netteteBaissee = this.etape >= 1; m.setPixelRatio(Math.min(net, devicePixelRatio)); } if (ouverture && this.etape >= FLUI.ETAPES.length) decor.presence.falaises = 0;
     FLUI.ETAPES.forEach((nom, i) => { const p = decor.parties.find(p => p.nom === nom); if (!p?.maille) return; const oui = i < this.etape; if (oui === !!p.eteinte) return; p.eteinte = oui; for (const q of [...decor.cases.values()]) if (oui && q.partie === p) decor.jeter(q); });
   },
 };
 decor.qualiteImage = () => fluidite.qualiteImage();
 decor.demarrer = gl => fluidite.demarrer(gl);
+decor.changement = () => Object.assign(fluidite, { n: 0, duree: 0, lentes: 0, rame: 0, aise: 0, avantEtape: 0, avantBaisse: null, inutile: 0, sansGain: false, ouvert: performance.now() });      // Décor allumé ou éteint : ce qui a été mesuré avant ne vaut plus
 decor.fixerQualite = q => { fluidite.fixe = q !== null; if (q !== null) { decor.qualite = fluidite.image = q; decor.limites.rayon = .7 + .3 * q; fluidite.etape = 0; fluidite.appliquerEtapes(true); if (decor.gl) viserDecor(); } };      // pour les essais ; null rend la main au réglage automatique
 Object.defineProperty(decor, "etatFluidite", { get() { const f = fluidite; return { qualite: decor.qualite, image: f.image, etape: f.etape, eteint: FLUI.ETAPES.slice(0, f.etape), plafond: f.plafond, msParImage: f.milieu ? Math.round(f.milieu) : null, causeAilleurs: f.sansGain, econome: decor.econome(), puce: f.puce || f.carteGraphique(decor.gl || { getExtension() {}, getParameter() {} }), memoire: Math.round(decor.memoire() / 1e5) / 10 }; } });
 

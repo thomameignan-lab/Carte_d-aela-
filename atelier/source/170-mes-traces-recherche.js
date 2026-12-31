@@ -33,6 +33,7 @@ function montrerTrace(t, oui) {
   dessinerAutres(); garderTraces(); listerTraces();
 }
 function supprimerTrace(t) {
+  if (t.points.length > 1) copierTraces(VERSION, false, true);      // récupérable ensuite dans « Copies de sécurité »
   traces = traces.filter(y => y !== t);
   if (t === ouverte) { ouverte = null; activerTrace(traces.find(y => y.visible) || creerTrace()); } else { dessinerAutres(); garderTraces(); listerTraces(); }
   dire("« " + (t.nom || "Sans nom") + " » supprimée.");
@@ -70,7 +71,7 @@ function resumeTrace(t) {
 let reglage = null;                                   // { cible : trace ou dossier, bloc }
 function basculerReglage(cible, creer) { reglage = reglage?.cible === cible ? null : { cible, bloc: creer(cible) }; listerTraces(); reglage?.bloc.scrollIntoView({ block: "nearest" }); }
 function reglerTrace(t) { MOBILE.matches ? ouvrirFeuille("pListe") : montrer("pListe"); const d = dossiers.find(x => x.id === t.dossier); if (d && !d.ouvert) { d.ouvert = true; garderDossiers(); } reglage = null; basculerReglage(t, blocTrace); }
-$("bReglerTrace").onclick = () => reglerTrace(ouverte);
+$("bReglerTrace").onclick = () => { reglerTrace(ouverte); if (MOBILE.matches) { $("bRetourTitre").hidden = false; $("bRetourTitre").onclick = () => ouvrirFeuille("pTrace"); } else { const b = el("button", "‹ Retour au profil"); b.onclick = () => montrer("pTrace"); reglage.bloc.prepend(b); } };
 const champ = (titre, x) => { const l = el("label", titre); l.append(x); return l; };
 function champNom(o, surFrappe) { const i = el("input"); i.type = "text"; i.maxLength = 80; i.value = o.nom; i.setAttribute("aria-label", "Nom"); i.oninput = () => { o.nom = i.value; surFrappe(); }; return i; }
 function deuxAppuis(texte, faire) { const b = el("button", texte, "danger"); let sur = false; b.onclick = () => { if (sur) return faire(); sur = true; b.textContent = "Confirmer"; setTimeout(() => { sur = false; b.textContent = texte; }, 3000); }; return b; }
@@ -85,9 +86,9 @@ function blocTrace(t) {
   q.append(el("option", "Sans dossier")); q.options[0].value = ""; for (const x of dossiers) { const o = el("option", x.nom || "Sans nom"); o.value = x.id; q.append(o); } { const o = el("option", "Nouveau dossier…"); o.value = "+"; q.append(o); } q.value = t.dossier && dossiers.some(x => x.id === t.dossier) ? t.dossier : "";
   q.onchange = () => { const neuf = q.value === "+" && creerDossier("Dossier " + (dossiers.length + 1)), id = neuf ? neuf.id : +q.value; if (id) { t.dossier = id; const x = dossiers.find(y => y.id === id); if (!x.ouvert) { x.ouvert = true; garderDossiers(); } } else delete t.dossier; garderTraces(); if (neuf) { reglage = null; basculerReglage(neuf, blocDossier); reglage.bloc.querySelector("input").select(); } else { listerTraces(); d.scrollIntoView({ block: "nearest" }); } };
   r.append(bouton("Modifier le tracé", () => { activerTrace(t); cadrer([t]); basculerDessin(true); }), bouton("Exporter en GPX", () => exporterTraces(t.nom || "Sans nom", [t])),
-    bouton("Dupliquer", () => { const c = creerTrace((t.nom || "Sans nom") + " (copie)", JSON.parse(JSON.stringify(t.points))); if (t.dossier) c.dossier = t.dossier; c.sport = sportDe(t); if (t.stats) c.stats = { ...t.stats }; dessinerAutres(); garderTraces(); reglage = null; basculerReglage(c, blocTrace); }),
+    bouton("Dupliquer", () => { const c = creerTrace(nomAvecSuite(t.nom, " (copie)"), JSON.parse(JSON.stringify(t.points))); if (t.dossier) c.dossier = t.dossier; c.sport = sportDe(t); if (t.stats) c.stats = { ...t.stats }; dessinerAutres(); garderTraces(); reglage = null; basculerReglage(c, blocTrace); }),
     deuxAppuis("Supprimer", () => { reglage = null; supprimerTrace(t); }));
-  d.append(champ("Nom", champNom(t, () => { if (t === ouverte) { $("nom").value = t.nom; titrer(); } garderTraces(); d.parentElement?.querySelector(".ouvrir b")?.replaceChildren(t.nom || "Sans nom"); })), choixCouleur(t.couleur, c => coloriser([t], c)), champ("Dossier", q), r); return d;
+  d.append(champ("Nom", champNom(t, () => { if (t === ouverte) { $("nom").value = t.nom; titrer(); } garderTraces(); d.parentElement?.querySelector(".ouvrir b")?.replaceChildren(t.nom || "Sans nom"); })), choixCouleur(t.couleur, c => coloriser([t], c)), champ("Dossier", q), outilsTrace(t), r); return d;
 }
 function blocDossier(x) {
   const d = el("div", null, "reglage"), r = el("div", null, "rang"), det = el("details"), dedans = () => traces.filter(t => t.dossier === x.id);
@@ -114,7 +115,7 @@ function ligneTrace(t, dedans) {
 }
 function ligneDossier(x, l) {
   const li = el("li", null, "dossier"), v = el("button", null, "oeil"), o = el("button", null, "ouvrir"), vues = l.filter(t => t.visible).length;
-  v.style.setProperty("--c", "#506072"); v.innerHTML = OEIL; v.disabled = !l.length; v.setAttribute("aria-pressed", !vues ? "false" : vues === l.length ? "true" : "mixed"); v.setAttribute("aria-label", (vues ? "Masquer" : "Afficher") + " tout le dossier : " + x.nom); v.onclick = () => montrerDossier(l, !vues);
+  v.style.setProperty("--c", "var(--mute)"); v.innerHTML = OEIL; v.disabled = !l.length; v.setAttribute("aria-pressed", !vues ? "false" : vues === l.length ? "true" : "mixed"); v.setAttribute("aria-label", (vues ? "Masquer" : "Afficher") + " tout le dossier : " + x.nom); v.onclick = () => montrerDossier(l, !vues);
   o.setAttribute("aria-expanded", x.ouvert); o.append(el("b", x.nom || "Sans nom"), el("small", l.length ? l.length + (l.length > 1 ? " traces" : " trace") : "vide")); o.onclick = () => { x.ouvert = !x.ouvert; garderDossiers(); listerTraces(); };
   li.append(v, o); boutonPlus(x, blocDossier, li); return li;
 }
@@ -131,19 +132,8 @@ let minuterieQ, numeroQ = 0;
 $("q").oninput = () => { clearTimeout(minuterieQ); minuterieQ = setTimeout(chercherLieu, 350); };
 async function chercherLieu() {
   const q = $("q").value.trim(), n = ++numeroQ; $("resultats").replaceChildren(); if (q.length < 3) return;
-  surpriseMot(q); const montrerLieu = (lat, lon) => { $("resultats").replaceChildren(); carte.setView([lat, lon], 15); $("q").blur(); };
-  try {
-    const c = carte.getCenter();
-    const r = await fetch(IGN + "geocodage/search?index=poi&limit=6&q=" + encodeURIComponent(q) + "&lat=" + c.lat.toFixed(4) + "&lon=" + c.lng.toFixed(4));
-    if (!r.ok) throw new Error(r.status);
-    const liste = (await r.json()).features || []; if (n !== numeroQ) return;
-    const un = v => Array.isArray(v) ? v[0] : v;
-    $("resultats").replaceChildren(...liste.map(f => {
-      const p = f.properties, b = el("button", [un(p.toponym) || un(p.name) || un(p.label), un(p.city)].filter(Boolean).join(", "));
-      b.onclick = () => montrerLieu(f.geometry.coordinates[1], f.geometry.coordinates[0]); return b;
-    }));
-    if (!liste.length) dire("Aucun lieu trouvé.");
-  } catch { if (n === numeroQ) dire("La recherche de lieu ne répond pas."); }
+  surpriseMot(q); const resultats = melangerResultats(q, n);
+  await chercherAvecFautes(lieuDemande(q), n, resultats.lieux);
 }
 function montrer(id) { if (id !== "pBra") choisirContour(null);
   for (const p of document.querySelectorAll(".page")) p.hidden = p.id !== id;

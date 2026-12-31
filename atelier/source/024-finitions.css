@@ -1,0 +1,22 @@
+/* ----- Finitions : repère de recherche, attente du GPS, noms coupés au milieu, soleil, radar, téléphone couché ----- */
+#titre{display:flex} .debutNom{overflow:hidden;text-overflow:ellipsis;white-space:pre;min-width:0} .finNom{flex:none;white-space:pre} #titre:not(:has(.finNom)){display:block}
+.repereTrouve{position:absolute;left:-14px;top:-35px;width:max-content} .repereTrouve svg{display:block;filter:drop-shadow(0 1px 2px #0008)} .repereTrouve>div{position:absolute;left:14px;top:38px;transform:translateX(-50%);display:flex;align-items:center;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 1px 6px #0007;font:600 14px/1.2 system-ui} .repereTrouve span{max-width:190px;width:max-content;padding:4px 0 4px 10px} .repereTrouve button{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--mute);font-size:24px}
+#attenteGps{position:absolute;z-index:1000;left:10px;right:10px;bottom:34px;max-width:460px;margin:auto;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px #0006;font-size:14px;line-height:1.3} #attenteGps[hidden],.meteoOuverte #attenteGps,.dessine #attenteGps,.cadrage #attenteGps,.surSorties #attenteGps{display:none} #attenteGps span{flex:1} #attenteGps button{flex:none} #zoneCarte:has(#attenteGps:not([hidden])) #bTracerMobile{display:none}
+.groupeSorties.seule{display:grid;place-items:center;border-radius:50% 50% 50% 8px} .groupeSorties.seule svg{display:block}
+.ligneRadar{flex-wrap:wrap} .ligneRadar input{flex:1;min-width:0} .ligneRadar .etat{flex:1 0 100%;white-space:normal;margin:0} #pMeteo .deux{align-items:end;grid-template-columns:1.2fr 1fr} #pMeteo .deux label>span{white-space:nowrap}
+#bandeMeteo .b{grid-template-columns:1.12fr 1.05fr .95fr;gap:6px} #bandeMeteo .b button{font-size:12.500px;padding:0 2px} #bandeMeteo .b i{margin-right:4px}
+/* Le bandeau « ne répond pas » s'arrête à gauche des boutons ronds, à plat comme en 3D */
+#zoneCarte #manque,#zoneCarte>#vue3D #manque3D{max-width:calc(100% - 124px)}
+/* Vue 3D : copies des repères et des bulles de la carte (voir 195) */
+.copie3D{width:0;height:0;cursor:pointer} .copie3D .zoneVue{white-space:nowrap;pointer-events:auto} .curseur3D{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:#c0182b;box-shadow:0 1px 4px #0008;pointer-events:none}
+.bulle3D{font:14px/1.4 system-ui;color:var(--ink)} .bulle3D .leaflet-popup-content{margin:0;width:auto!important;max-height:min(260px,52vh);overflow:auto;padding-right:14px} #vue3D .maplibregl-popup{z-index:5} #vue3D .maplibregl-popup-close-button{width:40px;height:40px;min-height:0;padding:0;font-size:22px;color:var(--mute)} .bulle3D a.ouvrirSortie{display:grid;place-items:center;min-height:44px;margin-top:6px;border-radius:8px;background:var(--trace);color:#fff;font-weight:600;text-decoration:none} html.sombre .bulle3D a.ouvrirSortie{color:var(--surAccent)}
+@media (min-width:761px) and (min-height:501px){ #onglets button{padding-inline:4px} }
+@media (max-height:500px){
+ #panneau.ouvert,#panneau.meteo,#panneau.meteo:has(#pMeteo.heures),#panneau.bra{max-height:calc(100% - 64px)} #titreFeuille button{min-height:42px} #titreFeuille{padding-block:2px}
+ #zoneCarte>#vue3D #barreSoleil{bottom:8px} #manque3D{bottom:auto;top:62px} #zoneCarte>#vue3D:has(#manque3D:not([hidden])) #etat3D{display:none} #zoneCarte #manque,#zoneCarte>#vue3D #manque3D{max-width:calc(100% - 212px)} #vue3D .maplibregl-ctrl-attrib{max-width:46vw}
+ #barreSorties,#attenteGps{bottom:8px}
+ .dessine #outils #sources button,.dessine #outils #modes button{min-width:0;padding:0 3px;font-size:12px;line-height:1.1;white-space:normal;flex:1 1 auto} .dessine #outils #sources button{font-size:11.500px} .dessine #outils>button{padding:0 4px;font-size:13px}
+}
+/* Téléphone couché : le panneau météo ne touche pas la barre de recherche */
+@media (max-height:500px){ #bandeMeteo{padding-top:2px;padding-bottom:6px;bottom:6px} }
+.choix[hidden]{display:none}

@@ -57,8 +57,8 @@ async function tourObjets(signal, f) { if (objetsEnCours >= decor.limites.demand
 async function solDecor(z, x, y) { let a = navigator.onLine || reliefsVus.has(cleVu(RELIEF_LIDAR, z, x, y)) ? await altitudesIGN(RELIEF_LIDAR, z, x, y) : null; if (a && a.every(altitudeOk)) return a; for (const f of [() => altitudesReserve(z, x, y), () => altitudesIGN(RELIEF_IGN, z, x, y), () => altitudesMonde(z, x, y)]) { const b = await f().catch(() => null); if (!b) continue; if (!a) a = b; else for (let i = 0; i < 65536; i++) if (!altitudeOk(a[i])) a[i] = b[i]; if (a.every(altitudeOk)) return a; } return a; }
 // Un même morceau de relief sert souvent à plusieurs parties (arbres et bâtiments, sol et lacs) : la réponse reste partagée 30 s. Chacun en reçoit une copie, car certains y bouchent les trous.
 { const origine = altitudesIGN, recents = new Map(); altitudesIGN = function (couche, z, x, y, bloc) {
-  if (!carte3D || !decor.actif) return origine(couche, z, x, y, bloc); const k = couche + "/" + z + "/" + x + "/" + y; let p = recents.get(k);
-  if (!p) { p = origine(couche, z, x, y, bloc); recents.set(k, p); const oublier = () => { if (recents.get(k) === p) recents.delete(k); }; p.then(a => { if (a) setTimeout(oublier, 30000); else oublier(); }, oublier); if (recents.size > 40) recents.delete(recents.keys().next().value); }
+  if ((!carte3D || !decor.actif) && !decorZone.actif) return origine(couche, z, x, y, bloc); const k = couche + "/" + z + "/" + x + "/" + y; let p = recents.get(k);
+  if (!p) { p = origine(couche, z, x, y, decorZone.actif ? 4 : bloc); recents.set(k, p); const oublier = () => { if (recents.get(k) === p) recents.delete(k); }; p.then(a => { if (a) setTimeout(oublier, 30000); else oublier(); }, oublier); if (recents.size > 40) recents.delete(recents.keys().next().value); }
   return p.then(a => a && a.slice()); }; }
 const dessusDecor = (z, x, y) => altitudesIGN(RELIEF_MNS, z, x, y);
 // altitude en un point (u, v de 0 à 1 dans la case, v vers le sud), adoucie entre les 4 voisins
@@ -94,8 +94,8 @@ const poidsDecor = v => v?.byteLength ?? (ArrayBuffer.isView(v) ? v.buffer.byteL
 const lireSommaire = () => sommaireDecor ||= reserve.lire("fichiers", "decor-sommaire").catch(() => null).then(l => new Map(l || []));
 const noterSommaire = m => { clearTimeout(minuterieSommaire); minuterieSommaire = setTimeout(() => reserve.ecrire("fichiers", "decor-sommaire", [...m]).catch(() => {}), 1500); };
 const gardeDecor = {
-  async lire(k) { const v = await reserve.lire("fichiers", "decor-" + k).catch(() => null), m = await lireSommaire(); if (v && m.has(k)) { const p = m.get(k); m.delete(k); m.set(k, p); noterSommaire(m); } return v; },
-  async ecrire(k, v) { const m = await lireSommaire(); try { await reserve.ecrire("fichiers", "decor-" + k, v); } catch { return; } m.delete(k); m.set(k, poidsDecor(v)); let total = [...m.values()].reduce((a, b) => a + b, 0); const vieux = []; for (const [c, p] of m) { if (total <= PLACE_DECOR) break; vieux.push(c); total -= p; } for (const c of vieux) m.delete(c); if (vieux.length) reserve.effacer("fichiers", vieux.map(c => "decor-" + c)).catch(() => {}); noterSommaire(m); },
+  async lire(k) { if (decorZone.neufs.has(k)) return decorZone.neufs.get(k); const z = clesHorsLigne.has("decor/" + k) ? await reserve.lire("images", "decor/" + k).catch(() => null) : null; if (z) return z; const v = await reserve.lire("fichiers", "decor-" + k).catch(() => null), m = await lireSommaire(); if (v && m.has(k)) { const p = m.get(k); m.delete(k); m.set(k, p); noterSommaire(m); } return v; },
+  async ecrire(k, v) { if (decorZone.neufs.has(k)) { decorZone.neufs.set(k, v); return; } if (clesHorsLigne.has("decor/" + k)) return reserve.ecrire("images", "decor/" + k, v).catch(() => {}); const m = await lireSommaire(); try { await reserve.ecrire("fichiers", "decor-" + k, v); } catch { return; } m.delete(k); m.set(k, poidsDecor(v)); let total = [...m.values()].reduce((a, b) => a + b, 0); const vieux = []; for (const [c, p] of m) { if (total <= PLACE_DECOR) break; vieux.push(c); total -= p; } for (const c of vieux) m.delete(c); if (vieux.length) reserve.effacer("fichiers", vieux.map(c => "decor-" + c)).catch(() => {}); noterSommaire(m); },
   async vider() { const m = await lireSommaire(); await reserve.effacer("fichiers", [...m.keys()].map(c => "decor-" + c)).catch(() => {}); m.clear(); noterSommaire(m); },
 };
 
@@ -133,10 +133,10 @@ Object.assign(decor, {
   preparerPartie(gl, p) { const t = performance.now(); try { p.fixes = this.peser(gl, () => p.preparer?.(gl)); p.pret = true; this.octetsFixes += p.fixes; } catch (e) { p.pret = false; p.fixes = 0; console.warn(p.nom, e.message); } p.msPreparation = Math.round(performance.now() - t); if (p.nom === "remontees" && typeof cables !== "undefined") cables.aRefaire = true; },
   viderPartie(p) { for (const q of [...this.cases.values()]) if (q.partie === p) this.jeter(q); if (this.gl && p.pret) try { p.vider?.(this.gl); } catch (e) { console.warn(p.nom, e.message); } p.pret = undefined; p.fixes = 0; },
   // rend tout au téléphone : fermeture de la 3D, décor éteint, ou carte graphique perdue par le système
-  toutRendre() { this.toutVider(); for (const p of this.parties) this.viderPartie(p); this.octetsFixes = 0; for (const q of carresObjets.values()) if (!q.fini) q.stop.abort(); carresObjets.clear(); clearTimeout(this.minuterieImage); this.minuterieImage = 0; try { carte3D?.painter?.context?.setDirty(); } catch { /* le moteur se débrouille */ } },
+  toutRendre(saufRoche) { this.toutVider(); for (const p of this.parties) if (!saufRoche || p.nom !== "falaises") this.viderPartie(p); this.octetsFixes = 0; for (const q of carresObjets.values()) if (!q.fini) q.stop.abort(); carresObjets.clear(); clearTimeout(this.minuterieImage); this.minuterieImage = 0; try { carte3D?.painter?.context?.setDirty(); } catch { /* le moteur se débrouille */ } },
   toutVider() { for (const q of [...this.cases.values()]) this.jeter(q); this.file = []; },
   recharger(nom) { for (const q of [...this.cases.values()]) if (!nom || q.partie.nom === nom) this.jeter(q); viserDecor(); },
-  allumer(oui) { this.actif = oui; if (typeof cables !== "undefined") cables.aRefaire = true; garderReglage("decor3D", oui); if (carte3D && typeof regleCielSobre === "function") regleCielSobre(oui); if (!oui) this.toutRendre(); else viserDecor(); carte3D?.triggerRepaint(); },
+  allumer(oui) { this.actif = oui; if (typeof cables !== "undefined") cables.aRefaire = true; garderReglage("decor3D", oui); if (carte3D && typeof regleCielSobre === "function") regleCielSobre(true); if (!oui) this.toutRendre(true); else viserDecor(); this.changement?.(); carte3D?.triggerRepaint(); },      // éteint : les objets partent, la roche reste
 });
 // Lumière neutre de plein jour, sans brume ni effet. Seule la direction suit l'heure choisie quand « Soleil » est allumé.
 function lumiereDecor() {
@@ -154,6 +154,7 @@ function coucheDecor() {
     onAdd(c, gl) { if (typeof WebGL2RenderingContext === "undefined" || !(gl instanceof WebGL2RenderingContext)) return; decor.gl = gl; decor.scene = { temps: 0, ecran: [1, 1], m: new Float32Array(16) }; decor.ancrer(); decor.demarrer?.(gl); setTimeout(viserDecor, 300); },
     onRemove() { decor.toutRendre(); decor.gl = null; },
     render(gl, args) {
+      if (decor.gl && !decor.actif) decor.scene.qualite = decor.qualiteImage ? decor.qualiteImage() : decor.qualite;      // Décor éteint : la roche reste, et s'adapte au téléphone
       if (!decor.gl || !decor.actif || gl.isContextLost()) return; const M = args.defaultProjectionData.mainMatrix, { o, u, scene: s } = decor, m = s.m;
       for (let i = 0; i < 4; i++) { m[i] = M[i] * u; m[4 + i] = -M[4 + i] * u; m[8 + i] = M[8 + i] * u; m[12 + i] = M[i] * o.x + M[4 + i] * o.y + M[12 + i]; } s.camera = decor.camera(); s.temps = performance.now() / 1000 % 3600; s.ecran[0] = gl.drawingBufferWidth; s.ecran[1] = gl.drawingBufferHeight; s.zoom = carte3D.getZoom(); s.qualite = decor.qualiteImage ? decor.qualiteImage() : decor.qualite; lumiereDecor(); plansDecor(m);
       const bouge = decor.bouge(), aPreparer = bouge ? null : decor.parties.find(p => p.pret === undefined && !p.eteinte); if (aPreparer) { decor.preparerPartie(gl, aPreparer); carte3D.triggerRepaint(); }
@@ -169,7 +170,7 @@ function coucheDecor() {
 }
 // branché par ouvrir3D
 let minuterieDecor; function poserDecor() {
-  const m = carte3D; if (!m) return; const poser = () => { m.addLayer(coucheDecor(), m.getLayer("noms") ? "noms" : undefined); if (typeof regleCielSobre === "function") regleCielSobre(decor.actif); }; poser();
+  const m = carte3D; if (!m) return; const poser = () => { m.addLayer(coucheDecor(), m.getLayer("noms") ? "noms" : undefined); if (typeof regleCielSobre === "function") regleCielSobre(true); }; poser();
   m.on("movestart", () => { decor.debutMouvement = performance.now(); }); m.on("move", () => { decor.dernierMouvement = performance.now(); });
   m.on("moveend", () => { clearTimeout(minuterieDecor); minuterieDecor = setTimeout(() => { if (m === carte3D) viserDecor(); }, 350); });
   // Android peut reprendre la carte graphique (appli en arrière-plan) : on oublie tout proprement, puis on se remet quand elle revient. Le moteur, lui, ne remet pas ce calque.

@@ -3,7 +3,7 @@
    Rien ne bouge : une surface plane, à l'altitude réelle, au contour réel. Seules la couleur et la force du reflet sont imaginées.
    ====================================================================== */
 
-/* Ciel de plein jour, sans brouillard sur le relief. regleCielSobre(true) à l'ouverture de la 3D, regleCielSobre(false) quand le décor est éteint. */
+/* Ciel de plein jour, sans brouillard sur le relief. regleCielSobre(true) à l'ouverture de la 3D, que le décor soit allumé ou non. */
 const CIEL_SOBRE = { "sky-color": "#6fa3d6", "horizon-color": "#d3e3f0", "fog-color": "#d3e3f0", "sky-horizon-blend": .7, "horizon-fog-blend": 1, "fog-ground-blend": 1 };      // fog-ground-blend à 1 : le brouillard ne commence jamais
 let CIEL_origine = null, CIEL_vue = null;                             // réglages d'avant, et la vue 3D à laquelle ils appartiennent
 function regleCielSobre(oui) {
